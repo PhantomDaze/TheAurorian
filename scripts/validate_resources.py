@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Full port content integrity gate — categorized checks for The Aurorian 1.19.2.
+"""Full port content integrity gate — categorized checks for The Aurorian.
+
+本脚本在 1.19.2 / 1.20.1 / 1.21.1 三棵移植树之间保持逐字节一致：
+单数/复数资源目录（loot_table vs loot_tables、recipe vs recipes、…）、
+Forge 与 NeoForge 的目录布局，均由下面的 data_dir() 自动探测，不要分叉成三个版本。
 
 Categories (printed in report):
   A lang          B blocks/items assets   C entities/loot
   D structures    E worldgen/biomes       F recipes
   G advancements  H mirror                I sounds/particles
-  J registry sync K tags/smoke
+  J registry sync K tags/smoke            L patchouli
+  M java refs     N armor layers          O configured features
 
 Exit 0 on success, 1 on failure.
 """
@@ -61,6 +66,24 @@ def stems(*rel_dirs: str) -> set[str]:
             if d.exists():
                 out |= {p.stem for p in d.glob("*.json")}
     return out
+
+
+def data_dir_in(root: Path, *names: str) -> Path:
+    """在 root/data/<MODID> 下按顺序探测目录名，返回第一个存在的。
+
+    1.21+ 改成了单数（loot_table/recipe/structure/advancement），
+    1.19/1.20 是复数；用探测而不是版本号，避免脚本分叉。
+    """
+    base = root / "data" / MODID
+    for name in names:
+        candidate = base / name
+        if candidate.exists():
+            return candidate
+    return base / names[-1]
+
+
+def data_dir(*names: str) -> Path:
+    return data_dir_in(MAIN, *names)
 
 
 def read_text(path: Path) -> str:
@@ -327,7 +350,7 @@ def cat_entities(langs: dict[str, dict], items: set[str]) -> list[str]:
             err(cat, f"missing entity lang: entity.{MODID}.{e}")
 
     living = [e for e in entities if e not in PROJECTILE_ENTITIES]
-    loot_dir = MAIN / "data" / MODID / "loot_tables" / "entities"
+    loot_dir = data_dir("loot_table", "loot_tables") / "entities"
     loot = {p.stem for p in loot_dir.glob("*.json")} if loot_dir.exists() else set()
     stats["entity_loot"] = str(len(loot))
     for e in living:
@@ -364,9 +387,9 @@ def cat_entities(langs: dict[str, dict], items: set[str]) -> list[str]:
 # ---------------------------------------------------------------------------
 def cat_structures() -> None:
     cat = "D-structures"
-    struct_root = MAIN / "data" / MODID / "structures"
+    struct_root = data_dir("structure", "structures")
     if not struct_root.exists():
-        err(cat, "missing structures directory")
+        err(cat, "missing structure directory")
         return
 
     by_folder: dict[str, int] = defaultdict(int)
@@ -380,13 +403,15 @@ def cat_structures() -> None:
         if len(raw) < 8:
             err(cat, f"structure too small: {nbt.relative_to(ROOT)}")
             continue
-        if raw[:2] == b"\x1f\x8b":
-            try:
-                decompressed = gzip.decompress(raw)
-                if len(decompressed) < 4:
-                    err(cat, f"structure gzip empty: {nbt.relative_to(ROOT)}")
-            except Exception as exc:  # noqa: BLE001
-                err(cat, f"structure gzip invalid {nbt.relative_to(ROOT)}: {exc}")
+        try:
+            decompressed = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
+            if len(decompressed) < 4:
+                err(cat, f"structure gzip empty: {nbt.relative_to(ROOT)}")
+        except Exception as exc:  # noqa: BLE001
+            err(cat, f"structure gzip invalid {nbt.relative_to(ROOT)}: {exc}")
+            continue
+        if folder == "darkstone" and (b"minecraft:water" in decompressed or b"minecraft:lava" in decompressed):
+            err(cat, f"Darkstone template contains fluid blocks: {nbt.relative_to(ROOT)}")
 
     stats["structure_nbt"] = str(total)
     if total < 50:
@@ -394,7 +419,7 @@ def cat_structures() -> None:
     for folder, minimum in STRUCTURE_NBT_MIN.items():
         got = by_folder.get(folder, 0)
         if got < minimum:
-            err(cat, f"structures/{folder}: expected >= {minimum}, found {got}")
+            err(cat, f"structure/{folder}: expected >= {minimum}, found {got}")
 
     wg_struct = MAIN / "data" / MODID / "worldgen" / "structure"
     wg_set = MAIN / "data" / MODID / "worldgen" / "structure_set"
@@ -461,8 +486,11 @@ def cat_structures() -> None:
             biomes = data.get("biomes")
             if isinstance(biomes, list) and not biomes:
                 err(cat, f"structure {path.stem} has empty biomes list")
+            # Runestone must use custom type (not leftover jigsaw)
+            if path.stem == "runestone_dungeon" and data.get("type") != f"{MODID}:runestone_dungeon":
+                err(cat, f"runestone_dungeon type should be {MODID}:runestone_dungeon, got {data.get('type')}")
 
-    # Spawner / boss_spawner NBT shape gate (1.18+)
+    # Spawner / boss_spawner NBT shape gate (1.18+ / 1.21)
     _validate_structure_spawners(cat, struct_root)
 
 
@@ -665,6 +693,43 @@ def cat_worldgen() -> None:
     if missing_f:
         err(cat, f"missing placed features: {missing_f}")
 
+    willow_templates = {
+        "willow_s1.nbt",
+        "willow_s2.nbt",
+        "willow_s3.nbt",
+        "willow_l1.nbt",
+        "willow_l2.nbt",
+    }
+    willow_dir = data_dir("structure", "structures") / "weepingwillow"
+    missing_willow_templates = sorted(
+        name for name in willow_templates if not (willow_dir / name).exists()
+    )
+    if missing_willow_templates:
+        err(cat, f"missing weeping willow templates: {missing_willow_templates}")
+
+    # Trees require the vegetal decoration generation step, after terrain and heightmap placement.
+    # 只有位置化的 features 列表（>= 10 步）才能断言 step 9；部分移植树把空步骤压缩掉
+    # （例如 1.20.1 的 3 步形式），此时不做该断言，只记录步数供人工核对。
+    if biome_dir.exists():
+        willow_biome = biome_dir / "weeping_willow_forest.json"
+        if willow_biome.exists():
+            data = load_json(willow_biome)
+            features = data.get("features") if isinstance(data, dict) else None
+            if isinstance(features, list):
+                stats["willow_feature_steps"] = str(len(features))
+                if len(features) >= 10:
+                    willow_steps = [
+                        index
+                        for index, step in enumerate(features)
+                        if isinstance(step, list) and f"{MODID}:weeping_willow_tree" in step
+                    ]
+                    if willow_steps != [9]:
+                        err(
+                            cat,
+                            "biome weeping_willow_forest: weeping_willow_tree must appear only at step 9, "
+                            f"found {willow_steps}",
+                        )
+
     # biome music + feature refs + spawners lightly
     if biome_dir.exists():
         for path in biome_dir.glob("*.json"):
@@ -718,9 +783,9 @@ def cat_worldgen() -> None:
 # ---------------------------------------------------------------------------
 def cat_recipes(blocks: set[str], items: set[str]) -> None:
     cat = "F-recipes"
-    recipes_dir = MAIN / "data" / MODID / "recipes"
+    recipes_dir = data_dir("recipe", "recipes")
     if not recipes_dir.exists():
-        err(cat, "missing recipes directory")
+        err(cat, "missing recipe directory")
         return
     files = list(recipes_dir.rglob("*.json"))
     stats["recipes"] = str(len(files))
@@ -775,7 +840,7 @@ def cat_recipes(blocks: set[str], items: set[str]) -> None:
         err(cat, f"missing furnace-family recipes: {missing_furnace}")
 
     # chest loot
-    chests = MAIN / "data" / MODID / "loot_tables" / "chests"
+    chests = data_dir("loot_table", "loot_tables") / "chests"
     required_dirs = {"runestone": 3, "darkstone": 3, "moontemple": 3, "ruins": 1}
     for name, minimum in required_dirs.items():
         d = chests / name
@@ -817,9 +882,9 @@ def _check_loot_item_refs(cat: str, path: Path, data: dict, blocks: set[str], it
 # ---------------------------------------------------------------------------
 def cat_advancements(langs: dict[str, dict], items: set[str], blocks: set[str]) -> None:
     cat = "G-advancements"
-    adv_dir = MAIN / "data" / MODID / "advancements"
+    adv_dir = data_dir("advancement", "advancements")
     if not adv_dir.exists():
-        err(cat, "missing advancements directory")
+        err(cat, "missing advancement directory")
         return
     files = list(adv_dir.glob("*.json"))
     stats["advancements"] = str(len(files))
@@ -988,18 +1053,23 @@ def cat_registry_tags(blocks: set[str], items: set[str]) -> None:
         err(cat, f"expected >= 40 generated tag files, found {len(tag_files)}")
 
     # shears tag should include sickle if present
-    shears = GEN / "data" / "forge" / "tags" / "items" / "shears.json"
-    if shears.exists():
+    # 1.20-: forge:shears；1.21 NeoForge: c:tools/shear
+    shears_candidates = [
+        GEN / "data" / "forge" / "tags" / "items" / "shears.json",
+        GEN / "data" / "c" / "tags" / "item" / "tools" / "shear.json",
+    ]
+    shears = next((p for p in shears_candidates if p.exists()), None)
+    if shears is not None:
         data = load_json(shears)
         if isinstance(data, dict):
             values = data.get("values") or []
             if not any("sickle" in str(v) for v in values):
-                warn(cat, "forge:shears tag has no sickle entry")
+                warn(cat, "shears tag has no sickle entry")
     else:
-        warn(cat, "generated forge:shears tag missing (run runData?)")
+        warn(cat, "generated shears tag missing (run runData?)")
 
     # block loot tables for a sample of blocks
-    block_loot_dir = GEN / "data" / MODID / "loot_tables" / "blocks"
+    block_loot_dir = data_dir_in(GEN, "loot_table", "loot_tables") / "blocks"
     if block_loot_dir.exists():
         bloot = {p.stem for p in block_loot_dir.glob("*.json")}
         stats["block_loot"] = str(len(bloot))
@@ -1008,6 +1078,36 @@ def cat_registry_tags(blocks: set[str], items: set[str]) -> None:
             err(cat, f"expected >= 80 block loot tables, found {len(bloot)}")
     else:
         warn(cat, "generated block loot missing")
+
+
+# ---------------------------------------------------------------------------
+# K — global JSON parse + pack meta
+# ---------------------------------------------------------------------------
+def cat_json_parse() -> None:
+    cat = "K-json"
+    count = 0
+    for root in resource_roots():
+        for path in root.rglob("*.json"):
+            if path.is_file():
+                load_json(path)
+                count += 1
+    stats["json_files"] = str(count)
+    if count < 500:
+        err(cat, f"expected >= 500 json files, found {count}")
+
+    # NeoForge 1.21: neoforge.mods.toml is generated from templates into build/
+    # during generateModMetadata; accept either hand-placed or templated path.
+    mods_toml_candidates = [
+        MAIN / "META-INF" / "neoforge.mods.toml",
+        MAIN / "META-INF" / "mods.toml",
+        ROOT / "src" / "main" / "templates" / "META-INF" / "neoforge.mods.toml",
+        ROOT / "build" / "generated" / "sources" / "modMetadata" / "META-INF" / "neoforge.mods.toml",
+    ]
+    if not any(p.exists() for p in mods_toml_candidates):
+        err(cat, "missing META-INF/neoforge.mods.toml (or mods.toml)")
+    pack = MAIN / "pack.mcmeta"
+    if not pack.exists():
+        err(cat, "missing pack.mcmeta")
 
 
 # ---------------------------------------------------------------------------
@@ -1072,26 +1172,416 @@ def cat_patchouli_guide() -> None:
 
 
 # ---------------------------------------------------------------------------
-# K — global JSON parse + pack meta
+# M — Java 硬编码资源引用
 # ---------------------------------------------------------------------------
-def cat_json_parse() -> None:
-    cat = "K-json"
-    count = 0
-    for root in resource_roots():
-        for path in root.rglob("*.json"):
-            if path.is_file():
-                load_json(path)
-                count += 1
-    stats["json_files"] = str(count)
-    if count < 500:
-        err(cat, f"expected >= 500 json files, found {count}")
+# 只检查能被静态解析成「模组命名空间 + 资源路径」的字面量；拼接/String.format 全部跳过。
+JAVA_PATH_PREFIXES = (
+    "textures/",
+    "models/",
+    "blockstates/",
+    "lang/",
+    "sounds/",
+    "particles/",
+    "atlases/",
+    "worldgen/",
+    "advancements/",
+    "advancement/",
+    "recipes/",
+    "recipe/",
+    "loot_tables/",
+    "loot_table/",
+    "tags/",
+    "dimension/",
+    "dimension_type/",
+    "structures/",
+    "structure/",
+    "configured_feature/",
+    "placed_feature/",
+    "biome/",
+    "noise_settings/",
+    "mirror_of_guidance/",
+    "patchouli_books/",
+    "curios/",
+    "enchantment/",
+    "tinkering/",
+)
+JAVA_ASSET_PREFIXES = (
+    "textures/",
+    "models/",
+    "blockstates/",
+    "lang/",
+    "sounds/",
+    "particles/",
+    "atlases/",
+)
 
-    mods_toml = MAIN / "META-INF" / "mods.toml"
-    if not mods_toml.exists():
-        err(cat, "missing META-INF/mods.toml")
-    pack = MAIN / "pack.mcmeta"
-    if not pack.exists():
-        err(cat, "missing pack.mcmeta")
+RL_CALL_RE = re.compile(
+    r"(?:new\s+ResourceLocation|ResourceLocation\.fromNamespaceAndPath|ResourceLocation\.parse)\s*\("
+)
+STRING_LITERAL_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
+
+
+def _java_sources() -> list[Path]:
+    return sorted(JAVA.rglob("*.java")) if JAVA.exists() else []
+
+
+def _paren_end(text: str, start: int) -> int:
+    """start 指向 '('，返回与之匹配的 ')' 下标；忽略字符串里的括号。"""
+    depth = 0
+    in_str = False
+    escaped = False
+    for index in range(start, len(text)):
+        char = text[index]
+        if in_str:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_str = False
+            continue
+        if char == '"':
+            in_str = True
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                return index
+    return -1
+
+
+def _brace_end(text: str, start: int) -> int:
+    depth = 0
+    in_str = False
+    escaped = False
+    for index in range(start, len(text)):
+        char = text[index]
+        if in_str:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_str = False
+            continue
+        if char == '"':
+            in_str = True
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return index
+    return -1
+
+
+def _split_top_level(text: str) -> list[str]:
+    """按顶层逗号切分参数列表，忽略字符串/括号/大括号内部的逗号。"""
+    parts: list[str] = []
+    current: list[str] = []
+    depth = 0
+    in_str = False
+    escaped = False
+    for char in text:
+        if in_str:
+            current.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_str = False
+            continue
+        if char == '"':
+            in_str = True
+            current.append(char)
+        elif char in "([{":
+            depth += 1
+            current.append(char)
+        elif char in ")]}":
+            depth -= 1
+            current.append(char)
+        elif char == "," and depth == 0:
+            parts.append("".join(current).strip())
+            current = []
+        else:
+            current.append(char)
+    tail = "".join(current).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def _string_literal(expr: str) -> str | None:
+    """expr 必须恰好是一个字符串字面量，否则返回 None（拼接/变量均视为不可解析）。"""
+    match = re.fullmatch(r'"((?:[^"\\]|\\.)*)"', expr.strip())
+    return match.group(1) if match else None
+
+
+def _string_literals_in(expr: str) -> list[str]:
+    return STRING_LITERAL_RE.findall(expr)
+
+
+def _is_mod_namespace(expr: str) -> bool:
+    expr = expr.strip()
+    return expr in {"TheAurorian.MODID", "MODID", f'"{MODID}"'}
+
+
+def _line_of(text: str, pos: int) -> int:
+    return text.count("\n", 0, pos) + 1
+
+
+def _resource_wrappers() -> set[str]:
+    """找出返回模组命名空间 ResourceLocation 的 `static ResourceLocation x(String)` 包装。"""
+    names: set[str] = set()
+    for src in _java_sources():
+        text = read_text(src)
+        for match in re.finditer(r"static\s+ResourceLocation\s+(\w+)\s*\(\s*String\s+\w+\s*\)\s*\{", text):
+            brace = text.find("{", match.start())
+            end = _brace_end(text, brace)
+            if end < 0:
+                continue
+            body = text[brace:end]
+            if "ResourceLocation" not in body:
+                continue
+            if MODID in body or "MODID" in body:
+                names.add(match.group(1))
+                continue
+            # 处理 `REF = "theaurorian:..."` 这类同文件常量
+            for const in re.finditer(r'(?:static\s+final\s+String|static\s+String)\s+(\w+)\s*=\s*"([^"]*)"', text):
+                if const.group(1) in body and const.group(2).startswith(f"{MODID}:"):
+                    names.add(match.group(1))
+                    break
+    return names
+
+
+def cat_java_refs() -> None:
+    cat = "M-java-refs"
+    wrappers = _resource_wrappers()
+    checked: set[tuple[str, int, str]] = set()
+    skipped_dynamic = 0
+
+    def record(src: Path, pos: int, path: str) -> None:
+        nonlocal skipped_dynamic
+        if not path.startswith(JAVA_PATH_PREFIXES):
+            return
+        if "%" in path:
+            skipped_dynamic += 1
+            return
+        bucket = "assets" if path.startswith(JAVA_ASSET_PREFIXES) else "data"
+        checked.add((str(src.relative_to(ROOT)), _line_of(read_text(src), pos), f"{bucket}/{MODID}/{path}"))
+
+    for src in _java_sources():
+        text = read_text(src)
+        for match in RL_CALL_RE.finditer(text):
+            open_paren = text.find("(", match.start())
+            close_paren = _paren_end(text, open_paren)
+            if close_paren < 0:
+                continue
+            args = _split_top_level(text[open_paren + 1:close_paren])
+            path: str | None = None
+            if len(args) == 2:
+                namespace_lit = _string_literal(args[0])
+                path_lit = _string_literal(args[1])
+                if path_lit is None:
+                    skipped_dynamic += 1
+                    continue
+                if namespace_lit is not None:
+                    if namespace_lit != MODID:
+                        continue
+                elif not _is_mod_namespace(args[0]):
+                    continue
+                path = path_lit
+            elif len(args) == 1:
+                single = _string_literal(args[0])
+                if single is None:
+                    skipped_dynamic += 1
+                    continue
+                if ":" not in single:
+                    # 单参数 RL 默认 minecraft 命名空间（如原版贴图），不是本模组资源
+                    continue
+                namespace, path = single.split(":", 1)
+                if namespace != MODID:
+                    continue
+            else:
+                skipped_dynamic += 1
+                continue
+            record(src, match.start(), path)
+
+        # 项目自有的包装函数（rl()/modLoc()/id()/key()…）
+        for name in wrappers:
+            for match in re.finditer(r"\b" + re.escape(name) + r'\s*\(\s*"([^"]+)"\s*\)', text):
+                record(src, match.start(), match.group(1))
+
+    stats["java_refs_checked"] = str(len(checked))
+    stats["java_refs_skipped_dynamic"] = str(skipped_dynamic)
+    for source, line, rel in sorted(checked):
+        if not any((root / rel).exists() for root in resource_roots()):
+            err(cat, f"{rel} referenced by {source}:{line} does not exist")
+
+
+# ---------------------------------------------------------------------------
+# N — 护甲层贴图派生（ArmorMaterial 名称 + 已注册护甲槽位 → _layer_N.png）
+# ---------------------------------------------------------------------------
+ARMOR_SLOT_LAYER = {
+    "HEAD": 1,
+    "HELMET": 1,
+    "CHEST": 1,
+    "CHESTPLATE": 1,
+    "FEET": 1,
+    "BOOTS": 1,
+    "LEGS": 2,
+    "LEGGINGS": 2,
+}
+
+
+def _find_java_file(filename: str) -> Path | None:
+    for src in _java_sources():
+        if src.name == filename:
+            return src
+    return None
+
+
+def cat_armor_layers() -> None:
+    cat = "N-armor"
+    material_file = _find_java_file("MaterialTiers.java")
+    if material_file is None:
+        err(cat, "MaterialTiers.java missing")
+        return
+    material_text = read_text(material_file)
+
+    # 字段名 -> ArmorMaterial 名称（armorBuilder(...)/ARMOR_MATERIALS.register(...) 里唯一的纯小写字面量）
+    field_to_material: dict[str, str] = {}
+    for match in re.finditer(
+        r"(?:ArmorMaterial|DeferredHolder<ArmorMaterial,\s*ArmorMaterial>)\s+(\w+)\s*=\s*(?:armorBuilder|ARMOR_MATERIALS\.register)\s*\(",
+        material_text,
+    ):
+        open_paren = material_text.find("(", match.start())
+        close_paren = _paren_end(material_text, open_paren)
+        if close_paren < 0:
+            continue
+        for arg in _split_top_level(material_text[open_paren + 1:close_paren]):
+            name = _string_literal(arg)
+            if name is not None and re.fullmatch(r"[a-z0-9_]+", name):
+                field_to_material[match.group(1)] = name
+                break
+    stats["armor_materials"] = str(len(field_to_material))
+
+    # 类名 -> 隐含槽位 / getArmorTexture 覆写贴图
+    class_slot: dict[str, str] = {}
+    custom_texture: dict[str, str | None] = {}
+    for src in _java_sources():
+        text = read_text(src)
+        class_match = re.search(r"\bclass\s+(\w+)", text)
+        if class_match is None:
+            continue
+        class_name = class_match.group(1)
+        slot_match = re.search(
+            r"super\s*\(\s*\w+\s*,\s*(?:EquipmentSlot|ArmorItem\.Type)\.(\w+)", text
+        )
+        if slot_match is not None:
+            class_slot[class_name] = slot_match.group(1)
+        if "getArmorTexture" in text:
+            # 兼容两种覆写写法：
+            #   MODID + ":textures/models/armor/x.png"（1.19/1.20）
+            #   ResourceLocation.fromNamespaceAndPath(MODID, "textures/models/armor/x.png")（1.21）
+            texture_match = re.search(
+                r'":?(textures/models/armor/[a-z0-9_/]+\.png)"', text
+            )
+            custom_texture[class_name] = texture_match.group(1) if texture_match else None
+
+    requirements: set[tuple[str, int]] = set()
+    checked_custom: set[str] = set()
+    unresolved_custom: set[str] = set()
+    for src in _java_sources():
+        text = read_text(src)
+        for match in re.finditer(
+            r"new\s+(\w+)\s*\(\s*MaterialTiers\.(\w+)\s*(?:,\s*(?:EquipmentSlot|ArmorItem\.Type)\.(\w+))?",
+            text,
+        ):
+            class_name, field, slot = match.group(1), match.group(2), match.group(3)
+            material = field_to_material.get(field)
+            if material is None:
+                # 同名常量是工具等级（ForgeTier/SimpleTier），不是护甲材质
+                continue
+            if class_name in custom_texture:
+                custom = custom_texture[class_name]
+                if custom is None:
+                    unresolved_custom.add(class_name)
+                else:
+                    checked_custom.add(custom)
+                continue
+            if slot is None:
+                slot = class_slot.get(class_name)
+            if slot is None:
+                continue
+            layer = ARMOR_SLOT_LAYER.get(slot)
+            if layer is None:
+                continue
+            requirements.add((material, layer))
+
+    stats["armor_layer_refs"] = str(len(requirements))
+    if unresolved_custom:
+        stats["armor_custom_unresolved"] = ", ".join(sorted(unresolved_custom))
+    for material, layer in sorted(requirements):
+        rel = f"assets/{MODID}/textures/models/armor/{material}_layer_{layer}.png"
+        if not any((root / rel).exists() for root in resource_roots()):
+            err(cat, f"missing armor layer texture {rel}")
+    for texture in sorted(checked_custom):
+        rel = f"assets/{MODID}/{texture}"
+        if not any((root / rel).exists() for root in resource_roots()):
+            err(cat, f"missing overridden armor texture {rel}")
+
+
+# ---------------------------------------------------------------------------
+# O — Java 引用的 configured_feature
+# ---------------------------------------------------------------------------
+def cat_configured_features() -> None:
+    cat = "O-cfg-feature"
+    refs: dict[str, Path] = {}
+
+    def record(name: str, src: Path) -> None:
+        if name.startswith(f"{MODID}:"):
+            name = name.split(":", 1)[1]
+        if re.fullmatch(r"[a-z0-9_/]+", name):
+            refs.setdefault(name, src)
+
+    for src in _java_sources():
+        text = read_text(src)
+        # ResourceKey.create(Registries.CONFIGURED_FEATURE, new ResourceLocation(...))
+        for match in re.finditer(
+            r"(?:Registries\.CONFIGURED_FEATURE|Registry\.CONFIGURED_FEATURE_REGISTRY)\s*,\s*"
+            r"(?:new\s+ResourceLocation|ResourceLocation\.fromNamespaceAndPath|ResourceLocation\.parse)\s*\(",
+            text,
+        ):
+            close_paren = _paren_end(text, text.rfind("(", match.start(), match.end()))
+            if close_paren < 0:
+                continue
+            for literal in _string_literals_in(text[match.end():close_paren]):
+                record(literal, src)
+
+        # 包装函数：static ResourceKey<ConfiguredFeature<...>> key(String) { ... }
+        for match in re.finditer(
+            r"static\s+ResourceKey<ConfiguredFeature[^;{]*?>>\s+(\w+)\s*\(", text
+        ):
+            wrapper = match.group(1)
+            brace = text.find("{", match.end())
+            if brace < 0:
+                continue
+            end = _brace_end(text, brace)
+            if end < 0 or "CONFIGURED_FEATURE" not in text[brace:end]:
+                continue
+            for call in re.finditer(
+                r"\b" + re.escape(wrapper) + r'\s*\(\s*"([a-z0-9_/]+)"\s*\)', text
+            ):
+                record(call.group(1), src)
+
+    stats["configured_feature_java_refs"] = str(len(refs))
+    for name, src in sorted(refs.items()):
+        rel = f"data/{MODID}/worldgen/configured_feature/{name}.json"
+        if not any((root / rel).exists() for root in resource_roots()):
+            err(cat, f"missing configured feature {rel} (referenced by {src.relative_to(ROOT)})")
 
 
 def main() -> int:
@@ -1108,6 +1598,9 @@ def main() -> int:
     cat_audio()
     cat_registry_tags(blocks, items)
     cat_patchouli_guide()
+    cat_java_refs()
+    cat_armor_layers()
+    cat_configured_features()
     cat_json_parse()
 
     print("\n-- stats --")
