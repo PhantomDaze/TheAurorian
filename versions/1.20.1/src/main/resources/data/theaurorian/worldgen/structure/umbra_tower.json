@@ -1,0 +1,15 @@
+{
+  "type": "theaurorian:single_template",
+  "template": "theaurorian:umbratower/umbratower",
+  "biomes": [
+    "theaurorian:aurorian_forest",
+    "theaurorian:aurorian_plains",
+    "theaurorian:aurorian_rough_forest",
+    "theaurorian:weeping_willow_forest",
+    "theaurorian:aurorian_forest_hills",
+    "theaurorian:aurorian_overgrowth"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

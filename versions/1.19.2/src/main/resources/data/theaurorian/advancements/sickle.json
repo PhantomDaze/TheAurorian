@@ -1,0 +1,30 @@
+{
+  "parent": "theaurorian:root",
+  "display": {
+    "icon": {
+      "item": "theaurorian:aurorian_stone_sickle"
+    },
+    "title": {
+      "translate": "advancement.theaurorian.sickle.title"
+    },
+    "description": {
+      "translate": "advancement.theaurorian.sickle.description"
+    }
+  },
+  "criteria": {
+    "inv": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "theaurorian:aurorian_stone_sickle",
+              "theaurorian:silentwood_sickle",
+              "theaurorian:moonstone_sickle"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

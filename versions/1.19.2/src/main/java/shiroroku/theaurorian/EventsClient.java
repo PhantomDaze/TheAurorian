@@ -1,0 +1,171 @@
+package shiroroku.theaurorian;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraftforge.client.event.TextureStitchEvent;
+import shiroroku.theaurorian.Renderers.AurorianDimensionSpecialEffects;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import shiroroku.theaurorian.Blocks.BossSpawner.BossSpawnerBlockRenderer;
+import shiroroku.theaurorian.Blocks.Crystal.CrystalBlockRenderer;
+import shiroroku.theaurorian.Blocks.MoonlightForge.MoonlightForgeBlockRenderer;
+import shiroroku.theaurorian.Blocks.MoonlightForge.MoonlightForgeScreen;
+import shiroroku.theaurorian.Blocks.Scrapper.ScrapperScreen;
+import shiroroku.theaurorian.Blocks.SilentwoodChest.SilentwoodChestBlockRenderer;
+import shiroroku.theaurorian.Items.BaseAurorianTea;
+import shiroroku.theaurorian.Items.Loot.UmbraPickaxe;
+import shiroroku.theaurorian.Items.Spectral.SpectralArmorLayer;
+import shiroroku.theaurorian.Particles.AurorianSlimeParticle;
+import shiroroku.theaurorian.Particles.WeepingWillowDripParticle;
+import shiroroku.theaurorian.Registry.BlockEntityRegistry;
+import shiroroku.theaurorian.Registry.BlockRegistry;
+import shiroroku.theaurorian.Registry.ItemRegistry;
+import shiroroku.theaurorian.Registry.MenuRegistry;
+import shiroroku.theaurorian.Registry.ParticleRegistry;
+
+import java.awt.*;
+import java.util.function.Supplier;
+
+@Mod.EventBusSubscriber(modid = TheAurorian.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public class EventsClient {
+
+    @SubscribeEvent
+    public static void onClientSetup(final FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            // Render layers: set via model JSON "render_type" (see DataGenBlocks)
+            ItemBlockRenderTypes.setRenderLayer(BlockRegistry.silentwood_wall_torch.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(BlockRegistry.moon_wall_torch.get(), RenderType.cutout());
+
+            // ITEM PROPERTIES
+            ItemRegistry.ITEMS_GEN_SHIELD.getEntries().stream().map(Supplier::get).forEach((shield) -> ItemProperties.register(shield, new ResourceLocation("blocking"), (stack, level, entity, i) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F));
+            ItemProperties.register(ItemRegistry.crystalline_sword.get(), new ResourceLocation("charge"), (stack, level, entity, i) -> entity == null || entity.getUseItem() != stack ? 0.0F : (float) (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F);
+            ItemProperties.register(ItemRegistry.crystalline_sword.get(), new ResourceLocation("charging"), (stack, level, entity, i) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+            ItemProperties.register(ItemRegistry.silentwood_bow.get(), new ResourceLocation("pull"), (stack, level, entity, i) -> entity == null || entity.getUseItem() != stack ? 0.0F : (float) (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F);
+            ItemProperties.register(ItemRegistry.silentwood_bow.get(), new ResourceLocation("pulling"), (stack, level, entity, i) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+            ItemProperties.register(ItemRegistry.keepers_bow.get(), new ResourceLocation("pull"), (stack, level, entity, i) -> entity == null || entity.getUseItem() != stack ? 0.0F : (float) (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F);
+            ItemProperties.register(ItemRegistry.keepers_bow.get(), new ResourceLocation("pulling"), (stack, level, entity, i) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+
+            // MENU SCREENS
+            MenuScreens.register(MenuRegistry.moonlight_forge.get(), MoonlightForgeScreen::new);
+            MenuScreens.register(MenuRegistry.scrapper.get(), ScrapperScreen::new);
+
+            // BLOCK ENTITY RENDERERS
+            BlockEntityRenderers.register(BlockEntityRegistry.boss_spawner.get(), BossSpawnerBlockRenderer::new);
+            BlockEntityRenderers.register(BlockEntityRegistry.crystal.get(), CrystalBlockRenderer::new);
+            BlockEntityRenderers.register(BlockEntityRegistry.moonlight_forge.get(), MoonlightForgeBlockRenderer::new);
+            BlockEntityRenderers.register(BlockEntityRegistry.silentwood_chest.get(), SilentwoodChestBlockRenderer::new);
+        });
+    }
+
+    // Entity renderers / layer definitions: EntityClientRegistry (Dist.CLIENT)
+
+    /**
+     * Adds the translucent spectral armor layer to every player renderer skin.
+     */
+    @SubscribeEvent
+    public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
+        for (String skin : event.getSkins()) {
+            PlayerRenderer renderer = event.getSkin(skin);
+            if (renderer != null) {
+                EntityModelSet models = event.getEntityModels();
+                renderer.addLayer(new SpectralArmorLayer<>(renderer,
+                        new HumanoidModel<>(models.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
+                        new HumanoidModel<>(models.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR))));
+            }
+        }
+    }
+
+    /**
+     * Adds flashing to the crystalline sword when fully charged
+     */
+    @SubscribeEvent
+    public static void onItemColorHandler(RegisterColorHandlersEvent.Item event) {
+        // Crystalline sword glow when charged
+        event.register((stack, tintIndex) -> {
+            if (tintIndex == 0) {
+                float max = (Minecraft.getInstance().player.getUseItem() != stack ? 0.0F : (float) (stack.getUseDuration() - Minecraft.getInstance().player.getUseItemRemainingTicks()) / 20.0F);
+                if (max <= 0.8) {
+                    return 16777215;
+                }
+                float wave = (float) (Math.sin(((double) System.currentTimeMillis()) / 200));
+                float charge = Math.min(Math.max(0.15f * wave + 0.85f, 0), 1);
+                return new Color(charge, charge, charge, 1f).getRGB();
+            }
+            return 16777215;
+        }, ItemRegistry.crystalline_sword.get());
+        // Tea color modifier
+        event.register((stack, tintIndex) -> tintIndex == 1 ? ((BaseAurorianTea) stack.getItem()).color : 16777215, ItemRegistry.ITEMS_GEN_TEA.getEntries().stream().map(Supplier::get).toArray(ItemLike[]::new));
+    }
+
+    /**
+     * Adds block icon to the umbra pickaxe item
+     */
+    @SubscribeEvent
+    public static void onRegisterItemDecorations(RegisterItemDecorationsEvent event) {
+        event.register(ItemRegistry.umbra_pickaxe.get(), (font, stack, xOffset, yOffset, blitOffset) -> {
+            Block selectedBlock = UmbraPickaxe.getSelectedBlock(stack);
+            if (selectedBlock == null) {
+                return false;
+            }
+            PoseStack poseStack = RenderSystem.getModelViewStack();
+            poseStack.pushPose();
+            poseStack.scale(0.5f, 0.5f, 1);
+            poseStack.translate(xOffset, yOffset + 8, 0);
+            Minecraft.getInstance().getItemRenderer().renderGuiItem(new ItemStack(selectedBlock), xOffset, yOffset);
+            poseStack.popPose();
+            RenderSystem.applyModelViewMatrix();
+            return true;
+        });
+    }
+
+    @SubscribeEvent
+    public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
+        event.register(ParticleRegistry.WEEPING_WILLOW_DRIP.get(), WeepingWillowDripParticle.Provider::new);
+        event.register(ParticleRegistry.AURORIAN_SLIME.get(), AurorianSlimeParticle.Provider::new);
+    }
+
+    @SuppressWarnings("deprecation")
+    @SubscribeEvent
+    public static void onTextureStitch(TextureStitchEvent.Pre event) {
+        if (!event.getAtlas().location().equals(TextureAtlas.LOCATION_BLOCKS)) {
+            return;
+        }
+        event.addSprite(MoonlightForgeBlockRenderer.RING_OVERLAY);
+        event.addSprite(SilentwoodChestBlockRenderer.DOUBLE_LEFT);
+        event.addSprite(SilentwoodChestBlockRenderer.DOUBLE_RIGHT);
+        event.addSprite(SilentwoodChestBlockRenderer.NORMAL);
+    }
+
+    /**
+     * 1.12 WorldProvider lighting/sky → 1.19 DimensionSpecialEffects.
+     * Must match {@code effects} in dimension_type JSON.
+     */
+    @SubscribeEvent
+    public static void onRegisterDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
+        event.register(new ResourceLocation(TheAurorian.MODID, "the_aurorian"),
+                new AurorianDimensionSpecialEffects());
+    }
+
+}

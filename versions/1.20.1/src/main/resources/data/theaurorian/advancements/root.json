@@ -1,0 +1,44 @@
+{
+  "display": {
+    "icon": {
+      "item": "theaurorian:silentwood_sapling"
+    },
+    "title": {
+      "translate": "advancement.theaurorian.root.title"
+    },
+    "description": {
+      "translate": "advancement.theaurorian.root.description"
+    },
+    "background": "theaurorian:textures/block/aurorian_stone.png"
+  },
+  "criteria": {
+    "changed_dimension": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "theaurorian:the_aurorian"
+      }
+    },
+    "located": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "dimension": "theaurorian:the_aurorian"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "changed_dimension",
+      "located"
+    ]
+  ]
+}
