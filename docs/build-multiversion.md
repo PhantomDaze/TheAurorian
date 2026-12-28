@@ -92,6 +92,29 @@ JAVA_HOME=/usr/lib/jvm/zulu-17 PATH="$JAVA_HOME/bin:$PATH" sh ./gradlew clean bu
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH="$JAVA_HOME/bin:$PATH" sh ./gradlew clean build --console=plain
 ```
 
+## 内容一致性验证与自动化测试
+
+构建后除了 jar 元数据校验，还可对三版本做静态内容一致性验证与自动化测试；完整说明、基线、allowlist 与已知遗留问题见 [`verification.md`](verification.md)。
+
+```bash
+# 仅静态内容一致性（默认，不调用 Gradle）
+bash scripts/verify-all.sh
+
+# 静态 + jar 校验
+bash scripts/verify-all.sh --jars
+
+# 按版本运行 JUnit + validator / GameTest / 全部阶段
+bash scripts/verify-all.sh --gradle
+bash scripts/verify-all.sh --gametests
+bash scripts/verify-all.sh --all
+```
+
+- `scripts/verify-content.py`：纯标准库、只读；检查三树 `validate_resources.py`、共享脚本 sha256、语言 key、归一化资源路径、blockstate/贴图 md5、结构 NBT 语义门禁、git 溯源与（可选）jar 元数据。允许差异逐条登记在 `scripts/verify-allowlist.json`（当前 157 条，无通配符）；未登记的新增差异会失败。
+- `scripts/verify-all.sh`：静态阶段始终执行；`--gradle` 显式运行 1.21.1 的 `validateDungeonLayout`，`--gametests` 自动写入 ignored 的 eula 并校验 `22 GAME TESTS COMPLETE` / `All 22 required tests passed`；所有 Gradle 调用串行前台执行。日志/报告默认在 `/tmp/aurorian-multiversion-verify/`，可用 `AURORIAN_VERIFY_LOG_DIR` 覆盖。
+- `scripts/build-all.sh` 构建成功后**默认**追加 `bash scripts/verify-all.sh --jars [选定版本...]`（静态 + jar 校验）。仅构建可加 `--skip-verify`；`--offline`、版本参数、`JAVA_HOME_*`、`AURORIAN_C2MEF_JAR` 等原有行为不变。
+- 当前实测：静态、`--jars`、`--gradle`（JUnit 38/40/36 + validator）均通过；GameTest 仅 1.21.1 实测 22/22 通过，1.19.2（`agriculture_cropsneedfarmtileandsky`）与 1.20.1（Canary mixin 注入崩溃）存在快照/依赖遗留问题，详见 [`verification.md`](verification.md)。
+- 旧线（1.19.2/1.20.1）不需要 1.21.1 专有的 `validate_runestone_layout.py`、`validate_dungeon_layout.py` 等脚本；不要直接复制到旧线（它们只适用于 1.21.1 的单数 `structure/` 布局）。
+
 ## 已知注意事项
 
 - **1.19.2 需要联网**：ForgeGradle 依赖（含 Forge 映射产物）本地缓存不完整，不要默认加 `--offline`；若 `maven.minecraftforge.net` 下载超时可能导致失败，可重试。

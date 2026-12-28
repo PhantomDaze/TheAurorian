@@ -1,0 +1,1775 @@
+{
+  "schema": 1,
+  "description": "verify-content.py 显式允许差异清单；所有条目均为精确路径/版本集合，禁止通配符。未在此登记的新增差异会导致验证失败。",
+  "reference_doc": "docs/verification.md",
+  "entries": [
+    {
+      "id": "script-root-only-01",
+      "check": "scripts.consistency",
+      "kind": "root_only",
+      "path": "scripts/build-all.sh",
+      "versions": [
+        "1.21.1"
+      ],
+      "reason": "多版本构建脚本，仅根 1.21.1 工程需要；旧线快照不包含",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "script-root-only-02",
+      "check": "scripts.consistency",
+      "kind": "root_only",
+      "path": "scripts/migrate_neoforge_imports.py",
+      "versions": [
+        "1.21.1"
+      ],
+      "reason": "1.21.1 NeoForge 迁移工具脚本，旧线不需要",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "script-root-only-03",
+      "check": "scripts.consistency",
+      "kind": "root_only",
+      "path": "scripts/prepare_structure_layout_test.sh",
+      "versions": [
+        "1.21.1"
+      ],
+      "reason": "1.21.1 结构布局客户端测试准备脚本，旧线无此能力",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "script-root-only-04",
+      "check": "scripts.consistency",
+      "kind": "root_only",
+      "path": "scripts/run_structure_layout_test.sh",
+      "versions": [
+        "1.21.1"
+      ],
+      "reason": "1.21.1 结构布局客户端测试运行脚本，旧线无此能力",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "script-root-only-05",
+      "check": "scripts.consistency",
+      "kind": "root_only",
+      "path": "scripts/validate_dungeon_layout.py",
+      "versions": [
+        "1.21.1"
+      ],
+      "reason": "1.21.1 单数 structure/ 布局专用校验器，旧线由 validate_resources.py 覆盖",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "script-root-only-06",
+      "check": "scripts.consistency",
+      "kind": "root_only",
+      "path": "scripts/validate_runestone_layout.py",
+      "versions": [
+        "1.21.1"
+      ],
+      "reason": "1.21.1 单数 structure/ 布局专用校验器，旧线由 validate_resources.py 覆盖",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "script-root-only-07",
+      "check": "scripts.consistency",
+      "kind": "root_only",
+      "path": "scripts/verify-content.py",
+      "versions": [
+        "1.21.1"
+      ],
+      "reason": "本次新增的跨版本静态验证器，仅根 scripts 需要",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "script-root-only-08",
+      "check": "scripts.consistency",
+      "kind": "root_only",
+      "path": "scripts/verify-all.sh",
+      "versions": [
+        "1.21.1"
+      ],
+      "reason": "本次新增的多版本自动化测试入口，仅根 scripts 需要",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "script-root-only-09",
+      "check": "scripts.consistency",
+      "kind": "root_only",
+      "path": "scripts/verify-allowlist.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "reason": "verify-content.py 的显式 allowlist 文件，仅根 scripts 需要",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "script-diff-1211-01",
+      "check": "scripts.consistency",
+      "kind": "allowed_diff_1211",
+      "path": "scripts/remap_structure_nbt.py",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21.1 版本含 spawner/boss 升级与 structure/ 单数目录；1.19.2 与 1.20.1 共用旧版（二者必须一致）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "script-diff-1211-02",
+      "check": "scripts.consistency",
+      "kind": "allowed_diff_1211",
+      "path": "scripts/sync_structures.sh",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "仅目标目录 structure/ vs structures/ 与日志文案不同；1.19.2 与 1.20.1 共用旧版（二者必须一致）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "lang-keepers-amulet-desc",
+      "check": "lang.keys",
+      "path": "item.theaurorian.keepers_amulet.desc",
+      "versions": [
+        "1.19.2"
+      ],
+      "reason": "1.19.2 独有语言键（三语种均仅 1.19.2 有；1.20.1/1.21.1 移除）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0001",
+      "check": "resources.normalized_paths",
+      "path": "assets/theaurorian/atlases/blocks.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "assets_other",
+      "reason": "存在于 1.20.1, 1.21.1；1.20.1+1.21.1 新增 atlases 配置（1.19.2 无）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0002",
+      "check": "resources.normalized_paths",
+      "path": "assets/theaurorian/textures/block/aurorian_grass_light_side.png",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "textures",
+      "reason": "存在于 1.20.1, 1.21.1；已知贴图路径差异：仅 1.20.1 的羊/旧护甲贴图，或 1.20.1+1.21.1 的 aurorian_grass_light_side.png（1.19.2 缺）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0003",
+      "check": "resources.normalized_paths",
+      "path": "assets/theaurorian/textures/entity/aurorian_sheep.png",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "textures",
+      "reason": "存在于 1.20.1；已知贴图路径差异：仅 1.20.1 的羊/旧护甲贴图，或 1.20.1+1.21.1 的 aurorian_grass_light_side.png（1.19.2 缺）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0004",
+      "check": "resources.normalized_paths",
+      "path": "assets/theaurorian/textures/entity/aurorian_sheep_fur.png",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "textures",
+      "reason": "存在于 1.20.1；已知贴图路径差异：仅 1.20.1 的羊/旧护甲贴图，或 1.20.1+1.21.1 的 aurorian_grass_light_side.png（1.19.2 缺）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0005",
+      "check": "resources.normalized_paths",
+      "path": "assets/theaurorian/textures/models/armor/aurorianslimeboots.png",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "textures",
+      "reason": "存在于 1.20.1；已知贴图路径差异：仅 1.20.1 的羊/旧护甲贴图，或 1.20.1+1.21.1 的 aurorian_grass_light_side.png（1.19.2 缺）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0006",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/cobblestone.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0007",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/cobblestone/deepslate.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0008",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/cobblestone/normal.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0009",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/cobblestones.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0010",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/cobblestones/normal.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0011",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/fences.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0012",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/glass.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0013",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/glass/colorless.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0014",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/glass_blocks.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0015",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/glass_blocks/colorless.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0016",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/glass_panes/colorless.json",
+      "versions": [
+        "1.19.2",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0017",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/ore_bearing_ground/deepslate.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0018",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/ore_bearing_ground/stone.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0019",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/ore_rates/singular.json",
+      "versions": [
+        "1.19.2",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0020",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/sand.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0021",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/sands.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0022",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/sands/colorless.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0023",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/stone.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0024",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/stones.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0025",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/storage_blocks/aurorian_steel.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0026",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/storage_blocks/cerulean.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0027",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/storage_blocks/iron.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0028",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/block/storage_blocks/moonstone.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0029",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/armors/boots.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0030",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/armors/chestplates.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0031",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/armors/helmets.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0032",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/armors/leggings.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0033",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/coal.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0034",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/cobblestone.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0035",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/cobblestone/deepslate.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0036",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/cobblestone/normal.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0037",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/cobblestones.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0038",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/cobblestones/normal.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0039",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/crops.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0040",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/crops/lavender.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0041",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/crops/silkberry.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0042",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/foods.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0043",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/foods/berry.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0044",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/glass.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0045",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/glass/colorless.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0046",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/glass_blocks.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0047",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/glass_blocks/colorless.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0048",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/glass_panes/colorless.json",
+      "versions": [
+        "1.19.2",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0049",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/ingots/aurorianite.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0050",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/ingots/crystalline.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0051",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/ingots/umbra.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0052",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/mushrooms.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0053",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/ore_bearing_ground/deepslate.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0054",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/ore_bearing_ground/stone.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0055",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/ore_rates/singular.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0056",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/rods.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0057",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/sand.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0058",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/sands.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0059",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/sands/colorless.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0060",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/seeds.json",
+      "versions": [
+        "1.19.2",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0061",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/seeds/lavender.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0062",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/seeds/silkberry.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0063",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/shears.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0064",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/stone.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0065",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/stones.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0066",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/storage_blocks/iron.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0067",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/string.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0068",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/strings.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0069",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/axes.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0070",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/bow.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0071",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/bows.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0072",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/hoes.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0073",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/melee_weapon.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0074",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/mining_tool.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0075",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/pickaxes.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0076",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/ranged_weapon.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0077",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/shear.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0078",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/shield.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0079",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/shields.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0080",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/shovels.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0081",
+      "check": "resources.normalized_paths",
+      "path": "data/c/tags/item/tools/swords.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Forge(forge:) → NeoForge(c:) 平台标签命名空间/命名迁移与版本专属兼容标签（实测基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0082",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/beacon_base_blocks.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0083",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/coal_ores.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0084",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/crops.json",
+      "versions": [
+        "1.19.2",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0085",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/dragon_immune.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0086",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/fall_damage_resetting.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0087",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/features_cannot_replace.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0088",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/fences.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0089",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/guarded_by_piglins.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0090",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/impermeable.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0091",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/logs.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0092",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/maintains_farmland.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0093",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/mushroom_grow_block.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0094",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/replaceable.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0095",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/replaceable_by_trees.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0096",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/replaceable_plants.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0097",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/sand.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0098",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/small_flowers.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0099",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/smelts_to_glass.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0100",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/sword_efficient.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0101",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/wall_post_override.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0102",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/block/wither_immune.json",
+      "versions": [
+        "1.19.2"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0103",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/entity_type/arthropod.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0104",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/entity_type/sensitive_to_bane_of_arthropods.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0105",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/entity_type/sensitive_to_smite.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0106",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/entity_type/undead.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0107",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/axes.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0108",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/chest_armor.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0109",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/coal_ores.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0110",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/dirt.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0111",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/fences.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0112",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/flowers.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.19.2, 1.20.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0113",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/foot_armor.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0114",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/head_armor.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0115",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/hoes.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0116",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/leg_armor.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0117",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/logs.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0118",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/logs_that_burn.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0119",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/pickaxes.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0120",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/planks.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0121",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/sand.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0122",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/shovels.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0123",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/slabs.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0124",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/small_flowers.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0125",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/stairs.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0126",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/swords.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0127",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/villager_plantable_seeds.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0128",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/walls.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0129",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/wooden_fences.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0130",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/wooden_slabs.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0131",
+      "check": "resources.normalized_paths",
+      "path": "data/minecraft/tags/item/wooden_stairs.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "tags",
+      "reason": "存在于 1.20.1, 1.21.1；Minecraft 1.19/1.20/1.21 原版标签集合随版本变化（本模组兼容数据基线）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0132",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/curios/slots/necklace.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "category": "curios",
+      "reason": "存在于 1.20.1, 1.21.1；1.20.1/1.21.1 新增 necklace slot 配置（1.19.2 无）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0133",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/enchantment/lightning.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "enchantment",
+      "reason": "存在于 1.21.1；1.21.1 数据驱动附魔定义（旧线无）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0134",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/enchantment/lightning_resistance.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "enchantment",
+      "reason": "存在于 1.21.1；1.21.1 数据驱动附魔定义（旧线无）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0135",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/loot_table/blocks/aurorian_portal.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "loot",
+      "reason": "存在于 1.21.1；1.21.1 新增 block loot table（1.19.2/1.20.1 无）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0136",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/loot_table/blocks/boss_spawner.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "loot",
+      "reason": "存在于 1.21.1；1.21.1 新增 block loot table（1.19.2/1.20.1 无）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0137",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/loot_table/blocks/fog_wall.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "loot",
+      "reason": "存在于 1.21.1；1.21.1 新增 block loot table（1.19.2/1.20.1 无）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0138",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/loot_table/blocks/moon_temple_stairs.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "loot",
+      "reason": "存在于 1.21.1；1.21.1 新增 block loot table（1.19.2/1.20.1 无）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0139",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/recipe/shaped/anvil_from_cerulean.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "recipes",
+      "reason": "存在于 1.21.1；1.21.1 新增配方（1.19.2/1.20.1 无）；1.21.1 还保留 26 个 legacy recipes/ tconstruct 死数据（归一化后与旧线路径对齐）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0140",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/recipe/shaped/bowl_from_silentwood.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "recipes",
+      "reason": "存在于 1.21.1；1.21.1 新增配方（1.19.2/1.20.1 无）；1.21.1 还保留 26 个 legacy recipes/ tconstruct 死数据（归一化后与旧线路径对齐）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0141",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/recipe/shaped/coal_from_aurorian_coal.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "recipes",
+      "reason": "存在于 1.21.1；1.21.1 新增配方（1.19.2/1.20.1 无）；1.21.1 还保留 26 个 legacy recipes/ tconstruct 死数据（归一化后与旧线路径对齐）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0142",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/recipe/shaped/string_from_plant_fiber.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "recipes",
+      "reason": "存在于 1.21.1；1.21.1 新增配方（1.19.2/1.20.1 无）；1.21.1 还保留 26 个 legacy recipes/ tconstruct 死数据（归一化后与旧线路径对齐）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0143",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/recipe/shapeless/crafting_table_from_silentwood.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "recipes",
+      "reason": "存在于 1.21.1；1.21.1 新增配方（1.19.2/1.20.1 无）；1.21.1 还保留 26 个 legacy recipes/ tconstruct 死数据（归一化后与旧线路径对齐）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0144",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/recipe/shapeless/pink_dye_from_petunia.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "category": "recipes",
+      "reason": "存在于 1.21.1；1.21.1 新增配方（1.19.2/1.20.1 无）；1.21.1 还保留 26 个 legacy recipes/ tconstruct 死数据（归一化后与旧线路径对齐）",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "res-path-0145",
+      "check": "resources.normalized_paths",
+      "path": "data/theaurorian/worldgen/template_pool/ruined_house.json",
+      "versions": [
+        "1.20.1"
+      ],
+      "category": "worldgen",
+      "reason": "存在于 1.20.1；1.20.1 独有 template_pool（1.19.2/1.21.1 无）",
+      "ref": "docs/verification.md"
+    }
+  ]
+}

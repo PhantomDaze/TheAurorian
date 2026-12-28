@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 单分支多版本构建脚本：前台串行构建 1.19.2 / 1.20.1 / 1.21.1 三个版本的 jar。
-# 用法：bash scripts/build-all.sh [--offline] [版本...]
+# 用法：bash scripts/build-all.sh [--offline] [--skip-verify] [版本...]
 set -euo pipefail
 
 # 各版本默认使用的 JAVA_HOME（可用环境变量覆盖）
@@ -21,14 +21,17 @@ ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 usage() {
   cat <<'USAGE'
-用法：bash scripts/build-all.sh [--offline] [版本...]
+用法：bash scripts/build-all.sh [--offline] [--skip-verify] [版本...]
 
 串行（前台阻塞）构建 TheAurorian 各版本的 jar；默认构建全部版本，任一版本失败即停止。
+构建成功后默认调用 `bash scripts/verify-all.sh --jars [选定版本...]` 追加静态内容一致性验证
+与 jar 校验；加 --skip-verify 可只构建。
 
 参数：
-  --offline    为每次 Gradle 调用追加 --offline（默认不加；1.19.2 首次构建需要联网）
-  -h, --help   打印本帮助并退出
-  版本...      要构建的版本，可选：1.19.2 1.20.1 1.21.1；不指定时按 1.19.2 1.20.1 1.21.1 顺序构建全部
+  --offline      为每次 Gradle 调用追加 --offline（默认不加；1.19.2 首次构建需要联网）
+  --skip-verify  构建成功后跳过静态一致性验证 + jar 校验（仅构建）
+  -h, --help     打印本帮助并退出
+  版本...        要构建的版本，可选：1.19.2 1.20.1 1.21.1；不指定时按 1.19.2 1.20.1 1.21.1 顺序构建全部
 
 环境变量：
   JAVA_HOME_1192         1.19.2 使用的 JDK（默认 /usr/lib/jvm/zulu-17）
@@ -55,6 +58,7 @@ usage() {
   bash scripts/build-all.sh
   bash scripts/build-all.sh 1.19.2
   bash scripts/build-all.sh --offline 1.20.1 1.21.1
+  bash scripts/build-all.sh --skip-verify 1.19.2
 USAGE
 }
 
@@ -92,6 +96,7 @@ read_mod_version() {
 
 # ---------- 参数解析 ----------
 OFFLINE=0
+SKIP_VERIFY=0
 REQUESTED=()
 for arg in "$@"; do
   case "$arg" in
@@ -101,6 +106,9 @@ for arg in "$@"; do
       ;;
     --offline)
       OFFLINE=1
+      ;;
+    --skip-verify)
+      SKIP_VERIFY=1
       ;;
     -*)
       echo "错误：未知选项：$arg" >&2
@@ -183,6 +191,15 @@ EOF
     fi
   fi
 done
+
+if [ "$SKIP_VERIFY" -eq 0 ]; then
+  for verify_file in verify-all.sh verify-content.py verify-allowlist.json; do
+    if [ ! -f "$SCRIPT_DIR/$verify_file" ]; then
+      echo "错误：缺少构建后验证文件：$SCRIPT_DIR/$verify_file（仅构建请加 --skip-verify）" >&2
+      exit 1
+    fi
+  done
+fi
 
 if ! mkdir -p "$LOG_DIR"; then
   echo "错误：无法创建日志目录：$LOG_DIR" >&2
@@ -305,5 +322,20 @@ for row in "${SUMMARY[@]}"; do
   echo "    sha256：$s_sha"
   echo "    日志：$s_log"
 done
-echo "全部版本构建成功。"
+if [ "$SKIP_VERIFY" -eq 0 ]; then
+  echo
+  echo "============================== 构建后验证 =============================="
+  echo ">>> 调用：bash scripts/verify-all.sh --jars ${VERSIONS[*]}"
+  if bash "$SCRIPT_DIR/verify-all.sh" --jars "${VERSIONS[@]}"; then
+    echo ">>> 构建后验证通过"
+  else
+    verify_rc=$?
+    echo "错误：构建后静态一致性验证/jar 校验失败（exit $verify_rc）；仅构建可加 --skip-verify" >&2
+    exit "$verify_rc"
+  fi
+  echo "全部版本构建成功并通过构建后验证。"
+else
+  echo ">>> 已按 --skip-verify 跳过构建后静态一致性验证与 jar 校验"
+  echo "全部版本构建成功。"
+fi
 exit 0
