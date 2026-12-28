@@ -1,3 +1,5 @@
+> **Branch note (stage 1):** 本 `single-source` 分支是 Stonecutter 单源码多版本构建骨架，业务源码尚未迁移；当前仅包含最小条件编译示例与三版本构建配置。结构说明见 [`docs/stonecutter-skeleton.md`](docs/stonecutter-skeleton.md)。下文历史命令中的根级 `./gradlew ...` 在当前分支需改为 `./gradlew :<节点>:...`（如 `:1.21.1:test`），完整业务恢复在下一阶段。
+
 # The Aurorian 中文移植版
 
 > **移植说明：** 本仓库是由 **PhantomDaze** 维护的社区移植版。我是本项目的移植者和维护者，不是《The Aurorian》的原作者。原始模组的代码、资源、美术设计及相关内容归 **Shiroroku（Elise）** 和原项目贡献者所有。请查看 [`upstream/`](upstream/) 和 [`upstream/LICENSE.txt`](upstream/LICENSE.txt) 了解上游源码及署名信息。

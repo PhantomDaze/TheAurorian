@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/ladder",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "particle": "theaurorian:block/silentwood_ladder",
-    "texture": "theaurorian:block/silentwood_ladder"
-  }
-}

@@ -1,3 +1,5 @@
+> **已过时：** 本文档描述 `multi-version` 分支的旧工程布局；`single-source` 分支的阶段 1 Stonecutter 骨架请改看 [`stonecutter-skeleton.md`](stonecutter-skeleton.md)。旧内容仅作迁移参考。
+
 # Automated Tests
 
 Two layers: **datapack integrity** (no game) and **in-world GameTests** (headless server).

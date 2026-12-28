@@ -1,3 +1,5 @@
+> **已过时：** 本文档描述 `multi-version` 分支的旧工程布局；`single-source` 分支的阶段 1 Stonecutter 骨架请改看 [`stonecutter-skeleton.md`](stonecutter-skeleton.md)。旧内容仅作迁移参考。
+
 # 内容一致性验证与自动化测试流程
 
 本页说明 `multi-version` 单分支多版本 worktree（1.19.2 / 1.20.1 / 1.21.1）的静态内容一致性验证与自动化测试入口。

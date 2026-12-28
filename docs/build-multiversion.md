@@ -1,3 +1,5 @@
+> **已过时：** 本文描述 `multi-version` 分支的“根 1.21.1 + `versions/` 完整旧工程快照”布局。`single-source` 分支已改为 Stonecutter 骨架，请改看 [`stonecutter-skeleton.md`](stonecutter-skeleton.md)；旧结构与构建脚本在 `multi-version` 分支保留。
+
 # 单分支多版本构建说明
 
 `multi-version` 分支在同一个分支内承载 TheAurorian 的三个 Minecraft 版本，便于统一检出与串行构建。

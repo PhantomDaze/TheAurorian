@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "theaurorian:block/umbra_stone_roof_tiles",
-    "side": "theaurorian:block/umbra_stone_roof_tiles",
-    "top": "theaurorian:block/umbra_stone_roof_tiles"
-  }
-}

@@ -4,12 +4,9 @@
   "package": "shiroroku.theaurorian.Mixin",
   "compatibilityLevel": "JAVA_8",
   "refmap": "theaurorian.refmap.json",
-  "mixins": [
-  ],
-  "client": [
-    "Client.LevelRendererMixin",
-    "Client.ClientLevelMixin"
-  ],
+  "mixins": [],
+  "client": [],
+  "server": [],
   "injectors": {
     "defaultRequire": 1
   }
