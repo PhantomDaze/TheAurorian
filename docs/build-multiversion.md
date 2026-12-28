@@ -11,7 +11,7 @@
 | 1.20.1（Forge） | `versions/1.20.1/` | `git archive` 导出的 1.20.1 分支已跟踪文件快照（`8cc661be`） |
 
 - 根目录即完整的 1.21.1 工程，可照常独立构建。
-- `versions/1.19.2`、`versions/1.20.1` 是版本分支已跟踪文件的原样快照（不含 `.git`，也不包含各原工作树中未跟踪的 `docs/` 草稿）。
+- `versions/1.19.2`、`versions/1.20.1` 是版本分支已跟踪文件快照（不含 `.git`，也不包含各原工作树中未跟踪的 `docs/` 草稿）；相对原始快照提交仅含 2 处登记在 `scripts/verify-allowlist.json` 的最小 GameTest/依赖修复（见 [`archive/minimal-gametest-fixes.md`](archive/minimal-gametest-fixes.md)）。
 - **本地未跟踪依赖**：`versions/1.20.1/libs/c2mef-0.2.0.jar` 不随仓库分发（被 `versions/1.20.1/.gitignore` 的 `/libs/` 规则忽略）。1.20.1 分支通过 `flatDir { dirs 'libs' }` 依赖这个 jar；干净检出后需在本地自行放置，才能构建 1.20.1（详见下文“已知注意事项”）。
 - 构建产物位于各自工程的 `build/libs/`（已被 `.gitignore` 忽略，不入库）。
 
@@ -94,7 +94,7 @@ JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH="$JAVA_HOME/bin:$PATH" sh ./gradlew 
 
 ## 内容一致性验证与自动化测试
 
-构建后除了 jar 元数据校验，还可对三版本做静态内容一致性验证与自动化测试；完整说明、基线、allowlist 与已知遗留问题见 [`verification.md`](verification.md)。
+构建后除了 jar 元数据校验，还可对三版本做静态内容一致性验证与自动化测试；完整说明、基线、allowlist 与已知可接受差异见 [`verification.md`](verification.md)。
 
 ```bash
 # 仅静态内容一致性（默认，不调用 Gradle）
@@ -109,10 +109,10 @@ bash scripts/verify-all.sh --gametests
 bash scripts/verify-all.sh --all
 ```
 
-- `scripts/verify-content.py`：纯标准库、只读；检查三树 `validate_resources.py`、共享脚本 sha256、语言 key、归一化资源路径、blockstate/贴图 md5、结构 NBT 语义门禁、git 溯源与（可选）jar 元数据。允许差异逐条登记在 `scripts/verify-allowlist.json`（当前 157 条，无通配符）；未登记的新增差异会失败。
+- `scripts/verify-content.py`：纯标准库、只读；检查三树 `validate_resources.py`、共享脚本 sha256、语言 key、归一化资源路径、blockstate/贴图 md5、结构 NBT 语义门禁、git 溯源与（可选）jar 元数据。允许差异逐条登记在 `scripts/verify-allowlist.json`（当前 159 条，无通配符）；未登记的新增差异会失败。
 - `scripts/verify-all.sh`：静态阶段始终执行；`--gradle` 显式运行 1.21.1 的 `validateDungeonLayout`，`--gametests` 自动写入 ignored 的 eula 并校验 `22 GAME TESTS COMPLETE` / `All 22 required tests passed`；所有 Gradle 调用串行前台执行。日志/报告默认在 `/tmp/aurorian-multiversion-verify/`，可用 `AURORIAN_VERIFY_LOG_DIR` 覆盖。
 - `scripts/build-all.sh` 构建成功后**默认**追加 `bash scripts/verify-all.sh --jars [选定版本...]`（静态 + jar 校验）。仅构建可加 `--skip-verify`；`--offline`、版本参数、`JAVA_HOME_*`、`AURORIAN_C2MEF_JAR` 等原有行为不变。
-- 当前实测：静态、`--jars`、`--gradle`（JUnit 38/40/36 + validator）均通过；GameTest 仅 1.21.1 实测 22/22 通过，1.19.2（`agriculture_cropsneedfarmtileandsky`）与 1.20.1（Canary mixin 注入崩溃）存在快照/依赖遗留问题，详见 [`verification.md`](verification.md)。
+- 当前实测（2026-12-28）：静态（`--strict-allowlist` 159 条 / `used=159` / `unused=0`）、`--jars`、`--gradle`（JUnit 38/40/36 + validator 0 warning）与三版本 GameTest（各 22/22）均 PASS，`verify-all.sh --all` 退出码 0；`build-all.sh 1.19.2 1.20.1` 与三版本 GameTest 的实测耗时、日志路径见 [`verification.md`](verification.md)。
 - 旧线（1.19.2/1.20.1）不需要 1.21.1 专有的 `validate_runestone_layout.py`、`validate_dungeon_layout.py` 等脚本；不要直接复制到旧线（它们只适用于 1.21.1 的单数 `structure/` 布局）。
 
 ## 已知注意事项

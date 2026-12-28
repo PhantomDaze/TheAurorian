@@ -139,6 +139,7 @@ KNOWN_ALLOWLIST_CHECKS = {
     "scripts.consistency",
     "lang.keys",
     "resources.normalized_paths",
+    "git.provenance",
 }
 
 CHECKS: list[dict[str, Any]] = []
@@ -303,6 +304,8 @@ def entry_active(entry: dict[str, Any], selected: list[str]) -> bool:
         if entry.get("kind") == "root_only":
             return "1.21.1" in sel
         return "1.21.1" in sel and bool(sel & {"1.19.2", "1.20.1"})
+    if check == "git.provenance":
+        return bool(sel & set(entry["versions"]))
     expected_present = set(entry["versions"])
     return bool(sel & expected_present) and bool(sel - expected_present)
 
@@ -1244,11 +1247,12 @@ def check_structures(selected: list[str]) -> None:
     )
 
 
-def check_git_provenance(selected: list[str]) -> None:
+def check_git_provenance(selected: list[str], allowlist: list[dict[str, Any]]) -> None:
     t0 = time.monotonic()
     issues: list[str] = []
     warnings: list[str] = []
     details: dict[str, Any] = {"repo_root": str(ROOT), "checks": {}}
+    allowed_paths_total = 0
     nested = [v for v in selected if v in GIT_PROVENANCE]
     if not nested:
         add_check(
@@ -1293,12 +1297,73 @@ def check_git_provenance(selected: list[str]) -> None:
             vd["status"] = "FAIL"
             issues.append(f"{ver}: git 溯源树对象解析失败（expected rc={expected_cp.returncode}, actual rc={actual_cp.returncode}）")
         elif expected != actual:
-            vd["status"] = "FAIL"
-            issues.append(f"{ver}: HEAD:versions/{ver} 与 {rev}^{{tree}} 不一致（{actual} != {expected}）")
+            diff_cp = run_cmd(
+                [
+                    "git",
+                    "-C",
+                    str(ROOT),
+                    "diff",
+                    "--name-only",
+                    "--no-renames",
+                    expected,
+                    actual,
+                ]
+            )
+            if diff_cp.returncode != 0:
+                vd["status"] = "FAIL"
+                issues.append(
+                    f"{ver}: git diff 计算差异路径失败（rc={diff_cp.returncode}）：{diff_cp.stderr.strip()}"
+                )
+            else:
+                changed_paths = [
+                    line.strip()
+                    for line in diff_cp.stdout.splitlines()
+                    if line.strip()
+                ]
+                allowed_paths: list[str] = []
+                unregistered_paths: list[str] = []
+                allowed_ids: list[str] = []
+                for changed in changed_paths:
+                    matches = [
+                        e
+                        for e in allowlist
+                        if e["check"] == "git.provenance"
+                        and e["path"] == changed
+                        and ver in e["versions"]
+                    ]
+                    if len(matches) == 1:
+                        allowed_paths.append(changed)
+                        allowed_ids.append(matches[0]["id"])
+                        USED_ALLOWLIST_IDS.add(matches[0]["id"])
+                    else:
+                        unregistered_paths.append(changed)
+                vd["changed_paths"] = changed_paths
+                vd["allowed_paths"] = allowed_paths
+                vd["unregistered_paths"] = unregistered_paths
+                vd["allowed_ids"] = allowed_ids
+                allowed_paths_total += len(allowed_paths)
+                if unregistered_paths:
+                    vd["status"] = "FAIL"
+                    issues.append(
+                        f"{ver}: HEAD:versions/{ver} 与 {rev}^{{tree}} 存在未登记的差异路径："
+                        + "、".join(unregistered_paths)
+                        + f"（{actual} != {expected}）"
+                    )
+                else:
+                    vd["status"] = "PASS"
         else:
             vd["status"] = "PASS"
+        if vd["status"] == "PASS":
+            vd.setdefault("changed_paths", [])
+            vd.setdefault("allowed_paths", [])
+            vd.setdefault("unregistered_paths", [])
+            vd.setdefault("allowed_ids", [])
+    details["allowed_paths_total"] = allowed_paths_total
+    summary = (
+        f"嵌套快照 git 溯源：{len(nested)} 个版本；已登记差异路径 {allowed_paths_total}；"
+        f"issues={len(issues)}, warnings={len(warnings)}"
+    )
     status = "FAIL" if issues else ("WARN" if warnings else "PASS")
-    summary = f"嵌套快照 git 溯源：{len(nested)} 个版本；issues={len(issues)}, warnings={len(warnings)}"
     add_check(
         "git.provenance",
         status,
@@ -1722,7 +1787,7 @@ def main(argv: list[str] | None = None) -> int:
         check_blockstates(selected)
         check_textures(selected)
         check_structures(selected)
-        check_git_provenance(selected)
+        check_git_provenance(selected, allowlist)
         if args.jars:
             check_jars(selected)
         else:

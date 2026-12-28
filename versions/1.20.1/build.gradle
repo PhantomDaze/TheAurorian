@@ -130,8 +130,8 @@ dependencies {
     // ---- Test client optimization mods (dev runtime only, never bundled into the mod) ----
     // Sodium/Embeddium removed - its Window/context mixins caused window close + hang on
     // this virtualized NVIDIA desktop. Vanilla rendering is used instead.
-    // Lithium -> Canary (active Forge port)
-    runtimeOnly fg.deobf("curse.maven:canary-665658:5089991")
+    // Canary 已移除：0.3.3 在 Forge 47.4.10 上 DistanceManagerMixin.replaceStreams 注入失败
+    // 导致 GameTest 启动崩溃（MixinTransformerError），仅 dev/test-client 优化用，不随 jar 分发
     // C2ME -> c2meF (active Forge port, Modrinth-only; local flatDir jar remapped by fg.deobf)
     runtimeOnly fg.deobf("c2mef:c2mef:0.2.0")
 

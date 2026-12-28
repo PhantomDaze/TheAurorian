@@ -1770,6 +1770,26 @@
       "category": "worldgen",
       "reason": "存在于 1.20.1；1.20.1 独有 template_pool（1.19.2/1.21.1 无）",
       "ref": "docs/verification.md"
+    },
+    {
+      "id": "git-provenance-1192-gametest",
+      "check": "git.provenance",
+      "path": "src/main/java/shiroroku/theaurorian/GameTests/AurorianGameTests.java",
+      "versions": [
+        "1.19.2"
+      ],
+      "reason": "最小修复 1.19.2 GameTest 前置条件（作物测试位置移到有天空的高处并设置白天），快照相对 7ff07f47 仅此测试文件不同",
+      "ref": "docs/verification.md"
+    },
+    {
+      "id": "git-provenance-1201-build-gradle",
+      "check": "git.provenance",
+      "path": "build.gradle",
+      "versions": [
+        "1.20.1"
+      ],
+      "reason": "移除 dev-only Canary 0.3.3 依赖（Forge 47.4.10 上 DistanceManagerMixin.replaceStreams 注入失败），快照相对 8cc661be 仅 build.gradle 不同；c2mef/geckolib 等保留",
+      "ref": "docs/verification.md"
     }
   ]
 }

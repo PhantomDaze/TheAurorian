@@ -87,8 +87,10 @@ public class AurorianGameTests {
 
     @GameTest(template = EMPTY7, batch = "agriculture", timeoutTicks = 40)
     public static void agriculture_cropsNeedFarmTileAndSky(GameTestHelper helper) {
-        BlockPos soil = new BlockPos(2, 1, 2);
+        // GameTest 场地在地下（y≈-60），这里把测试方块放到同一区块柱高处（模板原点 + 200）以获得天空可见/SkyLight 15
+        BlockPos soil = new BlockPos(2, 200, 2);
         BlockPos crop = soil.above();
+        helper.setDayTime(6000);
         // Wrong soil
         helper.setBlock(soil, Blocks.DIRT);
         helper.setBlock(crop, BlockRegistry.lavender_crop.get());
