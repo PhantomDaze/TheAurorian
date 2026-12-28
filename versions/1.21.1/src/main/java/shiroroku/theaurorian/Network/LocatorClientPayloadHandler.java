@@ -1,4 +1,3 @@
-//? if 1.21.1 {
 package shiroroku.theaurorian.Network;
 
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -20,4 +19,3 @@ public final class LocatorClientPayloadHandler {
         context.enqueueWork(() -> DungeonLocatorClient.spawnDirectionParticles(payload.dungeon()));
     }
 }
-//?}

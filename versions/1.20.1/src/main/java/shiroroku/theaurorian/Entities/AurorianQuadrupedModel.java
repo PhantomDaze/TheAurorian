@@ -1,4 +1,3 @@
-//? if 1.20.1 {
 package shiroroku.theaurorian.Entities;
 
 import com.google.common.collect.ImmutableList;
@@ -74,4 +73,3 @@ public abstract class AurorianQuadrupedModel<T extends Entity> extends AgeableLi
         this.leftFrontLeg.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
     }
 }
-//?}

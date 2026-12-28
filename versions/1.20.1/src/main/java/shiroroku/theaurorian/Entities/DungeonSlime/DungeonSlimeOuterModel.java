@@ -1,4 +1,3 @@
-//? if 1.20.1 {
 package shiroroku.theaurorian.Entities.DungeonSlime;
 
 import net.minecraft.client.model.HierarchicalModel;
@@ -37,4 +36,3 @@ public class DungeonSlimeOuterModel<T extends Entity> extends HierarchicalModel<
         return this.root;
     }
 }
-//?}

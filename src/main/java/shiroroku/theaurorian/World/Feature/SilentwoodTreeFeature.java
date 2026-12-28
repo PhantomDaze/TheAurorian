@@ -1,6 +1,7 @@
-//? if 1.19.2 {
 package shiroroku.theaurorian.World.Feature;
+import shiroroku.theaurorian.Util.ResourceUtil;
 
+//? if 1.19.2 {
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -15,14 +16,33 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import org.jetbrains.annotations.Nullable;
 import shiroroku.theaurorian.TheAurorian;
 
+//?} else if 1.20.1 {
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.grower.AbstractTreeGrower;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import org.jetbrains.annotations.Nullable;
+import shiroroku.theaurorian.TheAurorian;
+
+//?} else {
+//?}
 /**
+//? if 1.19.2 {
  * Sapling grower for silentwood; configured feature lives in datapack
  * ({@code theaurorian:silentwood_tree}).
+//?} else if 1.20.1 {
+ * Sapling grower for silentwood; configured feature lives in datapack.
+//?} else {
+ * @deprecated Prefer {@link AurorianTreeGrowers#SILENTWOOD}. Kept as type alias for any external refs.
+//?}
  */
+//? if 1.19.2 {
 public class SilentwoodTreeFeature extends AbstractTreeGrower {
 
     private static final ResourceKey<ConfiguredFeature<?, ?>> TREE = ResourceKey.create(
-            Registry.CONFIGURED_FEATURE_REGISTRY, new ResourceLocation(TheAurorian.MODID, "silentwood_tree"));
+            Registry.CONFIGURED_FEATURE_REGISTRY, ResourceUtil.id(TheAurorian.MODID, "silentwood_tree"));
 
     @Nullable
     @Override
@@ -35,43 +55,20 @@ public class SilentwoodTreeFeature extends AbstractTreeGrower {
     protected Holder<? extends ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource pRandom, boolean pLargeHive) {
         // Deprecated vanilla path — not used when the Forge overload above is present.
         return null;
-    }
-}
 //?} else if 1.20.1 {
-package shiroroku.theaurorian.World.Feature;
-
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.grower.AbstractTreeGrower;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import org.jetbrains.annotations.Nullable;
-import shiroroku.theaurorian.TheAurorian;
-
-/**
- * Sapling grower for silentwood; configured feature lives in datapack.
- */
 public class SilentwoodTreeFeature extends AbstractTreeGrower {
 
     private static final ResourceKey<ConfiguredFeature<?, ?>> TREE = ResourceKey.create(
-            Registries.CONFIGURED_FEATURE, new ResourceLocation(TheAurorian.MODID, "silentwood_tree"));
+            Registries.CONFIGURED_FEATURE, ResourceUtil.id(TheAurorian.MODID, "silentwood_tree"));
 
     @Nullable
     @Override
     protected ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource pRandom, boolean pLargeHive) {
         return TREE;
-    }
-}
 //?} else {
-package shiroroku.theaurorian.World.Feature;
-
-/**
- * @deprecated Prefer {@link AurorianTreeGrowers#SILENTWOOD}. Kept as type alias for any external refs.
- */
 @Deprecated
 public class SilentwoodTreeFeature {
     private SilentwoodTreeFeature() {
+//?}
     }
 }
-//?}

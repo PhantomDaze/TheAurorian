@@ -1,4 +1,3 @@
-//? if 1.21.1 {
 package shiroroku.theaurorian.Network;
 
 import net.minecraft.core.BlockPos;
@@ -29,4 +28,3 @@ public record LocatorDungeonDirectionPayload(BlockPos dungeon) implements Custom
         return TYPE;
     }
 }
-//?}

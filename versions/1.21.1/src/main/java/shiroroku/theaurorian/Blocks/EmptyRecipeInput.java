@@ -1,4 +1,3 @@
-//? if 1.21.1 {
 package shiroroku.theaurorian.Blocks;
 
 import net.minecraft.world.item.ItemStack;
@@ -28,4 +27,3 @@ public final class EmptyRecipeInput implements RecipeInput {
         return true;
     }
 }
-//?}

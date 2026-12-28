@@ -1,6 +1,7 @@
-//? if 1.19.2 {
 package shiroroku.theaurorian.World.Feature;
+import shiroroku.theaurorian.Util.ResourceUtil;
 
+//? if 1.19.2 {
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -22,7 +23,7 @@ import shiroroku.theaurorian.TheAurorian;
 public class MushroomTreeGrower extends AbstractTreeGrower {
 
     private static final ResourceKey<ConfiguredFeature<?, ?>> MUSHROOM = ResourceKey.create(
-            Registry.CONFIGURED_FEATURE_REGISTRY, new ResourceLocation(TheAurorian.MODID, "mushroom_tree"));
+            Registry.CONFIGURED_FEATURE_REGISTRY, ResourceUtil.id(TheAurorian.MODID, "mushroom_tree"));
 
     @Nullable
     @Override
@@ -35,11 +36,7 @@ public class MushroomTreeGrower extends AbstractTreeGrower {
     protected Holder<? extends ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource pRandom, boolean pLargeHive) {
         // Deprecated vanilla path — not used when the Forge overload above is present.
         return null;
-    }
-}
 //?} else if 1.20.1 {
-package shiroroku.theaurorian.World.Feature;
-
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -52,23 +49,19 @@ import shiroroku.theaurorian.TheAurorian;
 public class MushroomTreeGrower extends AbstractTreeGrower {
 
     private static final ResourceKey<ConfiguredFeature<?, ?>> MUSHROOM = ResourceKey.create(
-            Registries.CONFIGURED_FEATURE, new ResourceLocation(TheAurorian.MODID, "mushroom_tree"));
+            Registries.CONFIGURED_FEATURE, ResourceUtil.id(TheAurorian.MODID, "mushroom_tree"));
 
     @Nullable
     @Override
     protected ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource pRandom, boolean pLargeHive) {
         return MUSHROOM;
-    }
-}
 //?} else {
-package shiroroku.theaurorian.World.Feature;
-
 /**
  * @deprecated Prefer {@link AurorianTreeGrowers#MUSHROOM}.
  */
 @Deprecated
 public class MushroomTreeGrower {
     private MushroomTreeGrower() {
+//?}
     }
 }
-//?}

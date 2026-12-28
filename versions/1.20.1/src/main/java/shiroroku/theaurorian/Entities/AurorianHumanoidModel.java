@@ -1,4 +1,3 @@
-//? if 1.20.1 {
 package shiroroku.theaurorian.Entities;
 
 import net.minecraft.client.model.HumanoidModel;
@@ -80,4 +79,3 @@ public class AurorianHumanoidModel<T extends LivingEntity> extends HumanoidModel
         return mesh;
     }
 }
-//?}

@@ -1,4 +1,3 @@
-//? if 1.21.1 {
 package shiroroku.theaurorian.World.Feature;
 
 import net.minecraft.core.registries.Registries;
@@ -43,4 +42,3 @@ public final class AurorianTreeGrowers {
             Optional.empty()
     );
 }
-//?}

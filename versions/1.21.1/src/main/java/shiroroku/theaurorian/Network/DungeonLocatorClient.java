@@ -1,4 +1,3 @@
-//? if 1.21.1 {
 package shiroroku.theaurorian.Network;
 
 import net.minecraft.client.Minecraft;
@@ -47,4 +46,3 @@ public final class DungeonLocatorClient {
         }
     }
 }
-//?}

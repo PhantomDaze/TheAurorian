@@ -1,6 +1,6 @@
-//? if <1.21 {
 package shiroroku.theaurorian.Compat.Curios;
 
+//? if <1.21 {
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.InterModComms;
 import net.minecraftforge.fml.common.Mod;
@@ -16,12 +16,7 @@ public class CuriosCompat {
     @SubscribeEvent
     public static void enqueueIMC(InterModEnqueueEvent evt) {
         InterModComms.sendTo("curios", SlotTypeMessage.REGISTER_TYPE, () -> SlotTypePreset.NECKLACE.getMessageBuilder().size(1).build());
-    }
-
-}
 //?} else {
-package shiroroku.theaurorian.Compat.Curios;
-
 /**
  * Curios 9.x integration.
  * <p>
@@ -32,6 +27,10 @@ package shiroroku.theaurorian.Compat.Curios;
  */
 public final class CuriosCompat {
     private CuriosCompat() {
-    }
-}
 //?}
+    }
+//? if <1.21 {
+
+//?} else {
+//?}
+}

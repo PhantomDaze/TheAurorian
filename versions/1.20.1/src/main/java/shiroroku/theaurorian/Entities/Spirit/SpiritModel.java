@@ -1,4 +1,3 @@
-//? if 1.20.1 {
 package shiroroku.theaurorian.Entities.Spirit;
 
 import net.minecraft.client.model.geom.ModelPart;
@@ -36,4 +35,3 @@ public class SpiritModel extends AurorianHumanoidModel<SpiritEntity> {
         }
     }
 }
-//?}

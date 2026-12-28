@@ -1,6 +1,6 @@
-//? if 1.19.2 {
 package shiroroku.theaurorian.Enchantments;
 
+//? if 1.19.2 {
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,10 +42,7 @@ public class LightningEnchant extends Enchantment {
         return 4;
     }
 
-}
 //?} else if 1.20.1 {
-package shiroroku.theaurorian.Enchantments;
-
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -87,15 +84,12 @@ public class LightningEnchant extends Enchantment {
         return 4;
     }
 
-}
 //?} else {
-package shiroroku.theaurorian.Enchantments;
-
 /**
  * Legacy stub. Enchantment logic is now data-driven + event based.
  * See EventsForge for lightning damage handling.
  */
 public class LightningEnchant {
     // intentionally no extends Enchantment (record in 1.21)
-}
 //?}
+}

@@ -1,4 +1,3 @@
-//? if 1.21.1 {
 package shiroroku.theaurorian.Registry;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -24,4 +23,3 @@ public final class CapabilityRegistry {
         );
     }
 }
-//?}

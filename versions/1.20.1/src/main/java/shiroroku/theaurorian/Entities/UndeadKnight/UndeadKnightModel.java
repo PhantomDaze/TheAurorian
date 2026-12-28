@@ -1,4 +1,3 @@
-//? if 1.20.1 {
 package shiroroku.theaurorian.Entities.UndeadKnight;
 
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -35,4 +34,3 @@ public class UndeadKnightModel extends AurorianHumanoidModel<UndeadKnightEntity>
     }
 
 }
-//?}

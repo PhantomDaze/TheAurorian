@@ -1,4 +1,3 @@
-//? if 1.21.1 {
 package shiroroku.theaurorian.Network;
 
 import net.neoforged.bus.api.SubscribeEvent;
@@ -27,4 +26,3 @@ public class NetworkHandler {
         );
     }
 }
-//?}

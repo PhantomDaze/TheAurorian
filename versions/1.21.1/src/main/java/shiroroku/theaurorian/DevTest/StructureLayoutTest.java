@@ -1,4 +1,3 @@
-//? if 1.21.1 {
 package shiroroku.theaurorian.DevTest;
 
 import net.minecraft.client.Minecraft;
@@ -356,4 +355,3 @@ public final class StructureLayoutTest {
     private record PlaceResult(BlockPos anchor, BoundingBox box, boolean ok) {
     }
 }
-//?}

@@ -1,4 +1,3 @@
-//? if 1.20.1 {
 package shiroroku.theaurorian.Entities;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -107,4 +106,3 @@ public class AurorianSkeletonModel<T extends Mob & RangedAttackMob> extends Huma
         arm.x -= offset;
     }
 }
-//?}

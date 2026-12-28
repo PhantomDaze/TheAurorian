@@ -1,4 +1,3 @@
-//? if 1.20.1 {
 package shiroroku.theaurorian.Entities.Boss;
 
 import net.minecraft.client.model.HierarchicalModel;
@@ -119,4 +118,3 @@ public class DungeonSpiderModel<T extends Entity> extends HierarchicalModel<T> {
         this.leftFrontLeg.zRot -= rightFrontZ;
     }
 }
-//?}

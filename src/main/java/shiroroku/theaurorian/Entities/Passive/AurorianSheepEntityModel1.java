@@ -1,51 +1,55 @@
-//? if 1.19.2 {
 package shiroroku.theaurorian.Entities.Passive;
+import shiroroku.theaurorian.Util.ResourceUtil;
 
+//? if 1.20.1 {
+//?} else {
 import net.minecraft.client.model.SheepFurModel;
+//?}
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.resources.ResourceLocation;
-import shiroroku.theaurorian.TheAurorian;
-
-public class AurorianSheepEntityModel1 extends SheepFurModel<AurorianSheepEntity> {
-
-    public static final ModelLayerLocation MODEL_LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(TheAurorian.MODID, "aurorian_sheep"), "fur");
-
-    public AurorianSheepEntityModel1(ModelPart root) {
-        super(root);
-    }
-
-    public static LayerDefinition createBodyLayer() {
-        return SheepFurModel.createFurLayer();
-    }
-}
-//?} else if 1.20.1 {
-package shiroroku.theaurorian.Entities.Passive;
-
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
+//? if 1.20.1 {
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
+//?} else {
+//?}
 import net.minecraft.client.model.geom.builders.LayerDefinition;
+//? if 1.20.1 {
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+//?} else {
+//?}
 import net.minecraft.resources.ResourceLocation;
+//? if 1.20.1 {
 import shiroroku.theaurorian.Entities.AurorianQuadrupedModel;
+//?} else {
+//?}
 import shiroroku.theaurorian.TheAurorian;
 
+//? if 1.20.1 {
 public class AurorianSheepEntityModel1 extends AurorianQuadrupedModel<AurorianSheepEntity> {
+//?} else {
+public class AurorianSheepEntityModel1 extends SheepFurModel<AurorianSheepEntity> {
+//?}
 
+//? if 1.20.1 {
     public static final ModelLayerLocation MODEL_LAYER_LOCATION = new ModelLayerLocation(
-            new ResourceLocation(TheAurorian.MODID, "aurorian_sheep"), "fur");
+            ResourceUtil.id(TheAurorian.MODID, "aurorian_sheep"), "fur");
     private float headXRot;
+//?} else {
+    public static final ModelLayerLocation MODEL_LAYER_LOCATION = new ModelLayerLocation(ResourceUtil.id(TheAurorian.MODID, "aurorian_sheep"), "fur");
+//?}
 
     public AurorianSheepEntityModel1(ModelPart root) {
+//? if 1.20.1 {
         super(root, false, 8.0F, 4.0F, 2.0F, 2.0F, 24);
+//?} else {
+        super(root);
+//?}
     }
 
     public static LayerDefinition createBodyLayer() {
+//? if 1.20.1 {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0)
@@ -75,28 +79,8 @@ public class AurorianSheepEntityModel1 extends AurorianQuadrupedModel<AurorianSh
                           float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         this.head.xRot = this.headXRot;
-    }
-}
 //?} else {
-package shiroroku.theaurorian.Entities.Passive;
-
-import net.minecraft.client.model.SheepFurModel;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.resources.ResourceLocation;
-import shiroroku.theaurorian.TheAurorian;
-
-public class AurorianSheepEntityModel1 extends SheepFurModel<AurorianSheepEntity> {
-
-    public static final ModelLayerLocation MODEL_LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(TheAurorian.MODID, "aurorian_sheep"), "fur");
-
-    public AurorianSheepEntityModel1(ModelPart root) {
-        super(root);
-    }
-
-    public static LayerDefinition createBodyLayer() {
         return SheepFurModel.createFurLayer();
+//?}
     }
 }
-//?}

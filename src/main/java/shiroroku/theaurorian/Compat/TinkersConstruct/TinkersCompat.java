@@ -1,42 +1,20 @@
+package shiroroku.theaurorian.Compat.TinkersConstruct;
+
+//? if <1.21 {
+import net.minecraftforge.eventbus.api.IEventBus;
+//?} else {
+import net.neoforged.bus.api.IEventBus;
+//?}
+import shiroroku.theaurorian.Config.CommonConfig;
+import shiroroku.theaurorian.TheAurorian;
+import slimeknights.tconstruct.library.modifiers.ModifierId;
+import slimeknights.tconstruct.library.modifiers.ModifierManager.ModifierRegistrationEvent;
+
+/**
+ * Entry point for the Tinkers' Construct integration. {@link #register(IEventBus)} is called
 //? if 1.19.2 {
-package shiroroku.theaurorian.Compat.TinkersConstruct;
-
-import net.minecraftforge.eventbus.api.IEventBus;
-import shiroroku.theaurorian.Config.CommonConfig;
-import shiroroku.theaurorian.TheAurorian;
-import slimeknights.tconstruct.library.modifiers.ModifierId;
-import slimeknights.tconstruct.library.modifiers.ModifierManager.ModifierRegistrationEvent;
-
-/**
- * Entry point for the Tinkers' Construct integration. {@link #register(IEventBus)} is called
  * conditionally from {@link TheAurorian} only when TConstruct is loaded.
- */
-public class TinkersCompat {
-
-    private TinkersCompat() {
-    }
-
-    public static void register(IEventBus bus) {
-        bus.addListener((ModifierRegistrationEvent event) -> {
-            if (!CommonConfig.enable_tconstruct_compat.get()) {
-                return;
-            }
-            event.registerStatic(new ModifierId(TheAurorian.MODID, "moonlit"), new MoonlitModifier());
-            event.registerStatic(new ModifierId(TheAurorian.MODID, "aurorian_empowered"), new AurorianEmpoweredModifier());
-        });
-    }
-}
 //?} else if 1.20.1 {
-package shiroroku.theaurorian.Compat.TinkersConstruct;
-
-import net.minecraftforge.eventbus.api.IEventBus;
-import shiroroku.theaurorian.Config.CommonConfig;
-import shiroroku.theaurorian.TheAurorian;
-import slimeknights.tconstruct.library.modifiers.ModifierId;
-import slimeknights.tconstruct.library.modifiers.ModifierManager.ModifierRegistrationEvent;
-
-/**
- * Entry point for the Tinkers' Construct integration. {@link #register(IEventBus)} is called
  * conditionally from {@link TheAurorian} only when TConstruct is loaded, so this class (and
  * everything it references) is never touched otherwise.
  *
@@ -47,33 +25,7 @@ import slimeknights.tconstruct.library.modifiers.ModifierManager.ModifierRegistr
  *
  * <p>The {@link CommonConfig#enable_tconstruct_compat} toggle is consulted when the
  * {@link ModifierRegistrationEvent} fires, i.e. after configs are loaded.</p>
- */
-public class TinkersCompat {
-
-    private TinkersCompat() {
-    }
-
-    public static void register(IEventBus bus) {
-        bus.addListener((ModifierRegistrationEvent event) -> {
-            if (!CommonConfig.enable_tconstruct_compat.get()) {
-                return;
-            }
-            event.registerStatic(new ModifierId(TheAurorian.MODID, "moonlit"), new MoonlitModifier());
-            event.registerStatic(new ModifierId(TheAurorian.MODID, "aurorian_empowered"), new AurorianEmpoweredModifier());
-        });
-    }
-}
 //?} else {
-package shiroroku.theaurorian.Compat.TinkersConstruct;
-
-import net.neoforged.bus.api.IEventBus;
-import shiroroku.theaurorian.Config.CommonConfig;
-import shiroroku.theaurorian.TheAurorian;
-import slimeknights.tconstruct.library.modifiers.ModifierId;
-import slimeknights.tconstruct.library.modifiers.ModifierManager.ModifierRegistrationEvent;
-
-/**
- * Entry point for the Tinkers' Construct integration. {@link #register(IEventBus)} is called
  * from {@link TheAurorian} (via reflection, so this package can stay out of the classpath until
  * TConstruct ships a 1.21.1 build) only when TConstruct is loaded.
  *
@@ -89,6 +41,7 @@ import slimeknights.tconstruct.library.modifiers.ModifierManager.ModifierRegistr
  *
  * <p>The {@link CommonConfig#enable_tconstruct_compat} toggle is consulted when the
  * {@link ModifierRegistrationEvent} fires, i.e. after configs are loaded.</p>
+//?}
  */
 public class TinkersCompat {
 
@@ -105,4 +58,3 @@ public class TinkersCompat {
         });
     }
 }
-//?}

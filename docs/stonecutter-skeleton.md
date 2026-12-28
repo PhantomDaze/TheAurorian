@@ -13,6 +13,7 @@ build.gradle                        中央 Groovy 构建脚本（按 mod_loader 
 gradle.properties                   共享 Gradle/模组属性（mod_version=1.0.6 等）
 gradle/wrapper/                     Gradle 8.14.3 wrapper（仓库根 gradlew）
 versions/<node>/gradle.properties   节点属性（loader、MC/loader 版本、Java、mapping、mod_version）
+versions/<node>/src/main/java/      节点本地 Java 源码（单版本独有/无共享价值的类；不写 //? 条件）
 versions/<node>/src/main/resources/ 节点本地资源（pack.mcmeta、theaurorian.mixins.json、AT 等）
 versions/<node>/src/generated/resources/  节点本地生成资源（数据生成产物）
 versions/<node>/scripts/            节点本地验证/结构脚本（见下）
@@ -26,11 +27,11 @@ scripts/verify-all.sh               根验证入口（唯一验证脚本）
 
 ### 关键说明
 
-- **单源码 Java**：`src/main/java/` 为三版本并集共 **270** 个 Java 文件，共用的文件直接共享，差异通过 Stonecutter 条件分支（版本谓词 / `forge` / `neoforge` 常量）表达；不存在 `versions/<node>/src/main/java/`。阶段 1 的 3 个最小兼容示例已移除。
-- **单源码测试**：`src/test/java/` 共 **7** 个测试文件（5 个共享 + 2 个有版本差异的测试文件），节点相关差异同样用 Stonecutter 条件分支处理。
-- **资源按节点保留**：根 `src/main/resources/` 已移除；各版本资源位于 `versions/<node>/src/main/resources/`，生成资源位于 `versions/<node>/src/generated/resources/`。`build.gradle` 会通过 `setupChiseledBuild` 将根 `src/main/java`、`src/test/java` 按节点预处理到 `versions/<node>/build/chiseledSrc/`，再与节点本地资源一起加入对应节点的 sourceSet。
+- **单源码 Java（源码复用重构后，详见 `docs/source-reuse.md`）**：`src/main/java/` 共 **251** 个 Java 文件：40 个纯共享（无 `//?`）、208 个共享实现 + 局部条件、3 个两版本存在性守卫（已无三版本整文件复制）。单版本独有/无共享价值的 **20** 个类位于节点本地 `versions/<node>/src/main/java/`（1.20.1 的 11 个实体 Model，1.21.1 的 9 个网络/能力/树/结构辅助类）。共享适配 helper：`Util/ResourceUtil`。整体指标：仓库维护代码行 39,579→20,788（-47.5%），复用因子 1.196→2.364。
+- **单源码测试**：`src/test/java/` 共 **7** 个测试文件（5 个纯共享 + 2 个共享实现 + 局部条件；无整文件条件包装），节点相关差异用局部 Stonecutter 条件处理，JUnit 38/40/36 不变。
+- **资源按节点保留**：根 `src/main/resources/` 已移除；各版本资源位于 `versions/<node>/src/main/resources/`，生成资源位于 `versions/<node>/src/generated/resources/`。`build.gradle` 会通过 `setupChiseledBuild` 将根 `src/main/java`、`src/test/java` 按节点预处理到 `versions/<node>/build/chiseledSrc/`，再与节点本地 `versions/<node>/src/main/java`、`src/test/java` 及节点本地资源一起加入对应节点的 sourceSet（同一 FQN 不允许同时存在于共享与节点本地）。
 - **节点脚本**：`versions/1.19.2/scripts/` 与 `versions/1.20.1/scripts/` 保留 `validate_resources.py`、`scan_structure_property_types.py`、`remap_structure_nbt.py`、`sync_structures.sh`；`versions/1.21.1/scripts/` 另含 `validate_runestone_layout.py`、`validate_dungeon_layout.py`、`prepare_structure_layout_test.sh`、`run_structure_layout_test.sh`。它们由节点 Gradle 任务（如 `validateResources`、`validateRunestoneLayout`、`validateDungeonLayout`）或结构流程调用。
-- **测试/校验物化工作区**：节点测试与 `validate_resources.py` / `validate_*_layout.py` 会读取相对项目根的 `src/main/java`（按版本激活的源码）、`src/main/resources`、`src/generated/resources`、`scripts/`。中央 `build.gradle` 注册 `prepareTestProject` 任务，在 `versions/<node>/build/testProject` 下生成只读工作区：资源/模板以符号链接指向节点与根模板，`scripts/` 复制为普通文件，源码从根单源码按当前节点版本剔除未激活分支后生成；`test`、`validateResources`、`validateRunestoneLayout`、`validateDungeonLayout` 的 `workingDir` 指向该目录。`runGameTestServer` 仍在节点目录下运行（1.19.2/1.20.1：`versions/<ver>/run/gametest`；1.21.1：`versions/1.21.1/run`）。
+- **测试/校验物化工作区**：节点测试与 `validate_resources.py` / `validate_*_layout.py` 会读取相对项目根的 `src/main/java`（按版本激活的源码）、`src/main/resources`、`src/generated/resources`、`scripts/`。中央 `build.gradle` 注册 `prepareTestProject` 任务，在 `versions/<node>/build/testProject` 下生成只读工作区：资源/模板以符号链接指向节点与根模板，`scripts/` 复制为普通文件，源码从根单源码按当前节点版本剔除未激活分支（解析器支持嵌套条件与 `forge`/`neoforge` 常量）后生成，并原样收录节点本地 `src/main/java` 与 `src/test/java`（重复 FQN 直接报错）；`test`、`validateResources`、`validateRunestoneLayout`、`validateDungeonLayout` 的 `workingDir` 指向该目录。`runGameTestServer` 仍在节点目录下运行（1.19.2/1.20.1：`versions/<ver>/run/gametest`；1.21.1：`versions/1.21.1/run`）。
 - **Stonecutter 0.6.2 词法注意**：条件文件中的 Java 字符字面量 `'\\'`（转义反斜杠）会被预处理器误判注释边界，导致激活分支错误。`PortContentCategoriesTest` 中 3 处已改为等价的八进制字符字面量 `'\134'`（仍为 `char` 类型、语义完全一致）；新增条件文件时请避免 `'\\'`，改用 `"\\"`、`'\134'` 或 `(char) 92`。
 - **节点脚本适配**：`sync_structures.sh` 的 `upstream/` 路径已改为仓库根 `upstream/`；1.21.1 的 `run_structure_layout_test.sh` 已改为从仓库根调用 `./gradlew :1.21.1:runClientStructureLayout`（节点目录不再是独立 Gradle 工程）。
 - **根 `scripts/` 只保留两个入口**：`build-all.sh` 与 `verify-all.sh`（均保留可执行位）。
@@ -149,6 +150,8 @@ bash scripts/verify-all.sh --help
 
 ## Stonecutter 条件语法
 
+> 源码复用重构后的条件书写约定（局部条件、纯注释分支陷阱、`ResourceUtil` 语义、指标与已知遗留）见 `docs/source-reuse.md`。
+
 - 版本谓词与平台常量：`//? if >=1.21 {`、`//?} else {`、`//?}`；`build.gradle` 中 `consts(modLoader, 'forge', 'neoforge')` 提供 `forge` / `neoforge` 布尔常量（如 `//? if forge {`、`//? if neoforge {`）。Stonecutter 0.6.2 中 `#?`、`endif` 无效。
 - **整文件分支可直接写未注释分支**（阶段 2 实测确认）：
 
@@ -180,7 +183,7 @@ bash scripts/verify-all.sh --help
 - 旧根脚本 `build-all-stonecutter.sh` 已并入 `scripts/build-all.sh`；旧根验证/结构脚本已删除，对应文件只保留在各节点的 `versions/<node>/scripts/` 下。
 - 旧 `docs/build-multiversion.md`、`docs/testing.md`、`docs/verification.md` 主体仅作历史参考，其顶部已标注过时并指向本文。
 
-## 验证结果（阶段 2 实测，2026-12-28）
+## 验证结果（阶段 2 实测，2026-12-28；源码复用重构后的最终指标见 `docs/source-reuse.md`）
 
 > 所有 Gradle 调用均为仓库根前台串行（`--console=plain --no-parallel`，`JAVA_HOME=/usr/lib/jvm/java-21-openjdk`，daemon JDK 21；节点 toolchain 17/17/21）；`org.gradle.caching=false`，clean 构建会真实执行编译/注解处理/测试。
 

@@ -1,4 +1,3 @@
-//? if 1.21.1 {
 package shiroroku.theaurorian.World.Structure;
 
 import net.minecraft.core.BlockPos;
@@ -83,4 +82,3 @@ public final class StructureChests {
                 && state.getValue(ChestBlock.FACING) == facing;
     }
 }
-//?}

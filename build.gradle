@@ -517,8 +517,7 @@ def prepareTestProject = tasks.register('prepareTestProject') {
             }
         }
 
-        // 从根单源码提取当前版本的激活分支（与 setupChiseledBuild 激活结果等价，但不含
-        // 被注释掉的未激活分支，供源码正则解析类测试/脚本使用）。
+        // ---- 条件谓词求值（与 chiseled 预处理语义一致） ----
         def vTuple = mcVersion.tokenize('.').collect { it as int }
         while (vTuple.size() < 3) { vTuple.add(0) }
         def pad = { List<Integer> v ->
@@ -534,11 +533,13 @@ def prepareTestProject = tasks.register('prepareTestProject') {
             }
             return 0
         }
-        def evalCond = { String cond ->
-            cond = cond.trim()
-            def m = (cond =~ /^(>=|<=|>|<|=)?\s*(\d+(?:\.\d+)*)$/)
+        def evalAtom = { String atom ->
+            atom = atom.trim()
+            if (atom == 'forge') { return modLoader == 'forge' }
+            if (atom == 'neoforge') { return modLoader == 'neoforge' }
+            def m = (atom =~ /^(>=|<=|>|<|=)?\s*(\d+(?:\.\d+)*)$/)
             if (!m.matches()) {
-                throw new GradleException("Unsupported Stonecutter condition while staging test workspace: ${cond}")
+                throw new GradleException("Unsupported Stonecutter condition while staging test workspace: ${atom}")
             }
             def op = m.group(1) ?: '='
             def rhs = m.group(2).tokenize('.').collect { it as int }
@@ -551,40 +552,122 @@ def prepareTestProject = tasks.register('prepareTestProject') {
                 default: return c == 0
             }
         }
+        def evalCond
+        def evalCondInner
+        evalCond = { String cond ->
+            // 支持 ||、&&、! 与括号（足够覆盖 Stonecutter 常见谓词）。
+            def expr = cond.trim()
+            def stripParens = { String e ->
+                while (e.startsWith('(') && e.endsWith(')')) {
+                    int depth = 0
+                    boolean wraps = true
+                    for (int i = 0; i < e.length(); i++) {
+                        char ch = e.charAt(i)
+                        if (ch == '(') { depth++ }
+                        else if (ch == ')') {
+                            depth--
+                            if (depth == 0 && i < e.length() - 1) { wraps = false; break }
+                        }
+                    }
+                    if (!wraps) { break }
+                    e = e.substring(1, e.length() - 1).trim()
+                }
+                e
+            }
+            def splitTop = { String e, String op ->
+                def parts = []
+                int depth = 0
+                int last = 0
+                for (int i = 0; i < e.length(); i++) {
+                    char ch = e.charAt(i)
+                    if (ch == '(') { depth++ }
+                    else if (ch == ')') { depth-- }
+                    else if (depth == 0 && e.startsWith(op, i)) {
+                        parts.add(e.substring(last, i))
+                        last = i + op.length()
+                        i += op.length() - 1
+                    }
+                }
+                if (parts.isEmpty()) { return null }
+                parts.add(e.substring(last))
+                parts
+            }
+            expr = stripParens(expr)
+            def orParts = splitTop(expr, '||')
+            if (orParts != null) {
+                return orParts.any { String p -> evalCondInner(p) }
+            }
+            return evalCondInner(expr)
+        }
+        evalCondInner = { String cond ->
+            def expr = cond.trim()
+            while (expr.startsWith('(') && expr.endsWith(')')) { expr = expr.substring(1, expr.length() - 1).trim() }
+            def andParts = []
+            int depth = 0
+            int last = 0
+            for (int i = 0; i < expr.length(); i++) {
+                char ch = expr.charAt(i)
+                if (ch == '(') { depth++ }
+                else if (ch == ')') { depth-- }
+                else if (depth == 0 && expr.startsWith('&&', i)) {
+                    andParts.add(expr.substring(last, i))
+                    last = i + 2
+                    i++
+                }
+            }
+            if (!andParts.isEmpty()) {
+                andParts.add(expr.substring(last))
+                return andParts.every { String p -> evalCond(p) }
+            }
+            if (expr.startsWith('!')) { return !evalCond(expr.substring(1)) }
+            return evalAtom(expr)
+        }
         def ifRe = ~/^\s*\/\/\?\s*if\s+(.+?)\s*\{\s*$/
         def elifRe = ~/^\s*\/\/\?\}\s*else\s+if\s+(.+?)\s*\{\s*$/
         def elseRe = ~/^\s*\/\/\?\}\s*else\s*\{\s*$/
         def closeRe = ~/^\s*\/\/\?\}\s*$/
+
+        // 从根单源码提取当前版本的激活分支（支持嵌套条件块）。
         def srcRoot = rootProject.file('src/main/java')
         def dstRoot = new File(stage, 'src/main/java')
+        def stagedRel = new HashSet<String>()
         srcRoot.eachFileRecurse { File f ->
             if (!f.isFile() || !f.name.endsWith('.java')) { return }
             def rel = srcRoot.toPath().relativize(f.toPath()).toString()
             def out = new ArrayList<String>()
-            boolean inChain = false
-            boolean taken = false
-            boolean active = false
+            def frames = new ArrayList<Map<String, Object>>()
+            def activeNow = { -> frames.isEmpty() || (frames.last().active as boolean) }
             f.readLines('UTF-8').each { String line ->
                 if (line ==~ ifRe) {
                     def cond = (line =~ ifRe)[0][1]
-                    taken = evalCond(cond)
-                    active = taken
-                    inChain = true
+                    boolean parentActive = activeNow()
+                    boolean val = evalCond(cond)
+                    frames.add([parent: parentActive, taken: val, active: parentActive && val])
                 } else if (line ==~ elifRe) {
+                    if (frames.isEmpty()) {
+                        throw new GradleException("Unexpected else-if without if in ${rel}: ${line}")
+                    }
+                    def fr = frames.last()
                     def cond = (line =~ elifRe)[0][1]
-                    if (!taken && evalCond(cond)) {
-                        taken = true
-                        active = true
+                    if (!(fr.taken as boolean) && evalCond(cond)) {
+                        fr.taken = true
+                        fr.active = (fr.parent as boolean) && true
                     } else {
-                        active = false
+                        fr.active = false
                     }
                 } else if (line ==~ elseRe) {
-                    active = !taken
-                    taken = true
+                    if (frames.isEmpty()) {
+                        throw new GradleException("Unexpected else without if in ${rel}: ${line}")
+                    }
+                    def fr = frames.last()
+                    fr.active = (fr.parent as boolean) && !(fr.taken as boolean)
+                    fr.taken = true
                 } else if (line ==~ closeRe) {
-                    active = false
-                    inChain = false
-                } else if (!inChain || active) {
+                    if (frames.isEmpty()) {
+                        throw new GradleException("Unexpected }} without if in ${rel}: ${line}")
+                    }
+                    frames.remove(frames.size() - 1)
+                } else if (activeNow()) {
                     out.add(line)
                 }
             }
@@ -593,6 +676,32 @@ def prepareTestProject = tasks.register('prepareTestProject') {
                 def dst = new File(dstRoot, rel)
                 dst.parentFile.mkdirs()
                 dst.text = out.join('\n') + '\n'
+                stagedRel.add(rel)
+            }
+        }
+
+        // 节点本地 Java 源码（versions/<node>/src/main/java）原样加入物化工作区；
+        // 同一相对路径/FQN 不允许同时存在于共享源码与节点本地源码。
+        def nodeJavaRoot = file('src/main/java')
+        if (nodeJavaRoot.isDirectory()) {
+            nodeJavaRoot.eachFileRecurse { File f ->
+                if (!f.isFile() || !f.name.endsWith('.java')) { return }
+                def rel = nodeJavaRoot.toPath().relativize(f.toPath()).toString()
+                if (stagedRel.contains(rel)) {
+                    throw new GradleException("Duplicate Java source '${rel}' exists in both shared src/main/java and node-local ${nodeJavaRoot}")
+                }
+                def dst = new File(dstRoot, rel)
+                dst.parentFile.mkdirs()
+                dst.bytes = f.bytes
+                stagedRel.add(rel)
+            }
+        }
+        // 节点本地测试源码同样收录，便于 test 工作区一致。
+        def nodeTestJavaRoot = file('src/test/java')
+        if (nodeTestJavaRoot.isDirectory()) {
+            project.copy {
+                from nodeTestJavaRoot
+                into new File(stage, 'src/test/java')
             }
         }
     }
@@ -696,10 +805,20 @@ afterEvaluate {
     def chiseledTestJava = file("${buildDir}/chiseledSrc/test/java")
     def chiseledTestRes = file("${buildDir}/chiseledSrc/test/resources")
 
-    sourceSets.main.java.setSrcDirs([chiseledMainJava, file('src/main/java')])
-    sourceSets.main.resources.setSrcDirs([chiseledMainRes, file('src/main/resources')])
+    // 共享源码：build/chiseledSrc（按节点激活后的根 src/main/java）；
+    // 节点本地源码：file('src/main/java') 在 Gradle 中相对节点工程目录，
+    // 即 versions/<node>/src/main/java（单版本独有/无共享价值的类放这里）。
+    def nodeMainJavaDir = file('src/main/java')
+    def nodeMainResDir = file('src/main/resources')
+    def nodeTestJavaDir = file('src/test/java')
+    def nodeTestResDir = file('src/test/resources')
+    if (nodeMainJavaDir.canonicalPath == rootProject.file('src/main/java').canonicalPath) {
+        throw new GradleException("Node-local main Java source set must not point at the shared root src/main/java")
+    }
+    sourceSets.main.java.setSrcDirs([chiseledMainJava, nodeMainJavaDir])
+    sourceSets.main.resources.setSrcDirs([chiseledMainRes, nodeMainResDir])
     sourceSets.main.resources.srcDir(generateModMetadata)
     sourceSets.main.resources.srcDir(file('src/generated/resources'))
-    sourceSets.test.java.setSrcDirs([chiseledTestJava, file('src/test/java')])
-    sourceSets.test.resources.setSrcDirs([chiseledTestRes, file('src/test/resources')])
+    sourceSets.test.java.setSrcDirs([chiseledTestJava, nodeTestJavaDir])
+    sourceSets.test.resources.setSrcDirs([chiseledTestRes, nodeTestResDir])
 }

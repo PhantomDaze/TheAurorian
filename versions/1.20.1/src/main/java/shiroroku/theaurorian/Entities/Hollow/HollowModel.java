@@ -1,4 +1,3 @@
-//? if 1.20.1 {
 package shiroroku.theaurorian.Entities.Hollow;
 
 import net.minecraft.client.model.AnimationUtils;
@@ -42,4 +41,3 @@ public class HollowModel extends AurorianHumanoidModel<HollowEntity> {
         AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, entity.isAggressive(), this.attackTime, ageInTicks);
     }
 }
-//?}

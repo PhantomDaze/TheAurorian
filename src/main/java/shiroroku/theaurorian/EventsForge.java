@@ -1,6 +1,6 @@
-//? if <1.21 {
 package shiroroku.theaurorian;
 
+//? if <1.21 {
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
@@ -8,44 +8,7 @@ import net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import shiroroku.theaurorian.Demo.VisibleDemoCommand;
-import shiroroku.theaurorian.Enchantments.LightningEnchant;
-import shiroroku.theaurorian.Items.MirrorOfGuidance.MirrorDataLoader;
-import shiroroku.theaurorian.Items.SlimeBoots.SlimeBootsItem;
-import shiroroku.theaurorian.Items.Spectral.Spectral;
-
-@Mod.EventBusSubscriber(modid = TheAurorian.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public class EventsForge {
-
-    @SubscribeEvent
-    public static void onLivingDamage(LivingDamageEvent event) {
-        LightningEnchant.handleOnDamage(event);
-        Spectral.handleOnDamage(event);
-    }
-
-    @SubscribeEvent
-    public static void onLivingFall(LivingFallEvent event) {
-        SlimeBootsItem.handleFallEvent(event);
-    }
-
-    @SubscribeEvent
-    public static void onLivingJump(LivingJumpEvent event) {
-        SlimeBootsItem.handleJumpEvent(event);
-    }
-
-    @SubscribeEvent
-    public static void onAddReloadListener(AddReloadListenerEvent event) {
-        event.addListener(new MirrorDataLoader());
-    }
-
-    @SubscribeEvent
-    public static void onRegisterCommands(RegisterCommandsEvent event) {
-        VisibleDemoCommand.register(event.getDispatcher());
-    }
-}
 //?} else {
-package shiroroku.theaurorian;
-
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -63,21 +26,40 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import shiroroku.theaurorian.DataGen.DataGenItemsTags;
+//?}
 import shiroroku.theaurorian.Demo.VisibleDemoCommand;
+//? if <1.21 {
+import shiroroku.theaurorian.Enchantments.LightningEnchant;
+//?} else {
+//?}
 import shiroroku.theaurorian.Items.MirrorOfGuidance.MirrorDataLoader;
 import shiroroku.theaurorian.Items.SlimeBoots.SlimeBootsItem;
 import shiroroku.theaurorian.Items.Spectral.Spectral;
+//? if <1.21 {
+//?} else {
 import shiroroku.theaurorian.Registry.EnchantRegistry;
+//?}
 
+//? if <1.21 {
+@Mod.EventBusSubscriber(modid = TheAurorian.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+//?} else {
 import java.util.stream.StreamSupport;
 
 @EventBusSubscriber(modid = TheAurorian.MODID)
+//?}
 public class EventsForge {
 
     @SubscribeEvent
+//? if <1.21 {
+    public static void onLivingDamage(LivingDamageEvent event) {
+        LightningEnchant.handleOnDamage(event);
+//?} else {
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
         handleLightningDamage(event);
+//?}
         Spectral.handleOnDamage(event);
+//? if <1.21 {
+//?} else {
     }
 
     private static void handleLightningDamage(LivingDamageEvent.Pre event) {
@@ -105,6 +87,7 @@ public class EventsForge {
             float multiplier = 1 + 0.5f * Math.min(metal_armor_pieces, lightning_level);
             event.setNewDamage( event.getNewDamage() * multiplier );  // or use setAmount if available
         }
+//?}
     }
 
     @SubscribeEvent
@@ -113,7 +96,11 @@ public class EventsForge {
     }
 
     @SubscribeEvent
+//? if <1.21 {
+    public static void onLivingJump(LivingJumpEvent event) {
+//?} else {
     public static void onLivingJump(LivingEvent.LivingJumpEvent event) {
+//?}
         SlimeBootsItem.handleJumpEvent(event);
     }
 
@@ -127,4 +114,3 @@ public class EventsForge {
         VisibleDemoCommand.register(event.getDispatcher());
     }
 }
-//?}

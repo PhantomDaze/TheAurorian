@@ -1,47 +1,33 @@
-//? if 1.19.2 {
 package shiroroku.theaurorian.Entities.Passive;
+import shiroroku.theaurorian.Util.ResourceUtil;
 
-import net.minecraft.client.model.RabbitModel;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.resources.ResourceLocation;
-import shiroroku.theaurorian.TheAurorian;
-
-public class AurorianRabbitEntityModel extends RabbitModel<AurorianRabbitEntity> {
-
-    public static final ModelLayerLocation MODEL_LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(TheAurorian.MODID, "aurorian_rabbit"), "main");
-
-    public AurorianRabbitEntityModel(ModelPart root) {
-        super(root);
-    }
-
-    public static LayerDefinition createBodyLayer() {
-        return RabbitModel.createBodyLayer();
-    }
-}
-//?} else if 1.20.1 {
-package shiroroku.theaurorian.Entities.Passive;
-
+//? if 1.20.1 {
 import net.minecraft.client.model.EntityModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+//?} else {
+import net.minecraft.client.model.RabbitModel;
+//?}
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.resources.ResourceLocation;
 import shiroroku.theaurorian.TheAurorian;
 
+//? if 1.20.1 {
 public class AurorianRabbitEntityModel extends EntityModel<AurorianRabbitEntity> {
+//?} else {
+public class AurorianRabbitEntityModel extends RabbitModel<AurorianRabbitEntity> {
+//?}
 
-    public static final ModelLayerLocation MODEL_LAYER_LOCATION = new ModelLayerLocation(
-            new ResourceLocation(TheAurorian.MODID, "aurorian_rabbit"), "main");
+    public static final ModelLayerLocation MODEL_LAYER_LOCATION = new ModelLayerLocation(ResourceUtil.id(TheAurorian.MODID, "aurorian_rabbit"), "main");
 
+//? if 1.20.1 {
     private final ModelPart leftRearFoot;
     private final ModelPart rightRearFoot;
     private final ModelPart leftHaunch;
@@ -55,8 +41,10 @@ public class AurorianRabbitEntityModel extends EntityModel<AurorianRabbitEntity>
     private final ModelPart tail;
     private final ModelPart nose;
     private float jumpRotation;
+//?}
 
     public AurorianRabbitEntityModel(ModelPart root) {
+//? if 1.20.1 {
         this.leftRearFoot = root.getChild("left_hind_foot");
         this.rightRearFoot = root.getChild("right_hind_foot");
         this.leftHaunch = root.getChild("left_haunch");
@@ -69,9 +57,13 @@ public class AurorianRabbitEntityModel extends EntityModel<AurorianRabbitEntity>
         this.leftEar = root.getChild("left_ear");
         this.tail = root.getChild("tail");
         this.nose = root.getChild("nose");
+//?} else {
+        super(root);
+//?}
     }
 
     public static LayerDefinition createBodyLayer() {
+//? if 1.20.1 {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("left_hind_foot", CubeListBuilder.create().texOffs(26, 24)
@@ -107,8 +99,12 @@ public class AurorianRabbitEntityModel extends EntityModel<AurorianRabbitEntity>
         root.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(32, 9)
                 .addBox(-0.5F, -2.5F, -5.5F, 1.0F, 1.0F, 1.0F), PartPose.offset(0.0F, 16.0F, -1.0F));
         return LayerDefinition.create(mesh, 64, 32);
+//?} else {
+        return RabbitModel.createBodyLayer();
+//?}
     }
 
+//? if 1.20.1 {
     @Override
     public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack poseStack,
                                com.mojang.blaze3d.vertex.VertexConsumer buffer, int packedLight,
@@ -179,27 +175,5 @@ public class AurorianRabbitEntityModel extends EntityModel<AurorianRabbitEntity>
         super.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
         this.jumpRotation = Mth.sin(entity.getJumpCompletion(partialTick) * (float) Math.PI);
     }
-}
-//?} else {
-package shiroroku.theaurorian.Entities.Passive;
-
-import net.minecraft.client.model.RabbitModel;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.resources.ResourceLocation;
-import shiroroku.theaurorian.TheAurorian;
-
-public class AurorianRabbitEntityModel extends RabbitModel<AurorianRabbitEntity> {
-
-    public static final ModelLayerLocation MODEL_LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(TheAurorian.MODID, "aurorian_rabbit"), "main");
-
-    public AurorianRabbitEntityModel(ModelPart root) {
-        super(root);
-    }
-
-    public static LayerDefinition createBodyLayer() {
-        return RabbitModel.createBodyLayer();
-    }
-}
 //?}
+}
