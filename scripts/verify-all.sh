@@ -1,99 +1,98 @@
 #!/usr/bin/env bash
-# 单分支多版本自动化验证入口：静态内容一致性检查 +（可选）JUnit/validator/GameTest/jar 校验。
-# 所有 Gradle 调用串行、前台执行，禁止并发（三版本共享 ~/.gradle）。
+# Stonecutter 单源码多版本自动化验证入口：串行（前台）运行节点版 Gradle 测试/validator、GameTest 与 jar 校验。
+# 所有 Gradle 任务均从仓库根以 :<版本>:<task> 调用；禁止后台/并发。
 # 用法：bash scripts/verify-all.sh [--gradle] [--gametests] [--jars] [--all] [--offline] [版本...]
 set -euo pipefail
 
-# 各版本默认使用的 JAVA_HOME（可用环境变量覆盖）
-JAVA_HOME_1192="${JAVA_HOME_1192:-/usr/lib/jvm/zulu-17}"
-JAVA_HOME_1201="${JAVA_HOME_1201:-/usr/lib/jvm/zulu-17}"
-JAVA_HOME_1211="${JAVA_HOME_1211:-/usr/lib/jvm/java-21-openjdk}"
-
-# 日志与报告目录（可用环境变量覆盖）
-LOG_DIR="${AURORIAN_VERIFY_LOG_DIR:-/tmp/aurorian-multiversion-verify}"
-# 1.20.1 的本地未跟踪依赖（被 versions/1.20.1/.gitignore 的 /libs/ 规则忽略，不随仓库分发）
-C2MEF_JAR_NAME="c2mef-0.2.0.jar"
-# 原 1.20.1 工作树中的同名 jar（仅作报错提示，不要求存在）
-C2MEF_LOCAL_COPY_HINT="/opt/DEV/MDEV/minecraft-mods/aurorian/TheAurorian-1.20.1f/libs/$C2MEF_JAR_NAME"
-
-# 由脚本自身位置推导 worktree 根目录
+# 由脚本自身位置推导仓库根目录
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# Gradle daemon/launcher JDK（默认 JDK 21，可用环境变量 JAVA_HOME 覆盖）；
+# 节点 toolchain（1.19.2/1.20.1=17，1.21.1=21）由 Gradle 自行选择。
+JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk}"
+
+# 日志目录（可用环境变量覆盖）
+LOG_DIR="${AURORIAN_VERIFY_LOG_DIR:-/tmp/aurorian-single-source-verify}"
+
+# 1.20.1 的本地未跟踪依赖（被仓库根 .gitignore 的 versions/*/libs/ 规则忽略，不随仓库分发）
+C2MEF_JAR_NAME="c2mef-0.2.0.jar"
+C2MEF_DST="$ROOT/versions/1.20.1/libs/$C2MEF_JAR_NAME"
+# 原 1.20.1 工作树中的同名 jar（仅作报错提示，不要求存在）
+C2MEF_LOCAL_COPY_HINT="/opt/DEV/MDEV/minecraft-mods/aurorian/TheAurorian-1.20.1f/libs/$C2MEF_JAR_NAME"
 
 usage() {
   cat <<'USAGE'
 用法：bash scripts/verify-all.sh [--gradle] [--gametests] [--jars] [--all] [--offline] [版本...]
 
-串行（前台阻塞）运行 TheAurorian 跨版本验证。默认只执行静态内容一致性检查
-（scripts/verify-content.py，不调用 Gradle、不需要 JDK）；指定阶段选项则按
-静态 -> Gradle 测试 -> GameTest -> jar 校验 的顺序串行执行，任一步失败即停止。
+串行（前台阻塞）运行 TheAurorian Stonecutter 节点版跨版本验证。
+不指定任何阶段选项时默认执行 --gradle（JUnit 测试 + validateResources），并在输出中明确提示。
+阶段顺序固定：Gradle 测试/validator -> GameTest -> jar 校验；任一步失败即停止。
 
 阶段选项（可组合）：
-  --gradle      串行运行各版本 Gradle 测试与 validator：
-                  1.19.2/1.20.1: sh ./gradlew test validateResources --console=plain
-                  1.21.1:        sh ./gradlew test validateResources \
-                                   validateRunestoneLayout validateDungeonLayout --console=plain
-                 （validateDungeonLayout 未挂到 test/check，必须显式执行）
-  --gametests   串行运行各版本 GameTest dedicated server：sh ./gradlew runGameTestServer --console=plain
-                 自动写入 ignored 的 eula.txt（1.19.2/1.20.1: run/gametest/eula.txt；1.21.1: run/eula.txt），
-                 并校验退出码与日志中的 22 GAME TESTS COMPLETE / All 22 required tests passed。
-  --jars        静态阶段附带 jar 产物校验（verify-content.py --jars）：三树 build/libs jar 存在、
-                 mod_version 与 jar 文件名/mod 元数据版本一致、无重复条目、无 .pyc。
-  --all         等价于 --gradle --gametests --jars（静态 + Gradle 测试 + GameTest + jar）。
-  --offline     为每次 Gradle 调用追加 --offline（默认不加；1.19.2 首次构建可能需要联网）。
+  --gradle      串行运行各版本节点 Gradle 测试与 validator（均在仓库根执行）：
+                  1.19.2/1.20.1: ./gradlew :<版本>:test :<版本>:validateResources \
+                                   --console=plain --no-parallel
+                  1.21.1:        ./gradlew :1.21.1:test :1.21.1:validateResources \
+                                   :1.21.1:validateRunestoneLayout :1.21.1:validateDungeonLayout \
+                                   --console=plain --no-parallel
+                 （validateRunestoneLayout 已挂到 test/check；validateDungeonLayout 未挂到 test/check，必须显式执行）
+                 成功后解析 versions/<版本>/build/test-results/test/TEST-*.xml 统计
+                 tests/failures/errors/skipped；failures/errors 非 0 即失败；基线 38/40/36 仅提示。
+                 validator 日志中的 0 warning(s) 仅作提示，以 Gradle 任务退出码为准。
+  --gametests   串行运行各版本 GameTest dedicated server：
+                  在仓库根执行 ./gradlew :<版本>:runGameTestServer --console=plain --no-parallel
+                 自动写入 ignored 的 eula.txt：
+                   1.19.2/1.20.1: versions/<版本>/run/gametest/eula.txt
+                   1.21.1:        versions/1.21.1/run/eula.txt
+                   （1.21.1 实测 MDG 运行目录即 versions/1.21.1/run）
+                 校验 exit 0 且日志含 'GAME TESTS COMPLETE' 与 'All 22 required tests passed'，
+                 并拒绝 'You need to agree to the EULA' / 'required tests failed' / 'Game test server crashed'。
+  --jars        用内联 python3 检查各版本 jar（不依赖旧 verify-content.py / allowlist）：
+                 versions/<版本>/build/libs/theaurorian-<完整版本>.jar 存在、zip 完整、无重复条目、
+                 无 .pyc/.pyo/__pycache__、元数据路径正确（mods.toml / neoforge.mods.toml）、
+                 modId="theaurorian"、version 与完整版本号一致。
+  --all         等价于 --gradle --gametests --jars。
+  --offline     为每次 Gradle 调用追加 --offline（默认不加）。
   -h, --help    打印本帮助并退出。
-  版本...       要验证的版本，可选：1.19.2 1.20.1 1.21.1；不指定时按 1.19.2 1.20.1 1.21.1 顺序全部执行。
+  版本...       要验证的版本，可选：1.19.2 1.20.1 1.21.1；不指定时按 1.19.2 1.20.1 1.21.1 顺序全部执行；
+                重复版本自动去重。
 
 环境变量：
-  JAVA_HOME_1192         1.19.2 使用的 JDK（默认 /usr/lib/jvm/zulu-17）
-  JAVA_HOME_1201         1.20.1 使用的 JDK（默认 /usr/lib/jvm/zulu-17）
-  JAVA_HOME_1211         1.21.1 使用的 JDK（默认 /usr/lib/jvm/java-21-openjdk）
-  AURORIAN_VERIFY_LOG_DIR 日志与报告目录（默认 /tmp/aurorian-multiversion-verify）
+  JAVA_HOME              Gradle daemon/launcher JDK（默认 /usr/lib/jvm/java-21-openjdk）；
+                         节点 toolchain（17/21）由 Gradle 选择
+  AURORIAN_VERIFY_LOG_DIR 日志目录（默认 /tmp/aurorian-single-source-verify）
   AURORIAN_C2MEF_JAR     1.20.1 本地依赖 c2mef-0.2.0.jar 的路径；执行 --gradle/--gametests 时
                          若设置则自动复制到 versions/1.20.1/libs/（该目录被 .gitignore 忽略）
 
 输出文件（默认目录下）：
-  report.json / report.md            verify-content.py 报告
-  <版本>-gradle.log                  --gradle 阶段完整输出
-  <版本>-gametest.log                --gametests 阶段完整输出（同时输出到终端）
+  <版本>-gradle.log     --gradle 阶段完整输出（同时 tee 到终端）
+  <版本>-gametest.log   --gametests 阶段完整输出（同时 tee 到终端）
+  jars.log              --jars 阶段输出（同时 tee 到终端）
 
 说明：
-  - 所有 Gradle 调用串行前台执行；三版本共享 ~/.gradle，禁止并行或后台运行。
-  - 1.19.2 的 gradlew 无执行位，脚本统一用 sh ./gradlew；本脚本不会修改 gradlew 权限。
-  - 1.20.1 缺失 versions/1.20.1/libs/c2mef-0.2.0.jar 时，在执行 Gradle 前报错退出。
-  - 三个版本 org.gradle.daemon=false；1.21.1 的 test 可能命中 build cache，
-    测试结果 XML 为 Gradle 正常产物，脚本打印其 tests/failures/errors 统计并给出基线提示。
-  - GameTest 工作目录：1.19.2/1.20.1 为 versions/<ver>/run/gametest；1.21.1 为根 run/。
-    脚本自动创建对应目录并写入 eula=true；这些目录均被 .gitignore 忽略。
-  - GameTestServer 不监听服务端口；仍要求串行执行以避免共享状态/世界目录冲突。
+  - 所有 Gradle 调用串行前台执行（--no-parallel）；不要并行或后台运行。
+  - 所有任务从仓库根执行，节点任务使用 :<版本>:<task>；没有旧版独立工程目录假设。
+  - 1.20.1 缺失 versions/1.20.1/libs/c2mef-0.2.0.jar 时，在执行 Gradle 前报错退出；
+    可从本机 /opt/DEV/MDEV/minecraft-mods/aurorian/TheAurorian-1.20.1f/libs/c2mef-0.2.0.jar
+    复制或从 Modrinth 获取，或用 AURORIAN_C2MEF_JAR 指定。
   - 退出码：0 全部通过；1 检查/测试失败；2 参数错误。
 
 示例：
   bash scripts/verify-all.sh
-  bash scripts/verify-all.sh --jars
   bash scripts/verify-all.sh --gradle
   bash scripts/verify-all.sh --gradle --offline 1.20.1 1.21.1
   bash scripts/verify-all.sh --gametests
+  bash scripts/verify-all.sh --jars
   bash scripts/verify-all.sh --all
 USAGE
 }
 
-# 版本 -> 工程目录
-dir_for_version() {
+# 版本合法性检查
+is_valid_version() {
   case "$1" in
-    1.19.2) printf '%s' "$ROOT/versions/1.19.2" ;;
-    1.20.1) printf '%s' "$ROOT/versions/1.20.1" ;;
-    1.21.1) printf '%s' "$ROOT" ;;
+    1.19.2|1.20.1|1.21.1) return 0 ;;
     *) return 1 ;;
-  esac
-}
-
-# 版本 -> 默认/覆盖后的 JAVA_HOME
-java_home_for_version() {
-  case "$1" in
-    1.19.2) printf '%s' "$JAVA_HOME_1192" ;;
-    1.20.1) printf '%s' "$JAVA_HOME_1201" ;;
-    1.21.1) printf '%s' "$JAVA_HOME_1211" ;;
   esac
 }
 
@@ -104,6 +103,15 @@ test_baseline_for_version() {
     1.20.1) printf '%s' "40" ;;
     1.21.1) printf '%s' "36" ;;
   esac
+}
+
+# 从 properties 文件读取键值（不 source，兼容 CRLF）
+read_prop_from_file() {
+  local file="$1" key="$2"
+  if [ ! -f "$file" ]; then
+    return 0
+  fi
+  tr -d '\r' < "$file" | sed -n "s/^${key}=//p" | tail -n 1
 }
 
 # ---------- 参数解析 ----------
@@ -141,22 +149,29 @@ for arg in "$@"; do
       exit 2
       ;;
     *)
+      if ! is_valid_version "$arg"; then
+        echo "错误：未知版本：$arg" >&2
+        usage >&2
+        exit 2
+      fi
       REQUESTED+=("$arg")
       ;;
   esac
 done
 
-# 无参数 = 全部版本，默认顺序 1.19.2 1.20.1 1.21.1；重复版本去重
+# 无阶段选项时默认执行 --gradle（明确提示，避免静默什么都不做）
+DEFAULTED_GRADLE=0
+if [ "$DO_GRADLE" -eq 0 ] && [ "$DO_GAMETESTS" -eq 0 ] && [ "$DO_JARS" -eq 0 ]; then
+  DO_GRADLE=1
+  DEFAULTED_GRADLE=1
+fi
+
+# 无版本参数 = 全部版本；重复版本去重并保持给定顺序
 VERSIONS=()
 if [ "${#REQUESTED[@]}" -eq 0 ]; then
   VERSIONS=(1.19.2 1.20.1 1.21.1)
 else
   for ver in "${REQUESTED[@]}"; do
-    if ! dir_for_version "$ver" >/dev/null; then
-      echo "错误：未知版本：$ver" >&2
-      usage >&2
-      exit 2
-    fi
     already=0
     for existing in "${VERSIONS[@]+"${VERSIONS[@]}"}"; do
       if [ "$existing" = "$ver" ]; then
@@ -170,75 +185,72 @@ else
   done
 fi
 
-# ---------- 静态验证工具检查 ----------
-if [ ! -f "$ROOT/scripts/verify-content.py" ]; then
-  echo "错误：缺少 scripts/verify-content.py" >&2
-  exit 1
+if [ "$DEFAULTED_GRADLE" -eq 1 ]; then
+  echo "提示：未指定阶段选项，默认执行 --gradle（JUnit 测试 + validateResources）。"
+  echo "      如需全部阶段请用 --all，仅 GameTest 用 --gametests，仅 jar 校验用 --jars，详见 --help。"
 fi
-if [ ! -f "$ROOT/scripts/verify-allowlist.json" ]; then
-  echo "错误：缺少 scripts/verify-allowlist.json" >&2
-  exit 1
-fi
+
+# ---------- 前置检查 ----------
 for ver in "${VERSIONS[@]}"; do
-  dir="$(dir_for_version "$ver")"
-  if [ ! -d "$dir" ]; then
-    echo "错误：$ver 的版本目录不存在：$dir" >&2
+  if [ ! -d "$ROOT/versions/$ver" ]; then
+    echo "错误：$ver 的节点目录不存在：$ROOT/versions/$ver" >&2
+    exit 1
+  fi
+  if [ ! -f "$ROOT/versions/$ver/gradle.properties" ]; then
+    echo "错误：$ver 缺少节点 gradle.properties：$ROOT/versions/$ver/gradle.properties" >&2
     exit 1
   fi
 done
 
-# ---------- Gradle / GameTest 前置检查 ----------
 if [ "$DO_GRADLE" -eq 1 ] || [ "$DO_GAMETESTS" -eq 1 ]; then
+  if [ ! -f "$ROOT/gradlew" ] || [ ! -x "$ROOT/gradlew" ]; then
+    echo "错误：仓库根缺少可执行的 gradlew：$ROOT/gradlew" >&2
+    exit 1
+  fi
+  if [ ! -f "$ROOT/gradle.properties" ]; then
+    echo "错误：仓库根缺少 gradle.properties：$ROOT/gradle.properties" >&2
+    exit 1
+  fi
+  if [ ! -d "$JAVA_HOME" ]; then
+    echo "错误：JAVA_HOME 目录不存在：$JAVA_HOME（可用环境变量 JAVA_HOME 覆盖，默认 /usr/lib/jvm/java-21-openjdk）" >&2
+    exit 1
+  fi
+  if [ ! -x "$JAVA_HOME/bin/java" ]; then
+    echo "错误：JAVA_HOME 不可用：$JAVA_HOME/bin/java 不存在或不可执行" >&2
+    exit 1
+  fi
+
+  # 1.20.1 的 flatDir 本地依赖不随仓库分发：可选从环境变量复制，随后必须存在
   for ver in "${VERSIONS[@]}"; do
-    dir="$(dir_for_version "$ver")"
-    jh="$(java_home_for_version "$ver")"
-    if [ ! -f "$dir/gradlew" ]; then
-      echo "错误：$ver 缺少 gradlew：$dir/gradlew" >&2
-      exit 1
+    if [ "$ver" != "1.20.1" ]; then
+      continue
     fi
-    if [ ! -f "$dir/gradle.properties" ]; then
-      echo "错误：$ver 缺少 gradle.properties：$dir/gradle.properties" >&2
-      exit 1
-    fi
-    if [ ! -d "$jh" ]; then
-      echo "错误：$ver 的 JAVA_HOME 目录不存在：$jh（可用 JAVA_HOME_1192/JAVA_HOME_1201/JAVA_HOME_1211 覆盖）" >&2
-      exit 1
-    fi
-    if [ ! -x "$jh/bin/java" ]; then
-      echo "错误：$ver 的 JAVA_HOME 不可用：$jh/bin/java 不存在或不可执行" >&2
-      exit 1
-    fi
-    # 1.20.1 的 flatDir 本地依赖不随仓库分发：可选从环境变量复制，随后必须存在
-    if [ "$ver" = "1.20.1" ]; then
-      c2mef_dst="$dir/libs/$C2MEF_JAR_NAME"
-      if [ -n "${AURORIAN_C2MEF_JAR:-}" ]; then
-        if [ ! -f "$AURORIAN_C2MEF_JAR" ]; then
-          echo "错误：AURORIAN_C2MEF_JAR 指向的文件不存在：$AURORIAN_C2MEF_JAR" >&2
-          exit 1
-        fi
-        if [ "$AURORIAN_C2MEF_JAR" -ef "$c2mef_dst" ] 2>/dev/null; then
-          echo "提示：AURORIAN_C2MEF_JAR 与 $c2mef_dst 为同一文件，无需复制"
-        elif ! { mkdir -p "$dir/libs" && cp -f "$AURORIAN_C2MEF_JAR" "$c2mef_dst"; }; then
-          echo "错误：无法把 AURORIAN_C2MEF_JAR 复制到 $c2mef_dst" >&2
-          exit 1
-        else
-          echo "提示：已从 AURORIAN_C2MEF_JAR 复制 1.20.1 本地依赖到 $c2mef_dst"
-        fi
+    if [ -n "${AURORIAN_C2MEF_JAR:-}" ]; then
+      if [ ! -f "$AURORIAN_C2MEF_JAR" ]; then
+        echo "错误：AURORIAN_C2MEF_JAR 指向的文件不存在：$AURORIAN_C2MEF_JAR" >&2
+        exit 1
       fi
-      if [ ! -f "$c2mef_dst" ]; then
-        cat >&2 <<EOF
-错误：1.20.1 缺少本地依赖：$c2mef_dst
-  该文件被 versions/1.20.1/.gitignore 的 /libs/ 规则忽略，属于本地未跟踪依赖，不随仓库分发。
-  build.gradle 通过 flatDir { dirs 'libs' } 引用 $C2MEF_JAR_NAME；缺失时 fg.deobf 依赖解析会失败。
+      if [ "$AURORIAN_C2MEF_JAR" -ef "$C2MEF_DST" ] 2>/dev/null; then
+        echo "提示：AURORIAN_C2MEF_JAR 与 $C2MEF_DST 为同一文件，无需复制"
+      elif ! { mkdir -p "$(dirname "$C2MEF_DST")" && cp -f "$AURORIAN_C2MEF_JAR" "$C2MEF_DST"; }; then
+        echo "错误：无法把 AURORIAN_C2MEF_JAR 复制到 $C2MEF_DST" >&2
+        exit 1
+      else
+        echo "提示：已从 AURORIAN_C2MEF_JAR 复制 1.20.1 本地依赖到 $C2MEF_DST"
+      fi
+    fi
+    if [ ! -f "$C2MEF_DST" ]; then
+      cat >&2 <<C2MEF_EOF
+错误：1.20.1 缺少本地依赖：$C2MEF_DST
+  该文件被仓库根 .gitignore 的 versions/*/libs/ 规则忽略，属于本地未跟踪依赖，不随仓库分发。
   请任选一种方式提供（文件不会入库）：
     1) 从本机原 1.20.1 工作树复制：
        mkdir -p versions/1.20.1/libs && cp "$C2MEF_LOCAL_COPY_HINT" versions/1.20.1/libs/
     2) 通过环境变量指定本地 jar（脚本执行 Gradle 前自动复制到 versions/1.20.1/libs/）：
        AURORIAN_C2MEF_JAR=/path/to/$C2MEF_JAR_NAME bash scripts/verify-all.sh --gradle 1.20.1
     3) 从 Modrinth 获取 c2mef 0.2.0（$C2MEF_JAR_NAME），放到 versions/1.20.1/libs/ 下。
-EOF
-        exit 1
-      fi
+C2MEF_EOF
+      exit 1
     fi
   done
 fi
@@ -248,53 +260,32 @@ if ! mkdir -p "$LOG_DIR"; then
   exit 1
 fi
 
-# ---------- 1. 静态验证 ----------
-echo "================================================================================"
-echo ">>> 阶段 1：静态内容一致性验证"
-echo "    目录：$ROOT"
-echo "    版本：${VERSIONS[*]}"
-echo "    报告目录：$LOG_DIR"
-echo "================================================================================"
-VERIFY_ARGS=(--report-dir "$LOG_DIR" --versions "${VERSIONS[@]}")
-if [ "$DO_JARS" -eq 1 ]; then
-  VERIFY_ARGS+=(--jars)
+GRADLE_COMMON_ARGS=(--console=plain --no-parallel)
+if [ "$OFFLINE" -eq 1 ]; then
+  GRADLE_COMMON_ARGS+=(--offline)
 fi
-set +e
-PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/scripts/verify-content.py" "${VERIFY_ARGS[@]}"
-static_rc=$?
-set -e
-if [ "$static_rc" -ne 0 ]; then
-  echo "错误：静态内容一致性验证失败（exit $static_rc），日志/报告目录：$LOG_DIR" >&2
-  exit "$static_rc"
-fi
-echo ">>> 静态验证通过"
 
-# ---------- 2. Gradle 测试 + validator（串行前台） ----------
+# ---------- 1. Gradle 测试 + validator（串行前台） ----------
 if [ "$DO_GRADLE" -eq 1 ]; then
   for ver in "${VERSIONS[@]}"; do
-    dir="$(dir_for_version "$ver")"
-    jh="$(java_home_for_version "$ver")"
     log="$LOG_DIR/$ver-gradle.log"
     if [ "$ver" = "1.21.1" ]; then
-      TASKS=(test validateResources validateRunestoneLayout validateDungeonLayout)
+      TASKS=(":1.21.1:test" ":1.21.1:validateResources" ":1.21.1:validateRunestoneLayout" ":1.21.1:validateDungeonLayout")
     else
-      TASKS=(test validateResources)
+      TASKS=(":$ver:test" ":$ver:validateResources")
     fi
-    GRADLE_ARGS=("${TASKS[@]}" --console=plain)
-    if [ "$OFFLINE" -eq 1 ]; then
-      GRADLE_ARGS+=(--offline)
-    fi
+    GRADLE_ARGS=("${TASKS[@]}" "${GRADLE_COMMON_ARGS[@]}")
 
     echo "================================================================================"
-    echo ">>> 阶段 2：Gradle 测试与 validator — $ver"
-    echo "    目录：$dir"
-    echo "    JAVA_HOME：$jh"
-    echo "    命令：sh ./gradlew ${GRADLE_ARGS[*]}"
+    echo ">>> 阶段 1：Gradle 测试与 validator — $ver"
+    echo "    目录：$ROOT"
+    echo "    JAVA_HOME：$JAVA_HOME"
+    echo "    命令：JAVA_HOME=\"$JAVA_HOME\" ./gradlew ${GRADLE_ARGS[*]}"
     echo "    日志：$log"
     echo "================================================================================"
     start_ts=$(date +%s)
     set +e
-    ( cd "$dir" && JAVA_HOME="$jh" PATH="$jh/bin:$PATH" sh ./gradlew "${GRADLE_ARGS[@]}" ) 2>&1 | tee "$log"
+    ( cd "$ROOT" && JAVA_HOME="$JAVA_HOME" ./gradlew "${GRADLE_ARGS[@]}" ) 2>&1 | tee "$log"
     gradle_rc=${PIPESTATUS[0]}
     set -e
     end_ts=$(date +%s)
@@ -305,8 +296,8 @@ if [ "$DO_GRADLE" -eq 1 ]; then
     fi
     echo ">>> $ver Gradle 测试/validator 完成，耗时 ${duration}s"
 
-    # 解析 build/test-results/test/*.xml 并打印摘要（XML 不存在时仅提示，不改变退出码）
-    test_summary="$(python3 - "$dir" <<'PY'
+    # 解析 versions/<ver>/build/test-results/test/TEST-*.xml 并打印摘要
+    test_summary="$(PYTHONDONTWRITEBYTECODE=1 python3 - "$ROOT/versions/$ver" <<'PY'
 import glob
 import sys
 import xml.etree.ElementTree as ET
@@ -333,9 +324,14 @@ PY
     tests_n="$(sed -n 's/.* tests=\([0-9]*\).*/\1/p' <<<"$test_summary")"
     failures_n="$(sed -n 's/.* failures=\([0-9]*\).*/\1/p' <<<"$test_summary")"
     errors_n="$(sed -n 's/.* errors=\([0-9]*\).*/\1/p' <<<"$test_summary")"
+    parse_errors_n="$(sed -n 's/.* parse_errors=\([0-9]*\).*/\1/p' <<<"$test_summary")"
     baseline="$(test_baseline_for_version "$ver")"
+    if [ "${parse_errors_n:-0}" -ne 0 ]; then
+      echo "错误：$ver 测试结果 XML 解析失败 parse_errors=$parse_errors_n，详见：$log" >&2
+      exit 1
+    fi
     if [ "${xml_files:-0}" -eq 0 ]; then
-      echo "    警告：未找到 build/test-results/test/TEST-*.xml；Gradle 退出码为 0，仅打印提示" >&2
+      echo "    警告：未找到 versions/$ver/build/test-results/test/TEST-*.xml；Gradle 退出码为 0，仅打印提示" >&2
     else
       if [ "${failures_n:-0}" -ne 0 ] || [ "${errors_n:-0}" -ne 0 ]; then
         echo "错误：$ver 测试结果 XML 报告 failures=$failures_n errors=$errors_n，详见：$log" >&2
@@ -347,15 +343,22 @@ PY
         echo "    提示：tests=${tests_n:-0}，参考基线=$baseline（仅提示，不作为失败条件）"
       fi
     fi
+
+    # validator 日志仅作提示，不强制；以 Gradle 任务退出码为主
+    if grep -qE '0 warning\(s\)' "$log"; then
+      echo "    validator 日志：检测到 0 warning(s)（仅提示，以 Gradle 任务退出码为准）"
+    else
+      echo "    提示：日志未匹配到 0 warning(s)（仅提示，以 Gradle 任务退出码为准）"
+    fi
   done
 fi
 
-# ---------- 3. GameTest（串行前台） ----------
+# ---------- 2. GameTest（串行前台） ----------
 ensure_eula() {
-  local ver="$1" dir="$2" eula
+  local ver="$1" eula
   case "$ver" in
-    1.21.1) eula="$dir/run/eula.txt" ;;
-    *) eula="$dir/run/gametest/eula.txt" ;;
+    1.21.1) eula="$ROOT/versions/1.21.1/run/eula.txt" ;;
+    *) eula="$ROOT/versions/$ver/run/gametest/eula.txt" ;;
   esac
   mkdir -p "$(dirname "$eula")"
   if [ -f "$eula" ] && grep -qiE '^[[:space:]]*eula[[:space:]]*=[[:space:]]*true' "$eula"; then
@@ -368,25 +371,20 @@ ensure_eula() {
 
 if [ "$DO_GAMETESTS" -eq 1 ]; then
   for ver in "${VERSIONS[@]}"; do
-    dir="$(dir_for_version "$ver")"
-    jh="$(java_home_for_version "$ver")"
     log="$LOG_DIR/$ver-gametest.log"
-    GRADLE_ARGS=(runGameTestServer --console=plain)
-    if [ "$OFFLINE" -eq 1 ]; then
-      GRADLE_ARGS+=(--offline)
-    fi
+    GRADLE_ARGS=(":$ver:runGameTestServer" "${GRADLE_COMMON_ARGS[@]}")
 
     echo "================================================================================"
-    echo ">>> 阶段 3：GameTest — $ver"
-    echo "    目录：$dir"
-    echo "    JAVA_HOME：$jh"
-    echo "    命令：sh ./gradlew ${GRADLE_ARGS[*]}"
+    echo ">>> 阶段 2：GameTest — $ver"
+    echo "    目录：$ROOT"
+    echo "    JAVA_HOME：$JAVA_HOME"
+    echo "    命令：JAVA_HOME=\"$JAVA_HOME\" ./gradlew ${GRADLE_ARGS[*]}"
     echo "    日志：$log"
     echo "================================================================================"
-    ensure_eula "$ver" "$dir"
+    ensure_eula "$ver"
     start_ts=$(date +%s)
     set +e
-    ( cd "$dir" && JAVA_HOME="$jh" PATH="$jh/bin:$PATH" sh ./gradlew "${GRADLE_ARGS[@]}" ) 2>&1 | tee "$log"
+    ( cd "$ROOT" && JAVA_HOME="$JAVA_HOME" ./gradlew "${GRADLE_ARGS[@]}" ) 2>&1 | tee "$log"
     gradle_rc=${PIPESTATUS[0]}
     set -e
     end_ts=$(date +%s)
@@ -397,15 +395,15 @@ if [ "$DO_GAMETESTS" -eq 1 ]; then
     fi
 
     gametest_ok=1
-    if grep -q 'You need to agree to the EULA' "$log"; then
-      echo "错误：$ver GameTest 日志显示 eula 未被接受（目录：$dir）；exit 0 不代表测试通过，详见：$log" >&2
+    if grep -Fq 'You need to agree to the EULA' "$log"; then
+      echo "错误：$ver GameTest 日志显示 eula 未被接受（节点目录：versions/$ver）；exit 0 不代表测试通过，详见：$log" >&2
       gametest_ok=0
     fi
-    if ! grep -Eq 'GAME TESTS COMPLETE' "$log"; then
+    if ! grep -Fq 'GAME TESTS COMPLETE' "$log"; then
       echo "错误：$ver GameTest 日志缺少 'GAME TESTS COMPLETE'，详见：$log" >&2
       gametest_ok=0
     fi
-    if ! grep -Eq 'All 22 required tests passed' "$log"; then
+    if ! grep -Fq 'All 22 required tests passed' "$log"; then
       echo "错误：$ver GameTest 日志缺少 'All 22 required tests passed'，详见：$log" >&2
       gametest_ok=0
     fi
@@ -421,11 +419,130 @@ if [ "$DO_GAMETESTS" -eq 1 ]; then
   done
 fi
 
+# ---------- 3. jar 校验（内联 python3，不依赖旧 verify-content.py） ----------
+if [ "$DO_JARS" -eq 1 ]; then
+  log="$LOG_DIR/jars.log"
+  echo "================================================================================"
+  echo ">>> 阶段 3：jar 校验"
+  echo "    目录：$ROOT"
+  echo "    版本：${VERSIONS[*]}"
+  echo "    日志：$log"
+  echo "================================================================================"
+  set +e
+  PYTHONDONTWRITEBYTECODE=1 python3 - "$ROOT" "${VERSIONS[@]}" 2>&1 <<'PY' | tee "$log"
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+root = Path(sys.argv[1])
+versions = sys.argv[2:]
+
+
+def read_props(path):
+    props = {}
+    if not path.is_file():
+        return props
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        props[key.strip()] = value.strip()
+    return props
+
+
+root_props = read_props(root / "gradle.properties")
+errors = []
+summary = []
+
+for ver in versions:
+    node_props = read_props(root / "versions" / ver / "gradle.properties")
+    mc_version = node_props.get("minecraft_version") or root_props.get("minecraft_version", "")
+    mod_version = node_props.get("mod_version") or root_props.get("mod_version", "")
+    mod_id = node_props.get("mod_id") or root_props.get("mod_id", "theaurorian")
+    mod_loader = node_props.get("mod_loader", "")
+    full_version = f"{mc_version}-{mod_version}"
+    jar_path = root / "versions" / ver / "build" / "libs" / f"theaurorian-{full_version}.jar"
+    meta_path = "META-INF/neoforge.mods.toml" if (ver == "1.21.1" or mod_loader == "neoforge") else "META-INF/mods.toml"
+
+    ver_errors = []
+    if not mc_version or not mod_version:
+        ver_errors.append(f"无法推导完整版本号（minecraft_version={mc_version!r}, mod_version={mod_version!r}）")
+    if not jar_path.is_file():
+        ver_errors.append(f"jar 不存在：{jar_path}")
+    else:
+        entries = []
+        try:
+            with zipfile.ZipFile(jar_path) as zf:
+                bad = zf.testzip()
+                if bad is not None:
+                    ver_errors.append(f"zip 完整性失败，首个坏条目：{bad}")
+                entries = zf.namelist()
+                names_set = set(entries)
+                if len(entries) != len(names_set):
+                    dups = sorted({n for n in entries if entries.count(n) > 1})
+                    ver_errors.append(f"存在重复条目 {len(dups)} 个：{dups[:10]}")
+                pyc_entries = [
+                    n for n in entries
+                    if n.endswith((".pyc", ".pyo")) or "__pycache__" in n.split("/")
+                ]
+                if pyc_entries:
+                    ver_errors.append(f"存在 Python 缓存条目 {len(pyc_entries)} 个：{pyc_entries[:10]}")
+                if meta_path not in names_set:
+                    ver_errors.append(f"缺少元数据：{meta_path}")
+                else:
+                    text = zf.read(meta_path).decode("utf-8")
+                    mod_ids = re.findall(r'^\s*modId\s*=\s*"([^"]*)"', text, re.M)
+                    if mod_id not in mod_ids:
+                        ver_errors.append(f"{meta_path} 中未找到 modId=\"{mod_id}\"（实际：{mod_ids}）")
+                    meta_versions = re.findall(r'^\s*version\s*=\s*"([^"]*)"', text, re.M)
+                    if full_version not in meta_versions:
+                        ver_errors.append(f"{meta_path} 中 version 与期望 {full_version} 不一致（实际：{meta_versions}）")
+        except zipfile.BadZipFile as exc:
+            ver_errors.append(f"不是有效 zip：{exc}")
+
+    if ver_errors:
+        for msg in ver_errors:
+            errors.append(f"[{ver}] {msg}")
+            print(f"[{ver}] FAIL: {msg}", file=sys.stderr)
+    else:
+        line = (
+            f"[{ver}] OK: {jar_path}  [{full_version}]  entries={len(entries)}  "
+            f"dups=0  pyc=0  metadata={meta_path} modId={mod_id} version={full_version}"
+        )
+        summary.append(line)
+        print(line)
+
+if errors:
+    print(f"jar 校验失败：{len(errors)} 项错误", file=sys.stderr)
+    sys.exit(1)
+print(f"jar 校验通过：{len(summary)} 个版本")
+PY
+  jars_rc=${PIPESTATUS[0]}
+  set -e
+  if [ "$jars_rc" -ne 0 ]; then
+    echo "错误：jar 校验失败（exit $jars_rc），详见：$log" >&2
+    exit "$jars_rc"
+  fi
+  echo ">>> jar 校验完成"
+fi
+
 # ---------- 汇总 ----------
 echo
 echo "============================== 验证汇总 =============================="
 echo "版本：${VERSIONS[*]}"
-echo "阶段：静态验证$( [ "$DO_GRADLE" -eq 1 ] && printf ' + Gradle 测试/validator' )$( [ "$DO_GAMETESTS" -eq 1 ] && printf ' + GameTest' )$( [ "$DO_JARS" -eq 1 ] && printf ' + jar 校验' )"
-echo "日志/报告目录：$LOG_DIR"
+stages=""
+if [ "$DO_GRADLE" -eq 1 ]; then
+  stages+=" Gradle 测试/validator"
+fi
+if [ "$DO_GAMETESTS" -eq 1 ]; then
+  stages+=" + GameTest"
+fi
+if [ "$DO_JARS" -eq 1 ]; then
+  stages+=" + jar 校验"
+fi
+echo "阶段：${stages# }"
+echo "日志目录：$LOG_DIR"
 echo "全部验证通过。"
 exit 0

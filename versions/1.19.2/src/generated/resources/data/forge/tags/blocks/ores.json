@@ -1,0 +1,10 @@
+{
+  "values": [
+    "theaurorian:aurorian_coal_ore",
+    "theaurorian:geode",
+    "#theaurorian:cerulean_ore",
+    "#theaurorian:moonstone_ore",
+    "#forge:ores/cerulean",
+    "#forge:ores/moonstone"
+  ]
+}

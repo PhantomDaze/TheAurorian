@@ -120,6 +120,7 @@ run-data/
 !gradle-wrapper.jar
 /upstream/
 /libs/
+versions/*/libs/
 /.claude/
 
 # Python bytecode

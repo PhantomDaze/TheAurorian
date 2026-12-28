@@ -1,4 +1,4 @@
-// Stonecutter 0.6.2 中央构建脚本（阶段 1 骨架）：
+// Stonecutter 0.6.2 中央构建脚本：
 // 1.19.2 / 1.20.1 -> ForgeGradle 6.0.54 (+ Librarian Parchment 1.2.0 + MixinGradle 0.7.38)
 // 1.21.1 -> ModDevGradle 2.0.143 (+ Parchment 2024.11.17)
 
@@ -48,23 +48,38 @@ ext.projProp = { String name ->
     return v.toString()
 }
 
+def optProp = { String name ->
+    def v = project.findProperty(name)
+    if (v == null && project.ext.has(name)) v = project.ext.get(name)
+    if (v == null && rootProject.hasProperty(name)) v = rootProject.property(name)
+    return v == null ? '' : v.toString()
+}
+
 ['mod_id', 'mod_name', 'mod_license', 'mod_version', 'mod_group_id', 'mod_link', 'mod_authors', 'mod_description'].each { k ->
     if (!project.ext.has(k) && rootProject.hasProperty(k)) {
         project.ext.set(k, rootProject.property(k).toString())
     }
 }
 
+def modId = projProp('mod_id')
+def modName = projProp('mod_name')
+def modLicense = projProp('mod_license')
+def modVersion = projProp('mod_version')
+def modAuthors = projProp('mod_authors')
+def modDescription = projProp('mod_description')
+def modLink = projProp('mod_link')
 def modLoader = projProp('mod_loader')
 def mcVersion = projProp('minecraft_version')
 def javaVer = Integer.parseInt(projProp('java_version'))
+def javaVerStr = projProp('java_version')
 project.ext.modLoader = modLoader
 project.ext.mcVersion = mcVersion
 project.ext.javaVer = javaVer
 
 group = projProp('mod_group_id')
-version = "${mcVersion}-${projProp('mod_version')}"
+version = "${mcVersion}-${modVersion}"
 base {
-    archivesName = projProp('mod_id')
+    archivesName = modId
 }
 
 if (modLoader == 'neoforge') {
@@ -77,14 +92,6 @@ if (modLoader == 'neoforge') {
     throw new GradleException("Unknown mod_loader='$modLoader'")
 }
 
-repositories {
-    mavenCentral()
-    // Forge 旧线依赖优先走 Forge 官方仓库，避免 neo 仓库的 TLS 抖动。
-    maven { url = 'https://maven.minecraftforge.net' }
-    maven { url = 'https://maven.parchmentmc.org' }
-    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
-    maven { url = 'https://maven.neoforged.net/releases' }
-}
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(javaVer)
@@ -94,25 +101,37 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-def javaVerStr = projProp('java_version')
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     def replaceProperties = [
-            minecraft_version      : mcVersion,
-            minecraft_version_range: projProp('minecraft_version_range'),
-            neo_version            : project.ext.has('neo_version') ? project.ext.neo_version : '',
-            forge_version          : project.ext.has('forge_version') ? project.ext.forge_version : '',
-            forge_version_range    : project.ext.has('forge_version_range') ? project.ext.forge_version_range : '',
-            loader_version_range   : projProp('loader_version_range'),
-            mod_id                 : projProp('mod_id'),
-            mod_name               : projProp('mod_name'),
-            mod_license            : projProp('mod_license'),
-            mod_version            : projProp('mod_version'),
-            mod_authors            : projProp('mod_authors'),
-            mod_description        : projProp('mod_description'),
-            mod_link               : projProp('mod_link'),
-            mcVersion              : mcVersion,
-            mod_loader             : modLoader,
-            java_version           : javaVerStr,
+            minecraft_version          : mcVersion,
+            minecraft_version_range    : projProp('minecraft_version_range'),
+            neo_version                : optProp('neo_version'),
+            forge_version              : optProp('forge_version'),
+            forge_version_range        : optProp('forge_version_range'),
+            loader_version_range       : projProp('loader_version_range'),
+            mod_id                     : modId,
+            mod_name                   : modName,
+            mod_license                : modLicense,
+            mod_version                : modVersion,
+            mod_authors                : modAuthors,
+            mod_description            : modDescription,
+            mod_link                   : modLink,
+            mcVersion                  : mcVersion,
+            mod_loader                 : modLoader,
+            java_version               : javaVerStr,
+            curios_version             : optProp('curios_version'),
+            jei_version                : optProp('jei_version'),
+            geckolib_version           : optProp('geckolib_version'),
+            tconstruct_version         : optProp('tconstruct_version'),
+            mantle_version             : optProp('mantle_version'),
+            crafttweaker_version       : optProp('crafttweaker_version'),
+            crafttweaker_annotation_version: optProp('crafttweaker_annotation_version'),
+            patchouli_version          : optProp('patchouli_version'),
+            curios_version_range       : optProp('curios_version_range'),
+            tconstruct_version_range   : optProp('tconstruct_version_range'),
+            mantle_version_range       : optProp('mantle_version_range'),
+            crafttweaker_version_range : optProp('crafttweaker_version_range'),
+            patchouli_version_range    : optProp('patchouli_version_range')
     ]
     inputs.properties replaceProperties
     expand replaceProperties
@@ -140,6 +159,8 @@ stonecutter {
 
 if (modLoader == 'forge') {
     def forgeVersion = projProp('forge_version')
+    def enableRunDiagnostics = (mcVersion == '1.20.1')
+
     minecraft {
         mappings channel: projProp('mapping_channel'), version: projProp('mapping_version')
         copyIdeResources = true
@@ -148,54 +169,158 @@ if (modLoader == 'forge') {
             configureEach {
                 workingDirectory project.file('run')
                 property 'forge.logging.markers', 'REGISTRIES'
+                property 'forge.logging.console.level', 'debug'
                 mods {
-                    "${projProp('mod_id')}" {
+                    "${modId}" {
                         source sourceSets.main
                     }
                 }
             }
+
             client {
-                property 'forge.enabledGameTestNamespaces', projProp('mod_id')
+                if (enableRunDiagnostics) {
+                    // 诊断随机 SIGKILL（exit 137）：堆转储 + GC 日志 + JVM 错误文件。
+                    // 注意：不添加 mixin.debug.* 参数，避免扰动 mixin 应用顺序。
+                    def runDir = file('run').absolutePath
+                    jvmArg '-Xmx6G'
+                    jvmArg '-XX:+HeapDumpOnOutOfMemoryError'
+                    jvmArg "-XX:HeapDumpPath=${runDir}/hs_err_pid%p.hprof"
+                    jvmArg "-XX:ErrorFile=${runDir}/hs_err_pid%p.log"
+                    jvmArg "-Xlog:gc*:file=${runDir}/gc.log:time,uptime,level,tags"
+                    property 'forge.logging.markers', 'REGISTRIES,SCAN'
+                }
             }
+
             server {
                 workingDirectory project.file('run/server')
-                args '--nogui'
-                property 'forge.enabledGameTestNamespaces', projProp('mod_id')
             }
+
             data {
-                workingDirectory project.file('run-data')
-                def dataExisting = [file('src/main/resources/')]
-                def sharedRes = rootProject.file('src/main/resources')
-                if (sharedRes.isDirectory()) {
-                    dataExisting.add(sharedRes)
-                }
-                args '--mod', projProp('mod_id'), '--all',
-                        '--output', file('src/generated/resources/')
-                dataExisting.each { p -> args '--existing', p.absolutePath }
+                args '--mod', modId, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
             }
+
+            // Headless in-world GameTest server (functional tests)
             gameTestServer {
                 workingDirectory project.file('run/gametest')
-                property 'forge.enabledGameTestNamespaces', projProp('mod_id')
+                property 'forge.enabledGameTestNamespaces', modId
                 property 'forge.enableGameTest', 'true'
                 property 'forge.gameTestServer', 'true'
+                mods {
+                    "${modId}" {
+                        source sourceSets.main
+                    }
+                }
             }
         }
     }
+
     mixin {
-        add sourceSets.main, "${projProp('mod_id')}.refmap.json"
-        config "${projProp('mod_id')}.mixins.json"
+        add sourceSets.main, "${modId}.refmap.json"
+        config "${modId}.mixins.json"
     }
+
     dependencies {
         minecraft "net.minecraftforge:forge:${mcVersion}-${forgeVersion}"
-        // Mixin 注解处理器：迁移真实 @Mixin 后生成 refmap。
+
+        // Curios
+        implementation fg.deobf("top.theillusivec4.curios:curios-forge:${projProp('curios_version')}")
+
+        // JEI
+        compileOnly fg.deobf("mezz.jei:jei-${mcVersion}-common-api:${projProp('jei_version')}")
+        compileOnly fg.deobf("mezz.jei:jei-${mcVersion}-forge-api:${projProp('jei_version')}")
+        runtimeOnly fg.deobf("mezz.jei:jei-${mcVersion}-forge:${projProp('jei_version')}")
+
+        // Tinkers' Construct (optional soft dependency)
+        compileOnly fg.deobf("slimeknights.tconstruct:TConstruct:${projProp('tconstruct_version')}")
+        compileOnly fg.deobf("slimeknights.mantle:Mantle:${projProp('mantle_version')}")
+        runtimeOnly fg.deobf("slimeknights.tconstruct:TConstruct:${projProp('tconstruct_version')}")
+        runtimeOnly fg.deobf("slimeknights.mantle:Mantle:${projProp('mantle_version')}")
+
+        // CraftTweaker (optional soft dependency)
+        compileOnly fg.deobf("com.blamejared.crafttweaker:CraftTweaker-forge-${mcVersion}:${projProp('crafttweaker_version')}")
+        annotationProcessor "com.blamejared.crafttweaker:Crafttweaker_Annotation_Processors:${projProp('crafttweaker_annotation_version')}"
+        runtimeOnly fg.deobf("com.blamejared.crafttweaker:CraftTweaker-forge-${mcVersion}:${projProp('crafttweaker_version')}")
+
+        // Patchouli (optional soft dependency)
+        compileOnly fg.deobf("vazkii.patchouli:Patchouli:${projProp('patchouli_version')}")
+        runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:${projProp('patchouli_version')}")
+
+        if (mcVersion == '1.19.2') {
+            // Client-only QoL mods: compileOnly so dedicated / GameTest servers do not load them.
+            compileOnly fg.deobf("curse.maven:appleskin-248787:3872808")
+            compileOnly fg.deobf("curse.maven:neat-238372:3878735")
+            compileOnly fg.deobf("curse.maven:effortless-building-302113:4810762")
+
+            // Enchantment Descriptions (Bookshelf is a common dep used by enchdesc)
+            implementation fg.deobf("curse.maven:bookshelf-228525:4556697")
+            implementation fg.deobf("curse.maven:enchantment-descriptions-250419:5015022")
+        }
+        if (mcVersion == '1.20.1') {
+            // Geckolib 4.x for 1.20.1 (kept for future animated entities)
+            implementation fg.deobf("curse.maven:geckolib-388172:8285794")
+            // C2ME -> c2meF (active Forge port, Modrinth-only; local flatDir jar remapped by fg.deobf)
+            runtimeOnly fg.deobf("c2mef:c2mef:0.2.0")
+        }
+
+        // Mixin
         annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+        // Unit / resource tests (no full game bootstrap required)
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
+
+    tasks.named('processResources', ProcessResources).configure {
+        def replaceProperties = [
+                minecraft_version      : mcVersion,
+                minecraft_version_range: projProp('minecraft_version_range'),
+                forge_version          : forgeVersion,
+                forge_version_range    : projProp('forge_version_range'),
+                loader_version_range   : projProp('loader_version_range'),
+                mod_id                 : modId,
+                mod_name               : modName,
+                mod_license            : modLicense,
+                mod_version            : modVersion,
+                mod_authors            : modAuthors,
+                mod_description        : modDescription,
+                mod_link               : modLink
+        ]
+        inputs.properties replaceProperties
+        filesMatching(['pack.mcmeta']) {
+            expand replaceProperties + [project: project]
+        }
+    }
+
     tasks.named('jar', Jar).configure {
+        manifest {
+            attributes([
+                    "Specification-Title"     : modId,
+                    "Specification-Vendor"    : modAuthors,
+                    "Specification-Version"   : "1",
+                    "Implementation-Title"    : project.name,
+                    "Implementation-Version"  : project.jar.archiveVersion,
+                    "Implementation-Vendor"   : modAuthors,
+                    "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+            ])
+        }
         finalizedBy 'reobfJar'
+    }
+
+    publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                artifact jar
+            }
+        }
+        repositories {
+            maven {
+                url "file://${project.projectDir}/mcmodsrepo"
+            }
+        }
     }
 } else if (modLoader == 'neoforge') {
     def neoVersion = projProp('neo_version')
-    def modId = projProp('mod_id')
+
     neoForge {
         version = neoVersion
         if (project.ext.has('parchment_minecraft_version') && project.ext.has('parchment_mappings_version')) {
@@ -209,25 +334,35 @@ if (modLoader == 'forge') {
                 client()
                 systemProperty 'neoforge.enabledGameTestNamespaces', modId
             }
+
+            // Auto superflat + place 3 boss structures for layout inspection.
+            clientStructureLayout {
+                client()
+                systemProperty 'neoforge.enabledGameTestNamespaces', modId
+                systemProperty 'theaurorian.structureLayoutTest', 'true'
+            }
+
             server {
                 server()
                 programArgument '--nogui'
                 systemProperty 'neoforge.enabledGameTestNamespaces', modId
             }
+
             gameTestServer {
                 type = 'gameTestServer'
                 systemProperty 'neoforge.enabledGameTestNamespaces', modId
             }
+
             data {
                 data()
-                def dataExisting = [file('src/main/resources')]
-                def sharedRes = rootProject.file('src/main/resources')
-                if (sharedRes.isDirectory()) {
-                    dataExisting.add(sharedRes)
-                }
                 programArguments.addAll '--mod', modId, '--all',
-                        '--output', file('src/generated/resources/').absolutePath
-                dataExisting.each { p -> programArguments.addAll '--existing', p.absolutePath }
+                        '--output', file('src/generated/resources/').absolutePath,
+                        '--existing', file('src/main/resources/').absolutePath
+            }
+
+            configureEach {
+                systemProperty 'forge.logging.markers', 'REGISTRIES'
+                logLevel = org.slf4j.event.Level.DEBUG
             }
         }
         mods {
@@ -235,6 +370,288 @@ if (modLoader == 'forge') {
                 sourceSet(sourceSets.main)
             }
         }
+        // JUnit tests that touch Minecraft classes (SimpleTimer/Mth, etc.)
+        unitTest {
+            enable()
+            testedMod = mods."${modId}"
+        }
+    }
+
+    configurations {
+        runtimeClasspath.extendsFrom localRuntime
+    }
+
+    dependencies {
+        // Curios (required)
+        implementation "top.theillusivec4.curios:curios-neoforge:${projProp('curios_version')}"
+
+        // JEI (compile API + local runtime for dev)
+        compileOnly "mezz.jei:jei-${mcVersion}-common-api:${projProp('jei_version')}"
+        compileOnly "mezz.jei:jei-${mcVersion}-neoforge-api:${projProp('jei_version')}"
+        localRuntime "mezz.jei:jei-${mcVersion}-neoforge:${projProp('jei_version')}"
+
+        // CraftTweaker (optional soft dependency)
+        compileOnly "com.blamejared.crafttweaker:CraftTweaker-neoforge-${mcVersion}:${projProp('crafttweaker_version')}"
+        annotationProcessor "com.blamejared.crafttweaker:Crafttweaker_Annotation_Processors:${projProp('crafttweaker_annotation_version')}"
+        runtimeOnly "com.blamejared.crafttweaker:CraftTweaker-neoforge-${mcVersion}:${projProp('crafttweaker_version')}"
+
+        // Patchouli (optional soft dependency)
+        compileOnly "vazkii.patchouli:Patchouli:${projProp('patchouli_version')}"
+        runtimeOnly "vazkii.patchouli:Patchouli:${projProp('patchouli_version')}"
+
+        // Geckolib optional runtime
+        localRuntime "software.bernie.geckolib:geckolib-neoforge-${mcVersion}:${projProp('geckolib_version')}"
+
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    // Tinkers' Construct has no stable 1.21.1 release yet. Keep Compat/TinkersConstruct out
+    // of the build until a real version is pinned in gradle.properties.
+    def tconstructVersion = optProp('tconstruct_version')
+    if (tconstructVersion.isEmpty()) {
+        sourceSets.main.java.exclude 'shiroroku/theaurorian/Compat/TinkersConstruct/**'
+    } else {
+        dependencies {
+            compileOnly "slimeknights.tconstruct:TConstruct:${tconstructVersion}"
+            compileOnly "slimeknights.mantle:Mantle:${optProp('mantle_version')}"
+            runtimeOnly "slimeknights.tconstruct:TConstruct:${tconstructVersion}"
+            runtimeOnly "slimeknights.mantle:Mantle:${optProp('mantle_version')}"
+        }
+    }
+
+    neoForge.ideSyncTask generateModMetadata
+
+    publishing {
+        publications {
+            register('mavenJava', MavenPublication) {
+                from components.java
+            }
+        }
+        repositories {
+            maven {
+                url = "file://${project.projectDir}/mcmodsrepo"
+            }
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+    // Forge 旧线依赖优先走 Forge 官方仓库，避免 neo 仓库的 TLS 抖动。
+    maven { url = 'https://maven.minecraftforge.net' }
+    maven { url = 'https://maven.parchmentmc.org' }
+    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+    maven { url = 'https://maven.neoforged.net/releases' }
+    maven {
+        name = 'TheIllusiveC4'
+        url = 'https://maven.theillusivec4.top/'
+    }
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+    }
+    maven {
+        name = 'TinkersConstruct'
+        url = 'https://dvs1.progwml6.com/files/maven'
+    }
+    maven {
+        name = 'CurseForge'
+        url = 'https://cursemaven.com'
+    }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+    }
+    if (mcVersion == '1.20.1') {
+        flatDir {
+            // c2meF (C2ME Forge port) 仅在 Modrinth 发布，放在节点 libs 下供 fg.deobf 重映射
+            dirs 'libs'
+        }
+    }
+}
+
+
+
+// ---- 测试/校验工作区 ----------------------------------------------------------
+// 单源码布局下根不保留 versions/<node>/src/main/java；而节点测试与 validate_*.py 会读取
+// 相对项目根的 src/main/java（期望“该版本激活后的源码”）、src/main/resources、
+// src/generated/resources 与 scripts。这里在节点 build/testProject 下物化一个只读工作区：
+// 资源用符号链接指向节点目录，scripts 复制为普通文件（Python 通过 __file__ 推导 ROOT），
+// 源码则从根单源码按当前节点版本剔除未激活分支后生成。
+def testProjectDir = layout.buildDirectory.dir('testProject')
+def prepareTestProject = tasks.register('prepareTestProject') {
+    group = 'verification'
+    description = 'Stage node resources/scripts and active-only Java sources for tests and validators.'
+    dependsOn generateModMetadata
+    outputs.upToDateWhen { false }
+    doLast {
+        def stage = testProjectDir.get().asFile
+        project.delete(stage)
+        stage.mkdirs()
+
+        // 测试代码用 build.gradle + scripts 目录识别工程根；放一个空标记文件。
+        new File(stage, 'build.gradle').text = '// Generated test workspace marker for Stonecutter node\n'
+
+        // scripts 需要复制而不是符号链接：validate_*.py 用 Path(__file__).resolve().parents[1]
+        // 推导 ROOT，符号链接会被解析回真实节点目录而丢失物化的 src/main/java。
+        project.copy {
+            from file('scripts')
+            into new File(stage, 'scripts')
+        }
+
+        def symlink = { File target, File dest ->
+            dest.parentFile.mkdirs()
+            java.nio.file.Files.createSymbolicLink(dest.toPath(), target.toPath())
+        }
+        symlink(file('src/main/resources'), new File(stage, 'src/main/resources'))
+        symlink(file('src/generated'), new File(stage, 'src/generated'))
+        symlink(rootProject.file('src/main/templates'), new File(stage, 'src/main/templates'))
+
+        // 校验脚本候选路径之一：build/generated/sources/modMetadata/...，复制生成后的元数据。
+        def modMeta = file('build/generated/sources/modMetadata')
+        if (modMeta.isDirectory()) {
+            project.copy {
+                from modMeta
+                into new File(stage, 'build/generated/sources/modMetadata')
+            }
+        }
+
+        // 从根单源码提取当前版本的激活分支（与 setupChiseledBuild 激活结果等价，但不含
+        // 被注释掉的未激活分支，供源码正则解析类测试/脚本使用）。
+        def vTuple = mcVersion.tokenize('.').collect { it as int }
+        while (vTuple.size() < 3) { vTuple.add(0) }
+        def pad = { List<Integer> v ->
+            def r = new ArrayList<Integer>(v)
+            while (r.size() < 3) { r.add(0) }
+            r
+        }
+        def cmpVer = { a, b ->
+            a = pad(a); b = pad(b)
+            for (int i = 0; i < 3; i++) {
+                int c = a[i] <=> b[i]
+                if (c != 0) { return c }
+            }
+            return 0
+        }
+        def evalCond = { String cond ->
+            cond = cond.trim()
+            def m = (cond =~ /^(>=|<=|>|<|=)?\s*(\d+(?:\.\d+)*)$/)
+            if (!m.matches()) {
+                throw new GradleException("Unsupported Stonecutter condition while staging test workspace: ${cond}")
+            }
+            def op = m.group(1) ?: '='
+            def rhs = m.group(2).tokenize('.').collect { it as int }
+            def c = cmpVer(vTuple, rhs)
+            switch (op) {
+                case '>=': return c >= 0
+                case '<=': return c <= 0
+                case '>': return c > 0
+                case '<': return c < 0
+                default: return c == 0
+            }
+        }
+        def ifRe = ~/^\s*\/\/\?\s*if\s+(.+?)\s*\{\s*$/
+        def elifRe = ~/^\s*\/\/\?\}\s*else\s+if\s+(.+?)\s*\{\s*$/
+        def elseRe = ~/^\s*\/\/\?\}\s*else\s*\{\s*$/
+        def closeRe = ~/^\s*\/\/\?\}\s*$/
+        def srcRoot = rootProject.file('src/main/java')
+        def dstRoot = new File(stage, 'src/main/java')
+        srcRoot.eachFileRecurse { File f ->
+            if (!f.isFile() || !f.name.endsWith('.java')) { return }
+            def rel = srcRoot.toPath().relativize(f.toPath()).toString()
+            def out = new ArrayList<String>()
+            boolean inChain = false
+            boolean taken = false
+            boolean active = false
+            f.readLines('UTF-8').each { String line ->
+                if (line ==~ ifRe) {
+                    def cond = (line =~ ifRe)[0][1]
+                    taken = evalCond(cond)
+                    active = taken
+                    inChain = true
+                } else if (line ==~ elifRe) {
+                    def cond = (line =~ elifRe)[0][1]
+                    if (!taken && evalCond(cond)) {
+                        taken = true
+                        active = true
+                    } else {
+                        active = false
+                    }
+                } else if (line ==~ elseRe) {
+                    active = !taken
+                    taken = true
+                } else if (line ==~ closeRe) {
+                    active = false
+                    inChain = false
+                } else if (!inChain || active) {
+                    out.add(line)
+                }
+            }
+            def hasCode = out.any { String l -> l.trim() && !l.trim().startsWith('//') }
+            if (hasCode) {
+                def dst = new File(dstRoot, rel)
+                dst.parentFile.mkdirs()
+                dst.text = out.join('\n') + '\n'
+            }
+        }
+    }
+}
+
+// ---- 自动化校验与测试任务 ---------------------------------------------------
+tasks.register('validateResources', Exec) {
+    group = 'verification'
+    description = 'Validate datapack/asset integrity (lang, loot, structures, mirror, advancements, registries).'
+    dependsOn prepareTestProject
+    workingDir = testProjectDir
+    commandLine 'python3', 'scripts/validate_resources.py'
+}
+
+if (modLoader == 'neoforge') {
+    tasks.register('validateRunestoneLayout', Exec) {
+        group = 'verification'
+        description = 'Validate Runestone quadrant offsets, swap mapping, and template geometry.'
+        dependsOn prepareTestProject
+        workingDir = testProjectDir
+        commandLine 'python3', 'scripts/validate_runestone_layout.py'
+    }
+
+    tasks.register('validateDungeonLayout', Exec) {
+        group = 'verification'
+        description = 'Validate Darkstone and Moon Temple upstream offsets and template geometry.'
+        dependsOn prepareTestProject
+        workingDir = testProjectDir
+        commandLine 'python3', 'scripts/validate_dungeon_layout.py'
+    }
+
+    tasks.register('prepareStructureLayoutTest', Exec) {
+        group = 'verification'
+        description = 'Delete run/saves/ta_structure_layout so the next clientStructureLayout run starts fresh.'
+        workingDir = project.projectDir
+        commandLine 'bash', 'scripts/prepare_structure_layout_test.sh'
+    }
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+    dependsOn prepareTestProject
+    workingDir = testProjectDir
+    dependsOn tasks.named('validateResources')
+    if (modLoader == 'neoforge') {
+        dependsOn tasks.named('validateRunestoneLayout')
+    }
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat 'full'
+        showStandardStreams = true
+    }
+}
+
+// Make `check` (and therefore a careful `build`) run the resource gate even if tests are skipped later.
+tasks.named('check').configure {
+    dependsOn tasks.named('validateResources')
+    if (modLoader == 'neoforge') {
+        dependsOn tasks.named('validateRunestoneLayout')
     }
 }
 
@@ -257,6 +674,23 @@ afterEvaluate {
         }
     }
 
+    if (modLoader == 'neoforge') {
+        def runTask = tasks.findByName('runClientStructureLayout')
+        if (runTask != null) {
+            runTask.group = 'neoforge'
+            runTask.description = 'Wipe ta_structure_layout, launch client, auto-create superflat and place 3 boss structures.'
+            runTask.dependsOn tasks.named('prepareStructureLayoutTest')
+        } else {
+            logger.warn('runClientStructureLayout task not found — structure layout harness will not auto-clean the world')
+        }
+    }
+
+    // MDG 的 unitTest 会在稍后设置测试工作目录；这里在 afterEvaluate 末尾统一覆盖为
+    // 物化工作区，保证测试与 validate_*.py 读取当前节点的资源与激活源码。
+    tasks.withType(Test).configureEach { t ->
+        t.workingDir = testProjectDir
+    }
+
     def chiseledMainJava = file("${buildDir}/chiseledSrc/main/java")
     def chiseledMainRes = file("${buildDir}/chiseledSrc/main/resources")
     def chiseledTestJava = file("${buildDir}/chiseledSrc/test/java")
@@ -265,10 +699,7 @@ afterEvaluate {
     sourceSets.main.java.setSrcDirs([chiseledMainJava, file('src/main/java')])
     sourceSets.main.resources.setSrcDirs([chiseledMainRes, file('src/main/resources')])
     sourceSets.main.resources.srcDir(generateModMetadata)
-    def genRes = file('src/generated/resources')
-    if (genRes.directory) {
-        sourceSets.main.resources.srcDir(genRes)
-    }
+    sourceSets.main.resources.srcDir(file('src/generated/resources'))
     sourceSets.test.java.setSrcDirs([chiseledTestJava, file('src/test/java')])
     sourceSets.test.resources.setSrcDirs([chiseledTestRes, file('src/test/resources')])
 }

@@ -1,4 +1,14 @@
-> **Branch note (stage 1):** 本 `single-source` 分支是 Stonecutter 单源码多版本构建骨架，业务源码尚未迁移；当前仅包含最小条件编译示例与三版本构建配置。结构说明见 [`docs/stonecutter-skeleton.md`](docs/stonecutter-skeleton.md)。下文历史命令中的根级 `./gradlew ...` 在当前分支需改为 `./gradlew :<节点>:...`（如 `:1.21.1:test`），完整业务恢复在下一阶段。
+> **分支说明（阶段 2）：** 本 `single-source` 分支已迁移为 Stonecutter 单源码多版本布局，同一套根 `src/main/java` 承载 1.19.2 Forge / 1.20.1 Forge / 1.21.1 NeoForge（默认 active 节点 1.21.1）。目录结构、条件编译语法与完整脚本说明见 [`docs/stonecutter-skeleton.md`](docs/stonecutter-skeleton.md)。旧 `verify-content.py` / allowlist 已删除；jar 校验由 `scripts/verify-all.sh --jars` 完成。
+>
+> ```bash
+> export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+> bash scripts/build-all.sh                       # 串行构建三个版本（默认 1.19.2 1.20.1 1.21.1）
+> bash scripts/verify-all.sh --gradle             # JUnit + validateResources（默认阶段）
+> bash scripts/verify-all.sh --gametests          # 三版本 GameTest（各 22/22，阶段 2 已实测通过）
+> bash scripts/verify-all.sh --jars               # 三版本 jar 校验
+> bash scripts/verify-all.sh --all                # 全部阶段
+> ./gradlew :1.21.1:test :1.21.1:runGameTestServer --console=plain --no-parallel
+> ```
 
 # The Aurorian 中文移植版
 
@@ -8,7 +18,7 @@
 
 《The Aurorian》是一款 Minecraft 模组，加入了新的维度、首领、工具以及许多可探索和使用的新物品。
 
-当前工作区为 **Minecraft 1.21.1 + NeoForge 21.1.248**（ModDevGradle 2.0.143，Java 21）。内容基于已完成的 1.19.2 → 1.20.1 内容移植。
+本分支使用 Stonecutter 单源码同时支持 **1.19.2（Forge 43.4.6）/ 1.20.1（Forge 47.4.10）/ 1.21.1（NeoForge 21.1.248，ModDevGradle 2.0.143，Java 21）**，默认 active 节点为 1.21.1。内容基于已完成的 1.19.2 → 1.20.1 内容移植。
 
 ## 当前状态
 
@@ -39,11 +49,14 @@
 ## 验证与演示
 
 ```bash
-# Java 21
-./gradlew test                 # 数据包完整性和单元测试
-./gradlew runGameTestServer    # 22 个无头功能 GameTest
+# Java 21（Gradle launcher；节点 toolchain 由 Gradle 选择）
+./gradlew :1.21.1:test                 # 数据包完整性和单元测试
+./gradlew :1.21.1:runGameTestServer    # 22 个无头功能 GameTest
+# 或使用统一脚本（串行、前台）：
+bash scripts/build-all.sh              # 构建 1.19.2 / 1.20.1 / 1.21.1
+bash scripts/verify-all.sh --all       # Gradle 测试/validator + GameTest + jar 校验
 # 在开启作弊的客户端中执行：
-/ta demo                       # 在面前展示 17 个可观察演示案例
+/ta demo                               # 在面前展示 17 个可观察演示案例
 ```
 
 ## 署名与许可

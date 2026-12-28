@@ -1,0 +1,132 @@
+{
+  "type": "theaurorian:the_aurorian",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "theaurorian:the_aurorian",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "theaurorian:aurorian_forest",
+          "parameters": {
+            "temperature": 0,
+            "humidity": 0.2,
+            "continentalness": -0.5,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "theaurorian:aurorian_plains",
+          "parameters": {
+            "temperature": 0,
+            "humidity": 0.1,
+            "continentalness": -0.3,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "theaurorian:aurorian_rough_forest",
+          "parameters": {
+            "temperature": 0,
+            "humidity": 0,
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "theaurorian:aurorian_forest",
+          "parameters": {
+            "temperature": 0,
+            "humidity": 0,
+            "continentalness": 0.05,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "theaurorian:aurorian_plains",
+          "parameters": {
+            "temperature": 0,
+            "humidity": 0,
+            "continentalness": -0.2,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "theaurorian:aurorian_plains",
+          "parameters": {
+            "temperature": 0,
+            "humidity": 0,
+            "continentalness": 0.5,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "theaurorian:weeping_willow_forest",
+          "parameters": {
+            "temperature": 0.0,
+            "humidity": 0.3,
+            "continentalness": 0.0,
+            "erosion": 0.0,
+            "weirdness": 0.0,
+            "depth": 0.0,
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "theaurorian:aurorian_forest_hills",
+          "parameters": {
+            "temperature": 0.0,
+            "humidity": 0.1,
+            "continentalness": 0.3,
+            "erosion": 0.4,
+            "weirdness": 0.0,
+            "depth": 0.0,
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "theaurorian:aurorian_lakes",
+          "parameters": {
+            "temperature": 0.0,
+            "humidity": 0.2,
+            "continentalness": -0.8,
+            "erosion": -0.4,
+            "weirdness": 0.0,
+            "depth": 0.3,
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "theaurorian:aurorian_overgrowth",
+          "parameters": {
+            "temperature": 0.0,
+            "humidity": 0.1,
+            "continentalness": 0.8,
+            "erosion": 0.1,
+            "weirdness": 0.0,
+            "depth": 0.0,
+            "offset": 0.0
+          }
+        }
+      ]
+    }
+  }
+}

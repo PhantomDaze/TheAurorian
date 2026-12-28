@@ -1,0 +1,43 @@
+{
+  "parent": "theaurorian:root",
+  "display": {
+    "icon": {
+      "id": "theaurorian:moonstone_pickaxe"
+    },
+    "title": {
+      "translate": "advancement.theaurorian.geologist.title"
+    },
+    "description": {
+      "translate": "advancement.theaurorian.geologist.description"
+    }
+  },
+  "criteria": {
+    "inv": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "theaurorian:cerulean_ingot"
+            ]
+          },
+          {
+            "items": [
+              "theaurorian:aurorian_coal"
+            ]
+          },
+          {
+            "items": [
+              "theaurorian:moonstone_ingot"
+            ]
+          },
+          {
+            "items": [
+              "theaurorian:crystal"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

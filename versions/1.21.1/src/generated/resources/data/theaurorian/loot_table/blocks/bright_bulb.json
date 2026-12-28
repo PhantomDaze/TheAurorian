@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "condition": "minecraft:match_tool",
+              "predicate": {
+                "items": [
+                  "minecraft:shears",
+                  "theaurorian:aurorian_stone_sickle",
+                  "theaurorian:moonstone_sickle",
+                  "theaurorian:silentwood_sickle"
+                ]
+              }
+            }
+          ],
+          "name": "theaurorian:bright_bulb"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "theaurorian:blocks/bright_bulb"
+}

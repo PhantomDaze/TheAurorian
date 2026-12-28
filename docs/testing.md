@@ -1,4 +1,7 @@
-> **已过时：** 本文档描述 `multi-version` 分支的旧工程布局；`single-source` 分支的阶段 1 Stonecutter 骨架请改看 [`stonecutter-skeleton.md`](stonecutter-skeleton.md)。旧内容仅作迁移参考。
+> **已过时（阶段 2 起）：** 本文主体描述 `multi-version` 分支的旧独立工程布局，仅作历史参考保留。`single-source` 分支阶段 2 已迁移到 Stonecutter 单源码布局，请以 [`stonecutter-skeleton.md`](stonecutter-skeleton.md) 为准：
+> - 所有 Gradle 命令改为在仓库根执行 `./gradlew :<node>:<task>`（如 `./gradlew :1.21.1:test`、`./gradlew :1.19.2:build`），节点为 `1.19.2` / `1.20.1` / `1.21.1`；统一入口脚本为 `scripts/build-all.sh` 与 `scripts/verify-all.sh`。
+> - 旧 `scripts/verify-content.py` 与 `scripts/verify-allowlist.json` 已删除；jar 校验改由 `bash scripts/verify-all.sh --jars` 完成，资源校验由节点 `validateResources` 任务完成。
+> - GameTest 工作目录在节点项目下：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/`，1.21.1 为 `versions/1.21.1/run/`（已实跑确认）。
 
 # Automated Tests
 
