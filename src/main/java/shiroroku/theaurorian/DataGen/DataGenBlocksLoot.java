@@ -196,9 +196,7 @@ public class DataGenBlocksLoot extends LootTableProvider {
             this.dropSelf(BlockRegistry.mushroom_small.get());
             this.dropSelf(BlockRegistry.moonlight_forge.get());
             this.dropSelf(BlockRegistry.moon_temple_bars.get());
-//? if >=1.21 {
             this.dropSelf(BlockRegistry.moon_temple_stairs.get());
-//?}
             this.dropSelf(BlockRegistry.umbra_stone_roof_stairs.get());
             this.dropSelf(BlockRegistry.peridotite_smooth_stairs.get());
             this.dropSelf(BlockRegistry.aurorian_stone_brick_stairs.get());

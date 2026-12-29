@@ -28,7 +28,7 @@ scripts/verify-all.sh               根验证入口（唯一验证脚本）
 ### 关键说明
 
 - **单源码 Java（源码复用重构后，详见 `docs/source-reuse.md`）**：`src/main/java/` 共 **251** 个 Java 文件：40 个纯共享（无 `//?`）、208 个共享实现 + 局部条件、3 个两版本存在性守卫（已无三版本整文件复制）。单版本独有/无共享价值的 **20** 个类位于节点本地 `versions/<node>/src/main/java/`（1.20.1 的 11 个实体 Model，1.21.1 的 9 个网络/能力/树/结构辅助类）。共享适配 helper：`Util/ResourceUtil`。整体指标：仓库维护代码行 39,579→20,788（-47.5%），复用因子 1.196→2.364。
-- **单源码测试**：`src/test/java/` 共 **7** 个测试文件（5 个纯共享 + 2 个共享实现 + 局部条件；无整文件条件包装），节点相关差异用局部 Stonecutter 条件处理，JUnit 38/40/36 不变。
+- **单源码测试**：`src/test/java/` 共 **11** 个源文件（10 个测试类 + 1 个测试支撑类），节点相关差异用局部 Stonecutter 条件处理，当前 JUnit 55/57/53（2026-12-29 实测）。
 - **资源按节点保留**：根 `src/main/resources/` 已移除；各版本资源位于 `versions/<node>/src/main/resources/`，生成资源位于 `versions/<node>/src/generated/resources/`。`build.gradle` 会通过 `setupChiseledBuild` 将根 `src/main/java`、`src/test/java` 按节点预处理到 `versions/<node>/build/chiseledSrc/`，再与节点本地 `versions/<node>/src/main/java`、`src/test/java` 及节点本地资源一起加入对应节点的 sourceSet（同一 FQN 不允许同时存在于共享与节点本地）。
 - **节点脚本**：`versions/1.19.2/scripts/` 与 `versions/1.20.1/scripts/` 保留 `validate_resources.py`、`scan_structure_property_types.py`、`remap_structure_nbt.py`、`sync_structures.sh`；`versions/1.21.1/scripts/` 另含 `validate_runestone_layout.py`、`validate_dungeon_layout.py`、`prepare_structure_layout_test.sh`、`run_structure_layout_test.sh`。它们由节点 Gradle 任务（如 `validateResources`、`validateRunestoneLayout`、`validateDungeonLayout`）或结构流程调用。
 - **测试/校验物化工作区**：节点测试与 `validate_resources.py` / `validate_*_layout.py` 会读取相对项目根的 `src/main/java`（按版本激活的源码）、`src/main/resources`、`src/generated/resources`、`scripts/`。中央 `build.gradle` 注册 `prepareTestProject` 任务，在 `versions/<node>/build/testProject` 下生成只读工作区：资源/模板以符号链接指向节点与根模板，`scripts/` 复制为普通文件，源码从根单源码按当前节点版本剔除未激活分支（解析器支持嵌套条件与 `forge`/`neoforge` 常量）后生成，并原样收录节点本地 `src/main/java` 与 `src/test/java`（重复 FQN 直接报错）；`test`、`validateResources`、`validateRunestoneLayout`、`validateDungeonLayout` 的 `workingDir` 指向该目录。`runGameTestServer` 仍在节点目录下运行（1.19.2/1.20.1：`versions/<ver>/run/gametest`；1.21.1：`versions/1.21.1/run`）。
@@ -127,11 +127,11 @@ bash scripts/verify-all.sh --help
 
 - 阶段顺序固定：Gradle 测试/validator -> GameTest -> jar 校验；任一步失败即停止。版本参数可放在任意位置，默认 `1.19.2 1.20.1 1.21.1`，重复版本自动去重。
 - 日志目录：`AURORIAN_VERIFY_LOG_DIR`（默认 `/tmp/aurorian-single-source-verify`），输出 `<ver>-gradle.log`、`<ver>-gametest.log`、`jars.log`（同时 tee 到终端）。
-- `--gradle`：串行在仓库根运行 `./gradlew :<ver>:test :<ver>:validateResources`（1.21.1 追加 `:1.21.1:validateRunestoneLayout :1.21.1:validateDungeonLayout`）`--console=plain --no-parallel`；解析 `versions/<ver>/build/test-results/test/TEST-*.xml` 统计 `tests/failures/errors/skipped`，`failures/errors` 非 0 即失败；JUnit 测试数参考基线 **38 / 40 / 36** 仅提示、不作失败条件；validator 日志中的 `0 warning(s)` 也仅提示，以 Gradle 任务退出码为主。
+- `--gradle`：串行在仓库根运行 `./gradlew :<ver>:test :<ver>:validateResources`（1.21.1 追加 `:1.21.1:validateRunestoneLayout :1.21.1:validateDungeonLayout`）`--console=plain --no-parallel`；解析 `versions/<ver>/build/test-results/test/TEST-*.xml` 统计 `tests/failures/errors/skipped`，`failures/errors` 非 0 即失败；JUnit 测试数参考基线 **55 / 57 / 53** 仅提示、不作失败条件；validator 日志中的 `0 warning(s)` 也仅提示，以 Gradle 任务退出码为主。
 - `--gametests`：串行运行 `./gradlew :<ver>:runGameTestServer --console=plain --no-parallel`；自动写入 ignored 的 `eula.txt`：
   - 1.19.2 / 1.20.1：`versions/<ver>/run/gametest/eula.txt`（节点项目 `gameTestServer` 运行目录配置）；
   - 1.21.1：`versions/1.21.1/run/eula.txt`（MDG 实测运行目录即 `versions/1.21.1/run`）。
-  - 校验退出码为 0 且日志含 `GAME TESTS COMPLETE` 与 `All 22 required tests passed`，并拒绝 `You need to agree to the EULA`、`required tests failed`、`Game test server crashed`。
+  - 校验退出码为 0 且日志含 `GAME TESTS COMPLETE` 与 `All 24 required tests passed`，并拒绝 `You need to agree to the EULA`、`required tests failed`、`Game test server crashed`。
 - `--jars`：使用内联 `python3` 检查各版本 `versions/<ver>/build/libs/theaurorian-<full_version>.jar`：存在、zip 完整、无重复条目、无 `.pyc`/`.pyo`/`__pycache__`、元数据路径正确（`META-INF/mods.toml` 或 `META-INF/neoforge.mods.toml`）、`modId="theaurorian"`、`version` 与 `full_version` 一致。不依赖已删除的 `verify-content.py` / allowlist。
 - 环境变量：`JAVA_HOME`（默认 `/usr/lib/jvm/java-21-openjdk`）、`AURORIAN_VERIFY_LOG_DIR`、`AURORIAN_C2MEF_JAR`。
 - 退出码：`0` 通过；`1` 检查/测试失败；`2` 参数错误。
@@ -183,42 +183,42 @@ bash scripts/verify-all.sh --help
 - 旧根脚本 `build-all-stonecutter.sh` 已并入 `scripts/build-all.sh`；旧根验证/结构脚本已删除，对应文件只保留在各节点的 `versions/<node>/scripts/` 下。
 - 旧 `docs/build-multiversion.md`、`docs/testing.md`、`docs/verification.md` 主体仅作历史参考，其顶部已标注过时并指向本文。
 
-## 验证结果（阶段 2 实测，2026-12-28；源码复用重构后的最终指标见 `docs/source-reuse.md`）
+## 验证结果（阶段 2 实测，2026-12-28；2026-12-29 自动化测试扩展后复测；源码复用重构后的指标见 `docs/source-reuse.md`）
 
 > 所有 Gradle 调用均为仓库根前台串行（`--console=plain --no-parallel`，`JAVA_HOME=/usr/lib/jvm/java-21-openjdk`，daemon JDK 21；节点 toolchain 17/17/21）；`org.gradle.caching=false`，clean 构建会真实执行编译/注解处理/测试。
 
 ### 1. 三版本 clean build（`bash scripts/build-all.sh`）
 
-命令等价于逐节点 `./gradlew :<ver>:clean :<ver>:build --console=plain --no-parallel`。总耗时 67s，退出码 0；日志：`/tmp/aurorian-single-source-build/<ver>.log`，完整输出 `/tmp/final-build-all.log`。
+命令等价于逐节点 `./gradlew :<ver>:clean :<ver>:build --console=plain --no-parallel`。2026-12-29 复测总耗时 77s，退出码 0；日志：`/tmp/aurorian-single-source-build/<ver>.log`，完整输出 `/tmp/aurorian-test-integration/build-all.log`。
 
 | 版本 | 耗时（Gradle） | jar（`versions/<ver>/build/libs/`） | 大小 | 条目数 | refmap | sha256 |
 | --- | ---: | --- | --- | ---: | --- | --- |
-| 1.19.2 | 25s | `theaurorian-1.19.2-2.7.6.jar` | 18MB / 18,786,685 B | 2202 | `theaurorian.refmap.json` | `e6848b707570db46091176b0116e3248660581c25b12ec387c9285e2e6ebbd7e` |
-| 1.20.1 | 26s | `theaurorian-1.20.1-1.0.6.jar` | 18MB / 18,820,549 B | 2218 | `theaurorian.refmap.json` | `1438d6c5b7e5d9b4d37a005ac7e1a90f6217a94aaf0a71cc8ddca6a6c9ab0b82` |
-| 1.21.1 | 16s | `theaurorian-1.21.1-1.0.6.jar` | 18MB / 18,768,293 B | 2253 | —（NeoForge） | `09050dbde00614060d21b93efbc8d2aed996d5f703fa956512ce01a544565b31` |
+| 1.19.2 | 27s | `theaurorian-1.19.2-2.7.6.jar` | 18MB / 18,798,394 B | 2205 | `theaurorian.refmap.json` | `d990f5ea797ab0acad1203ef728acde578e9adee923b866719f8bcc2bebafce1` |
+| 1.20.1 | 29s | `theaurorian-1.20.1-1.0.6.jar` | 18MB / 18,831,266 B | 2221 | `theaurorian.refmap.json` | `ef7c970930af39f99e735a0d9a3c3d8f6a53b3733d992c600f1fc4aa50ba95dc` |
+| 1.21.1 | 18s | `theaurorian-1.21.1-1.0.6.jar` | 18MB / 18,775,421 B | 2255 | —（NeoForge） | `f4373cc7128b7d0bf60d76dd17e3420047e738719b6c3c30219ed8e2c48daaec` |
 
-- 三 jar 元数据校验通过：`modId="theaurorian"`，版本分别 `1.19.2-2.7.6` / `1.20.1-1.0.6` / `1.21.1-1.0.6`；条目集合与参考快照 jar 完全一致（2202/2218/2253），元数据/资源/refmap 内容与参考一致（Forge 类文件仅因 chiseled 输出保留未激活分支注释导致调试行号与 MANIFEST 时间戳不同；1.21.1 jar 大小与参考完全一致）。
+- 三 jar 元数据校验通过：`modId="theaurorian"`，版本分别 `1.19.2-2.7.6` / `1.20.1-1.0.6` / `1.21.1-1.0.6`；新增 `moon_temple_stairs` loot 与 `keepers_amulet.desc` lang 后条目数为 2205/2221/2255。
 
 ### 2. `bash scripts/verify-all.sh --all`
 
-退出码 0，日志 `/tmp/final-verify-all.log`、`/tmp/aurorian-single-source-verify/{<ver>-gradle,<ver>-gametest,jars}.log`。
+2026-12-29 复测退出码 0，日志 `/tmp/aurorian-test-integration/verify-all.log`、`/tmp/aurorian-test-integration/verify-logs/{<ver>-gradle,<ver>-gametest,jars}.log`。本轮 `:test` 为 UP-TO-DATE，已另以 `--rerun-tasks` 强制重跑三版本 JUnit（55/57/53，0 failures/errors/skipped，日志 `/tmp/aurorian-test-integration/junit-rerun-2.log`），并与 clean build 生成的 XML 一致。
 
 | 阶段 | 1.19.2 | 1.20.1 | 1.21.1 |
 | --- | --- | --- | --- |
-| Gradle 测试/validator 耗时 | 2s | 2s | 3s |
-| JUnit（XML files / tests / failures / errors / skipped） | 15 / 38 / 0 / 0 / 0（匹配基线 38） | 16 / 40 / 0 / 0 / 0（匹配基线 40） | 15 / 36 / 0 / 0 / 0（匹配基线 36） |
+| Gradle 测试/validator 耗时 | 10s | 8s | 3s |
+| JUnit（XML files / tests / failures / errors / skipped） | 19 / 55 / 0 / 0 / 0（匹配基线 55） | 20 / 57 / 0 / 0 / 0（匹配基线 57） | 19 / 53 / 0 / 0 / 0（匹配基线 53） |
 | `validateResources` | exit 0，`OK — full content validation passed (0 warning(s))` | 同左 | 同左 |
 | `validateRunestoneLayout` | — | — | `Runestone layout: OK (20 templates, upstream same-name, outward L-edges)` |
 | `validateDungeonLayout` | — | — | `Dungeon layout: OK (Darkstone/Moon upstream offsets, templates, and path records)` |
-| GameTest 耗时 / 结果 | 21s / 22/22 | 20s / 22/22 | 13s / 22/22（`IN 885.1 ms`） |
-| jar 校验 | entries=2202 dups=0 pyc=0 | entries=2218 dups=0 pyc=0 | entries=2253 dups=0 pyc=0 |
+| GameTest 耗时 / 结果 | 24s / 24/24 | 25s / 24/24 | 14s / 24/24（`IN 1.024 s`） |
+| jar 校验 | entries=2205 dups=0 pyc=0 | entries=2221 dups=0 pyc=0 | entries=2255 dups=0 pyc=0 |
 
 - GameTest eula：1.19.2 / 1.20.1 位于 `versions/<ver>/run/gametest/eula.txt`；1.21.1 位于 `versions/1.21.1/run/eula.txt`（实测 MDG 运行目录为 `versions/1.21.1/run`）。
 - 三版本 `runClient` / `runClientStructureLayout` 未在本次自动化中运行（客户端人工验证待后续）。
 
 ### 3. 静态迁移校验
 
-- 根单源码并集：`src/main/java` 270 文件（32 三树字节一致共享 + 2 换行统一共享 + 236 条件文件）；`src/test/java` 7 文件（5 共享 + 2 条件文件）。
+- 根单源码并集：`src/main/java` 270 文件（32 三树字节一致共享 + 2 换行统一共享 + 236 条件文件）；`src/test/java` 11 文件（10 个测试类 + 1 个测试支撑类）。
 - 逐版本重建激活分支并与参考源文件对比：1.19.2 256 个激活文件、1.20.1 268 个、1.21.1 264 个，0 内容差异；三版本 `build/chiseledSrc` 输出均包含对应激活分支且无遗漏（0 差异）。唯一文本差异为 `PortContentCategoriesTest` 的 `'\\'` → `'\134'` 等价字符字面量（语义一致，见上文 Stonecutter 0.6.2 词法注意）。
 - 节点资源/生成资源/脚本逐文件 sha256 与参考一致（1.19.2/1.20.1 仅排除由模板生成的 `META-INF/mods.toml`）；`bash -n` 覆盖根与节点 `.sh` 脚本；节点 `.py` 语法检查通过。
 

@@ -2,6 +2,7 @@
 > - 所有 Gradle 命令改为在仓库根执行 `./gradlew :<node>:<task>`（如 `./gradlew :1.21.1:test`、`./gradlew :1.19.2:build`），节点为 `1.19.2` / `1.20.1` / `1.21.1`；统一入口脚本为 `scripts/build-all.sh` 与 `scripts/verify-all.sh`。
 > - 旧 `scripts/verify-content.py` 与 `scripts/verify-allowlist.json` 已删除；jar 校验改由 `bash scripts/verify-all.sh --jars` 完成，资源校验由节点 `validateResources` 任务完成。
 > - GameTest 工作目录在节点项目下：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/`，1.21.1 为 `versions/1.21.1/run/`（已实跑确认）。
+> - 文中测试计数（如 JUnit 38/40/36、GameTest 22）为历史快照；截至 2026-12-29 现行值为 JUnit 55/57/53、GameTest 24×3，下方“实测结果”节为 2026-12-28 旧快照。
 
 # 内容一致性验证与自动化测试流程
 
@@ -10,9 +11,9 @@
 
 | 版本 | 工程目录 | 默认 JDK | JUnit 基线 | GameTest 基线 |
 | --- | --- | --- | ---: | ---: |
-| 1.19.2 | `versions/1.19.2/` | `/usr/lib/jvm/zulu-17`（`JAVA_HOME_1192`） | 38 | 22 |
-| 1.20.1 | `versions/1.20.1/` | `/usr/lib/jvm/zulu-17`（`JAVA_HOME_1201`） | 40 | 22 |
-| 1.21.1 | 仓库根目录 | `/usr/lib/jvm/java-21-openjdk`（`JAVA_HOME_1211`） | 36 | 22 |
+| 1.19.2 | `versions/1.19.2/` | `/usr/lib/jvm/zulu-17`（`JAVA_HOME_1192`） | 55 | 24 |
+| 1.20.1 | `versions/1.20.1/` | `/usr/lib/jvm/zulu-17`（`JAVA_HOME_1201`） | 57 | 24 |
+| 1.21.1 | 仓库根目录 | `/usr/lib/jvm/java-21-openjdk`（`JAVA_HOME_1211`） | 53 | 24 |
 
 > 所有 Gradle 调用必须**串行、前台**执行：三个工程共享 `~/.gradle`，三个 `gradle.properties` 均为 `org.gradle.daemon=false`。
 > 不要使用 `nohup` / `&` / `setsid`，也不要同时运行多个版本。
@@ -124,11 +125,11 @@ bash scripts/verify-all.sh --help
   - 1.19.2 / 1.20.1：`JAVA_HOME=<...> sh ./gradlew test validateResources --console=plain`
   - 1.21.1：`JAVA_HOME=<...> sh ./gradlew test validateResources validateRunestoneLayout validateDungeonLayout --console=plain`
   - `validateDungeonLayout` 未挂到 `test`/`check`/`build`，必须显式调用。
-  - 成功后解析 `build/test-results/test/TEST-*.xml` 打印 `files/tests/failures/errors/skipped`，并与基线 38/40/36 对比（仅提示，不把计数不匹配作为失败条件；Gradle exit 非 0 或 XML 中 failures/errors 非 0 才失败）。
+  - 成功后解析 `build/test-results/test/TEST-*.xml` 打印 `files/tests/failures/errors/skipped`，并与基线 55/57/53 对比（仅提示，不把计数不匹配作为失败条件；Gradle exit 非 0 或 XML 中 failures/errors 非 0 才失败）。
 - `--gametests`：
   - 自动创建 ignored 的 eula 文件：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/eula.txt`，1.21.1 为根 `run/eula.txt`；写入 `eula=true`。
   - 命令：`sh ./gradlew runGameTestServer --console=plain`（选择 `--offline` 时追加）。
-  - 除 exit 0 外还校验日志包含 `GAME TESTS COMPLETE` 与 `All 22 required tests passed`，并拒绝 EULA 未接受/`required tests failed`/`Game test server crashed` 的假绿。
+  - 除 exit 0 外还校验日志包含 `GAME TESTS COMPLETE` 与 `All 24 required tests passed`，并拒绝 EULA 未接受/`required tests failed`/`Game test server crashed` 的假绿。
   - 工作目录：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/`；1.21.1 为根 `run/`（MDG 默认，所有 run 共用）。这些目录均被 `.gitignore` 忽略。
   - GameTestServer 不是 DedicatedServer，不监听服务端口；仍要求串行执行，避免共享世界/日志目录冲突，脚本不修改 `build.gradle`，也不改 `server.properties`。
 - JDK 默认/覆盖变量见上表（`JAVA_HOME_1192/1201/1211`）。
@@ -139,7 +140,7 @@ bash scripts/verify-all.sh --help
   - `<ver>-gradle.log`、`<ver>-gametest.log`：完整终端输出（同时 tee 到终端）。
 - 退出码：`0` 通过；`1` 检查/测试失败；`2` 参数错误。
 
-### 2.1 实测结果（2026-12-28，前台串行）
+### 2.1 实测结果（2026-12-28 旧快照，前台串行；测试计数已于 2026-12-29 更新，最新实测见 `stonecutter-skeleton.md`）
 
 | 阶段 | 结果 | 备注 / 耗时 |
 | --- | --- | --- |

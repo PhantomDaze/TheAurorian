@@ -4,7 +4,7 @@
 > export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 > bash scripts/build-all.sh                       # 串行构建三个版本（默认 1.19.2 1.20.1 1.21.1）
 > bash scripts/verify-all.sh --gradle             # JUnit + validateResources（默认阶段）
-> bash scripts/verify-all.sh --gametests          # 三版本 GameTest（各 22/22，阶段 2 已实测通过）
+> bash scripts/verify-all.sh --gametests          # 三版本 GameTest（各 24/24，2026-12-29 实测通过）
 > bash scripts/verify-all.sh --jars               # 三版本 jar 校验
 > bash scripts/verify-all.sh --all                # 全部阶段
 > ./gradlew :1.21.1:test :1.21.1:runGameTestServer --console=plain --no-parallel
@@ -51,7 +51,7 @@
 ```bash
 # Java 21（Gradle launcher；节点 toolchain 由 Gradle 选择）
 ./gradlew :1.21.1:test                 # 数据包完整性和单元测试
-./gradlew :1.21.1:runGameTestServer    # 22 个无头功能 GameTest
+./gradlew :1.21.1:runGameTestServer    # 24 个无头功能 GameTest
 # 或使用统一脚本（串行、前台）：
 bash scripts/build-all.sh              # 构建 1.19.2 / 1.20.1 / 1.21.1
 bash scripts/verify-all.sh --all       # Gradle 测试/validator + GameTest + jar 校验

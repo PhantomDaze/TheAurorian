@@ -3,6 +3,12 @@ import shiroroku.theaurorian.Util.ResourceUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if 1.19.2 {
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.Registry;
+//?} else {
+import net.minecraft.core.registries.BuiltInRegistries;
+//?}
 //? if >=1.21 {
 import net.minecraft.core.registries.Registries;
 //?}
@@ -14,6 +20,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -38,6 +48,11 @@ import shiroroku.theaurorian.Registry.EnchantRegistry;
 import shiroroku.theaurorian.Registry.EntityRegistry;
 import shiroroku.theaurorian.Registry.ItemRegistry;
 import shiroroku.theaurorian.TheAurorian;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * In-world functional GameTests covering ported gameplay systems.
@@ -150,8 +165,13 @@ public class AurorianGameTests {
         GameTestUtil.useBlockAs(helper, keyhole, player);
 
         helper.assertBlockNotPresent(BlockRegistry.runestone_gate_keyhole.get(), keyhole);
-        helper.assertBlockNotPresent(BlockRegistry.runestone_gate.get(), keyhole.offset(1, 0, 0));
-        helper.assertBlockNotPresent(BlockRegistry.runestone_gate.get(), keyhole.offset(-1, 0, 0));
+        // DungeonGateKeyHole 以半径 3 破坏周围所有地牢门，围绕钥匙孔的 8 个门都应消失。
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                helper.assertBlockNotPresent(BlockRegistry.runestone_gate.get(), keyhole.offset(dx, 0, dz));
+            }
+        }
         helper.succeed();
     }
 
@@ -265,6 +285,8 @@ public class AurorianGameTests {
     // ------------------------------------------------------------------ entities
     @GameTest(template = EMPTY9, batch = "entities", timeoutTicks = 80)
     public static void entities_allLivingSpawn(GameTestHelper helper) {
+        // 逐类在互不重叠的位置生成，并记录生成结果以便逐只校验存在性。
+        List<net.minecraft.world.entity.Entity> spawned = new ArrayList<>();
         int x = 1;
         for (var type : new net.minecraft.world.entity.EntityType<?>[]{
                 EntityRegistry.hollow.get(),
@@ -279,36 +301,25 @@ public class AurorianGameTests {
                 EntityRegistry.aurorian_rabbit.get(),
                 EntityRegistry.aurorian_sheep.get()
         }) {
-            helper.spawn(type, new BlockPos(x % 7 + 1, 1, x / 7 + 1));
+            spawned.add(helper.spawn(type, new BlockPos(x % 7 + 1, 1, x / 7 + 1)));
             x++;
         }
+        GameTestUtil.assertEquals(helper, 11, spawned.size(), "spawned living entity count");
         helper.succeedWhen(() -> {
-            helper.assertEntityPresent(EntityRegistry.hollow.get());
-            helper.assertEntityPresent(EntityRegistry.aurorian_pig.get());
-            helper.assertEntityPresent(EntityRegistry.undead_knight.get());
-            helper.assertEntityPresent(EntityRegistry.spirit.get());
+            for (var entity : spawned) {
+                GameTestUtil.assertTrue(helper, isEntityPresent(helper, entity),
+                        "expected spawned entity to exist: " + entity.getType());
+            }
         });
     }
 
     @GameTest(template = EMPTY7, batch = "entities", timeoutTicks = 60)
     public static void entities_undeadKnightWearsGear(GameTestHelper helper) {
         var knight = helper.spawn(EntityRegistry.undead_knight.get(), new BlockPos(3, 1, 3));
-        //? if 1.19.2 {
-        // finalizeSpawn may equip; force equip path by checking if empty then calling spawn logic already ran
-        boolean anyGear = !knight.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()
-                || !knight.getMainHandItem().isEmpty()
-                || !knight.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty();
-        // If natural spawn equipment didn't run (STRUCTURE vs EVENT), equip check via class finalize is still valid if present
-        if (!anyGear) {
-            // At minimum entity is alive with combat attrs
-            GameTestUtil.assertTrue(helper, knight.getMaxHealth() > 0, "knight alive");
-        } else {
-            GameTestUtil.assertTrue(helper, anyGear, "knight should wear gear");
-        }
-        //?} else if 1.20.1 {
+        //? if <1.21 {
         // GameTestHelper.spawn 只做 EntityType#create + addFreshEntity，不会触发 finalizeSpawn；
         // 真实生成路径会调用它。这里显式调用，确保覆盖 populateDefaultEquipmentSlots 的装备逻辑。
-        // 1.20.1（Forge 47）的 finalizeSpawn 比 1.21 多一个 CompoundTag 参数。
+        // 1.19.2 与 1.20.1 的 finalizeSpawn 均为 5 参数（比 1.21 多一个 CompoundTag）。
         knight.finalizeSpawn(helper.getLevel(),
                 helper.getLevel().getCurrentDifficultyAt(knight.blockPosition()),
                 MobSpawnType.STRUCTURE, null, null);
@@ -372,6 +383,44 @@ public class AurorianGameTests {
         int recipes = helper.getLevel().getRecipeManager().getAllRecipesFor(
                 shiroroku.theaurorian.Registry.RecipeRegistry.moonlight_forge.get()).size();
         GameTestUtil.assertTrue(helper, recipes >= 20, "MF recipes loaded: " + recipes);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY7, batch = "machines", timeoutTicks = 40)
+    public static void recipes_scrapperAndMoonlightForgeOutputsResolve(GameTestHelper helper) {
+        // 扫描运行期加载的自定义配方，确认数量与输出物品都有效。
+        List<ItemStack> scrapperOutputs = new ArrayList<>();
+        List<ItemStack> forgeOutputs = new ArrayList<>();
+//? if 1.19.2 {
+        for (var recipe : helper.getLevel().getRecipeManager().getAllRecipesFor(
+                shiroroku.theaurorian.Registry.RecipeRegistry.scrapper.get())) {
+            scrapperOutputs.add(recipe.getResultItem());
+        }
+        for (var recipe : helper.getLevel().getRecipeManager().getAllRecipesFor(
+                shiroroku.theaurorian.Registry.RecipeRegistry.moonlight_forge.get())) {
+            forgeOutputs.add(recipe.getResultItem());
+        }
+//?} else if 1.20.1 {
+        for (var recipe : helper.getLevel().getRecipeManager().getAllRecipesFor(
+                shiroroku.theaurorian.Registry.RecipeRegistry.scrapper.get())) {
+            scrapperOutputs.add(recipe.getResultItem(helper.getLevel().registryAccess()));
+        }
+        for (var recipe : helper.getLevel().getRecipeManager().getAllRecipesFor(
+                shiroroku.theaurorian.Registry.RecipeRegistry.moonlight_forge.get())) {
+            forgeOutputs.add(recipe.getResultItem(helper.getLevel().registryAccess()));
+        }
+//?} else {
+        for (var holder : helper.getLevel().getRecipeManager().getAllRecipesFor(
+                shiroroku.theaurorian.Registry.RecipeRegistry.scrapper.get())) {
+            scrapperOutputs.add(holder.value().getResultItem(helper.getLevel().registryAccess()));
+        }
+        for (var holder : helper.getLevel().getRecipeManager().getAllRecipesFor(
+                shiroroku.theaurorian.Registry.RecipeRegistry.moonlight_forge.get())) {
+            forgeOutputs.add(holder.value().getResultItem(helper.getLevel().registryAccess()));
+        }
+//?}
+        assertRecipeOutputs(helper, "scrapper", 56, scrapperOutputs);
+        assertRecipeOutputs(helper, "moonlight_forge", 23, forgeOutputs);
         helper.succeed();
     }
 
@@ -472,7 +521,100 @@ public class AurorianGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY7, batch = "registry", timeoutTicks = 40)
+    public static void creativeTab_registeredWithCorrectTitleAndItems(GameTestHelper helper) {
+        Component expectedTitle = Component.translatable("itemGroup." + TheAurorian.MODID);
+        //? if 1.19.2 {
+        CreativeModeTab tab = TheAurorian.CREATIVETAB;
+        GameTestUtil.assertTrue(helper, tab != null, "1.19.2 CREATIVETAB 不能为 null");
+        boolean inTabs = false;
+        for (CreativeModeTab registered : CreativeModeTab.TABS) {
+            if (registered == tab) {
+                inTabs = true;
+                break;
+            }
+        }
+        GameTestUtil.assertTrue(helper, inTabs, "1.19.2 CREATIVETAB 必须注册进 CreativeModeTab.TABS");
+        GameTestUtil.assertEquals(helper, expectedTitle, tab.getDisplayName(), "创造模式分类标题");
+        // 1.19.2 通过 Item.Properties#tab 归属分类，展示列表需通过 fillItemList 生成。
+        NonNullList<ItemStack> listed = NonNullList.create();
+        tab.fillItemList(listed);
+        Set<Item> displayed = new HashSet<>();
+        for (ItemStack stack : listed) {
+            if (!stack.isEmpty()) displayed.add(stack.getItem());
+        }
+        List<String> missing = new ArrayList<>();
+        int modItems = 0;
+        for (Item item : Registry.ITEM) {
+            ResourceLocation id = Registry.ITEM.getKey(item);
+            if (TheAurorian.MODID.equals(id.getNamespace())) {
+                modItems++;
+                if (!displayed.contains(item)) missing.add(id.toString());
+            }
+        }
+        GameTestUtil.assertTrue(helper, modItems > 0, "1.19.2 物品注册表中应存在模组物品");
+        GameTestUtil.assertTrue(helper, missing.isEmpty(), "1.19.2 创造模式分类缺少物品: " + missing);
+        GameTestUtil.assertTrue(helper, displayed.size() >= modItems,
+                "展示物品数 " + displayed.size() + " 应不小于模组物品数 " + modItems);
+        //?} else {
+        CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(ResourceUtil.id(TheAurorian.MODID, "main"));
+        GameTestUtil.assertTrue(helper, tab != null, "theaurorian:main 创造模式分类必须已注册");
+        GameTestUtil.assertEquals(helper, expectedTitle, tab.getDisplayName(), "创造模式分类标题");
+        // 主动重建展示物品，避免依赖服务器启动阶段的刷新时序。
+        tab.buildContents(new CreativeModeTab.ItemDisplayParameters(
+                helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess()));
+        Set<Item> displayed = new HashSet<>();
+        for (ItemStack stack : tab.getDisplayItems()) {
+            if (!stack.isEmpty()) displayed.add(stack.getItem());
+        }
+        List<String> missing = new ArrayList<>();
+        int modItems = 0;
+        for (Item item : BuiltInRegistries.ITEM) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            if (TheAurorian.MODID.equals(id.getNamespace())) {
+                modItems++;
+                if (!displayed.contains(item)) missing.add(id.toString());
+            }
+        }
+        GameTestUtil.assertTrue(helper, modItems > 0, "物品注册表中应存在模组物品");
+        GameTestUtil.assertTrue(helper, missing.isEmpty(), "创造模式分类缺少物品: " + missing);
+        GameTestUtil.assertTrue(helper, displayed.size() >= modItems,
+                "展示物品数 " + displayed.size() + " 应不小于模组物品数 " + modItems);
+        //?}
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------ shared test helpers
+    /** 判断指定实体实例当前是否仍存活且存在于当前世界。 */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static boolean isEntityPresent(GameTestHelper helper, net.minecraft.world.entity.Entity entity) {
+        if (entity.isRemoved() || !entity.isAlive()) {
+            return false;
+        }
+        net.minecraft.world.entity.EntityType type = entity.getType();
+        List<? extends net.minecraft.world.entity.Entity> found = helper.getLevel().getEntities(type, e -> e == entity);
+        return !found.isEmpty();
+    }
+
+    /** 校验配方加载数量与每个配方的输出物品非空且物品已注册。 */
+    private static void assertRecipeOutputs(GameTestHelper helper, String label, int minCount, List<ItemStack> outputs) {
+        GameTestUtil.assertTrue(helper, outputs.size() >= minCount,
+                label + " 配方数量不足: " + outputs.size() + " < " + minCount);
+        for (ItemStack out : outputs) {
+            GameTestUtil.assertTrue(helper, !out.isEmpty(), label + " 配方输出不能为空");
+            GameTestUtil.assertTrue(helper, itemId(out.getItem()) != null,
+                    label + " 配方输出物品必须已注册: " + out);
+        }
+    }
+
+    private static ResourceLocation itemId(Item item) {
+//? if 1.19.2 {
+        return Registry.ITEM.getKey(item);
+//?} else {
+        return BuiltInRegistries.ITEM.getKey(item);
+//?}
+    }
+
     /** 校验亡灵骑士四个护甲槽与主手均由 populateDefaultEquipmentSlots 正确填充。 */
     private static void assertKnightGear(GameTestHelper helper, LivingEntity knight) {
         // 强断言：四个护甲槽 + 主手都必须被 populateDefaultEquipmentSlots 正确填充。

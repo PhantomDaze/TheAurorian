@@ -26,7 +26,7 @@
 - **公开注册表字段类型保持**：`ItemRegistry` / `BlockRegistry` 的公开字段类型必须保持 `<1.21` 的 `RegistryObject<T>` 与 1.21.1 的 `DeferredHolder<T, T>`。做法是字段按版本成组声明为 blank final，注册表达式/注册顺序在共享 `static` 块中只维护一份；`ItemRegistry` 134 个物品注册表达式全部单份（条件指令 439→52，文件 920→684 行）。
 - **同文件 helper 提取**：大型差异文件优先提取共享数据表、工厂、私有方法（如 `ItemRegistry.createItemRegistry/applyTab/armorProp/foodBuilder/spawnEgg`、`BlockRegistry.createBlockRegister/stair/glassBlock`、`MaterialTiers.TierData/buildTier`、`DataGen*` 的 tag/loot helper、结构类的 `posOf/nbtOf/setChestLoot`、`EventsClient` 的渲染层数据表、`AurorianGameTests` 的 3 个测试 helper 等），仅让局部条件包住版本 API 调用。
 - **节点本地源集**：20 个单版本独有文件迁入 `versions/<node>/src/main/java`（1.20.1 11 个 Model，1.21.1 9 个文件），使用 Stonecutter 节点本地源集正常编译，不再以 `//? if` 包装空分支。
-- **测试源码**：`DatapackSmokeTest`（830→487 行）与 `PortContentCategoriesTest`（1817→687 行）合并为共享测试类 + 局部条件；所有 `@Test`/`@Nested` 方法与断言保持原样（JUnit 38/40/36 不变）。
+- **测试源码**：`DatapackSmokeTest`（830→487 行）与 `PortContentCategoriesTest`（1817→687 行）合并为共享测试类 + 局部条件；所有 `@Test`/`@Nested` 方法与断言保持原样（当时 JUnit 38/40/36；2026-12-29 新增测试后为 55/57/53）。
 
 ## 构建/测试基础设施改动（`build.gradle`）
 
@@ -123,17 +123,17 @@ AURORIAN_VERIFY_LOG_DIR=/tmp/aurorian-single-source-verify \
 | 1.20.1 | 26s | `versions/1.20.1/build/libs/theaurorian-1.20.1-1.0.6.jar` | 18MB / 18,827,971 B | `945ec1859c8c2cbdf492cc2bf88f21779ab30b96748f0c0feb4b93ddb6b0f7fe` | `META-INF/mods.toml` 通过 |
 | 1.21.1 | 17s | `versions/1.21.1/build/libs/theaurorian-1.21.1-1.0.6.jar` | 18MB / 18,772,563 B | `5515c0f419782f02d4cf74cb66225817110563bcb2a0a753dc59d4cbb8a17760` | `META-INF/neoforge.mods.toml` 通过 |
 
-日志：`/tmp/aurorian-single-source-build/{1.19.2,1.20.1,1.21.1}.log`，完整输出 `/tmp/final-build-all-2.log`。
+日志：`/tmp/aurorian-test-integration/build-all.log`（构建条目/耗时以 `stonecutter-skeleton.md` 的 2026-12-29 复测表为准）。
 
 ### `scripts/verify-all.sh --all`
 
 | 检查 | 1.19.2 | 1.20.1 | 1.21.1 |
 | --- | --- | --- | --- |
-| JUnit（XML 统计） | 38 tests / 15 files，0 fail/error/skip（2s） | 40 / 16，0 fail（2s） | 36 / 15，0 fail（2s） |
+| JUnit（XML 统计） | 55 tests / 19 files，0 fail/error/skip | 57 / 20，0 fail | 53 / 19，0 fail |
 | `validateResources` | PASS，0 warning(s) | PASS，0 warning(s) | PASS，0 warning(s) |
 | layout 校验 | — | — | Runestone OK（20 templates）、Dungeon OK（Darkstone/Moon offsets） |
-| GameTest | 22/22，21s | 22/22，19s | 22/22，14s |
-| jar 校验 | entries=2204, dups=0, refmap 存在 | entries=2220, dups=0, refmap 存在 | entries=2255, dups=0（NeoForge 无 refmap） |
+| GameTest | 24/24 | 24/24 | 24/24 |
+| jar 校验 | entries=2205, dups=0, refmap 存在 | entries=2221, dups=0, refmap 存在 | entries=2255, dups=0（NeoForge 无 refmap） |
 
 日志：`/tmp/aurorian-single-source-verify/`（`<ver>-gradle.log`、`<ver>-gametest.log`、`jars.log`），完整输出 `/tmp/final-verify-all-2.log`。退出码 0，全部验证通过。
 

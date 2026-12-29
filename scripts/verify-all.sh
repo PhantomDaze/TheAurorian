@@ -38,7 +38,7 @@ usage() {
                                    --console=plain --no-parallel
                  （validateRunestoneLayout 已挂到 test/check；validateDungeonLayout 未挂到 test/check，必须显式执行）
                  成功后解析 versions/<版本>/build/test-results/test/TEST-*.xml 统计
-                 tests/failures/errors/skipped；failures/errors 非 0 即失败；基线 38/40/36 仅提示。
+                 tests/failures/errors/skipped；failures/errors 非 0 即失败；基线 55/57/53 仅提示。
                  validator 日志中的 0 warning(s) 仅作提示，以 Gradle 任务退出码为准。
   --gametests   串行运行各版本 GameTest dedicated server：
                   在仓库根执行 ./gradlew :<版本>:runGameTestServer --console=plain --no-parallel
@@ -46,7 +46,7 @@ usage() {
                    1.19.2/1.20.1: versions/<版本>/run/gametest/eula.txt
                    1.21.1:        versions/1.21.1/run/eula.txt
                    （1.21.1 实测 MDG 运行目录即 versions/1.21.1/run）
-                 校验 exit 0 且日志含 'GAME TESTS COMPLETE' 与 'All 22 required tests passed'，
+                 校验 exit 0 且日志含 'GAME TESTS COMPLETE' 与 'All 24 required tests passed'，
                  并拒绝 'You need to agree to the EULA' / 'required tests failed' / 'Game test server crashed'。
   --jars        用内联 python3 检查各版本 jar（不依赖旧 verify-content.py / allowlist）：
                  versions/<版本>/build/libs/theaurorian-<完整版本>.jar 存在、zip 完整、无重复条目、
@@ -99,9 +99,9 @@ is_valid_version() {
 # 版本 -> JUnit 测试数参考基线（仅提示，不用于失败判定）
 test_baseline_for_version() {
   case "$1" in
-    1.19.2) printf '%s' "38" ;;
-    1.20.1) printf '%s' "40" ;;
-    1.21.1) printf '%s' "36" ;;
+    1.19.2) printf '%s' "55" ;;
+    1.20.1) printf '%s' "57" ;;
+    1.21.1) printf '%s' "53" ;;
   esac
 }
 
@@ -403,8 +403,8 @@ if [ "$DO_GAMETESTS" -eq 1 ]; then
       echo "错误：$ver GameTest 日志缺少 'GAME TESTS COMPLETE'，详见：$log" >&2
       gametest_ok=0
     fi
-    if ! grep -Fq 'All 22 required tests passed' "$log"; then
-      echo "错误：$ver GameTest 日志缺少 'All 22 required tests passed'，详见：$log" >&2
+    if ! grep -Fq 'All 24 required tests passed' "$log"; then
+      echo "错误：$ver GameTest 日志缺少 'All 24 required tests passed'，详见：$log" >&2
       gametest_ok=0
     fi
     if grep -Eq 'required tests failed|Game test server crashed' "$log"; then
@@ -414,8 +414,8 @@ if [ "$DO_GAMETESTS" -eq 1 ]; then
     if [ "$gametest_ok" -ne 1 ]; then
       exit 1
     fi
-    echo ">>> $ver GameTest 通过（22/22），耗时 ${duration}s"
-    grep -E 'GAME TESTS COMPLETE|All 22 required tests passed' "$log" | tail -n 4 | sed 's/^/    日志：/'
+    echo ">>> $ver GameTest 通过（24/24），耗时 ${duration}s"
+    grep -E 'GAME TESTS COMPLETE|All 24 required tests passed' "$log" | tail -n 4 | sed 's/^/    日志：/'
   done
 fi
 
