@@ -52,9 +52,9 @@ usage() {
   缺失时脚本会在调用 Gradle 前报错退出；只对 1.20.1 生效，不会复制到其它版本。
 
 构建产物：
-  versions/1.19.2/build/libs/theaurorian-1.19.2-2.7.6.jar
-  versions/1.20.1/build/libs/theaurorian-1.20.1-1.0.6.jar
-  versions/1.21.1/build/libs/theaurorian-1.21.1-1.0.6.jar
+  versions/1.19.2/build/libs/theaurorian-1.19.2-2.7.8.jar
+  versions/1.20.1/build/libs/theaurorian-1.20.1-1.0.8.jar
+  versions/1.21.1/build/libs/theaurorian-1.21.1-1.0.8.jar
   （完整版本字符串由节点/根 gradle.properties 的 minecraft_version 与 mod_version 推导）
 
 默认（未加 --skip-verify）会校验 jar 内元数据：

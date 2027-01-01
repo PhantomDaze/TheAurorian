@@ -59,6 +59,12 @@ public class DataGenItemsTags extends ItemTagsProvider {
     public static final TagKey<Item> ORES_CERULEAN = ItemTags.create(ResourceUtil.id("forge", "ores/cerulean"));
     public static final TagKey<Item> ORES_MOONSTONE = ItemTags.create(ResourceUtil.id("forge", "ores/moonstone"));
 //?}
+    // 粘液球 tag：1.19.2/1.20.1 沿用 forge:slimeballs，1.21.1 使用 NeoForge 的 c:slime_balls
+//? if <1.21 {
+    public static final TagKey<Item> SLIME_BALLS = ItemTags.create(ResourceUtil.id("forge", "slimeballs"));
+//?} else {
+    public static final TagKey<Item> SLIME_BALLS = ItemTags.create(ResourceUtil.id("c", "slime_balls"));
+//?}
     public static final TagKey<Item> PORTAL_LIGHTERS = ItemTags.create(ResourceUtil.id(TheAurorian.MODID, "portal_lighters"));
     public static final TagKey<Item> SCRAP = ItemTags.create(ResourceUtil.id(TheAurorian.MODID, "scrap"));
     public static final TagKey<Item> SPECTRAL_ARMOR = ItemTags.create(ResourceUtil.id(TheAurorian.MODID, "spectral_armor"));
@@ -225,7 +231,7 @@ public class DataGenItemsTags extends ItemTagsProvider {
                 BlockRegistry.moonstone_ore.get().asItem(),
                 BlockRegistry.geode.get().asItem());
 //?} else if 1.20.1 {
-        this.tag(Tags.Items.ORES_IN_GROUND_STONE).add(BlockRegistry.aurorian_coal_ore.get().asItem(), BlockRegistry.cerulean_ore.get().asItem(), BlockRegistry.moonstone_ore.get().asItem());
+        this.tag(Tags.Items.ORES_IN_GROUND_STONE).add(BlockRegistry.aurorian_coal_ore.get().asItem(), BlockRegistry.cerulean_ore.get().asItem(), BlockRegistry.moonstone_ore.get().asItem(), BlockRegistry.geode.get().asItem());
 //?} else {
         this.tag(Tags.Items.ORES_IN_GROUND_STONE).add(BlockRegistry.aurorian_coal_ore.get().asItem(), BlockRegistry.cerulean_ore.get().asItem(), BlockRegistry.geode.get().asItem(), BlockRegistry.moonstone_ore.get().asItem());
 //?}
@@ -258,6 +264,7 @@ public class DataGenItemsTags extends ItemTagsProvider {
 //?}
         this.tag(Tags.Items.GLASS_PANES).add(BlockRegistry.aurorian_glass_pane.get().asItem(), BlockRegistry.moon_glass_pane.get().asItem());
         this.tag(Tags.Items.RODS_WOODEN).add(ItemRegistry.silentwood_stick.get());
+        this.tag(SLIME_BALLS).add(ItemRegistry.aurorian_slime_ball.get());
 //? if <1.21 {
         this.tag(Tags.Items.SHEARS).add(ItemRegistry.aurorian_stone_sickle.get());
         this.tag(Tags.Items.SHEARS).add(ItemRegistry.moonstone_sickle.get());
@@ -342,6 +349,16 @@ public class DataGenItemsTags extends ItemTagsProvider {
         this.tag(ItemTags.FLOWERS).add(
                 BlockRegistry.bright_bulb.get().asItem(),
                 BlockRegistry.petunia.get().asItem());
+        // 木制品物品 tag（与方块 tag 及 1.20.1/1.21.1 对齐）
+        this.tag(ItemTags.PLANKS).add(BlockRegistry.silentwood_planks.get().asItem(), BlockRegistry.weeping_willow_planks.get().asItem());
+        this.tag(ItemTags.LOGS_THAT_BURN).add(BlockRegistry.silentwood_log.get().asItem(), BlockRegistry.weeping_willow_log.get().asItem());
+        this.tag(ItemTags.LOGS).addTag(ItemTags.LOGS_THAT_BURN);
+        this.tag(ItemTags.WOODEN_SLABS).add(BlockRegistry.silentwood_slab.get().asItem());
+        this.tag(ItemTags.WOODEN_STAIRS).add(BlockRegistry.silentwood_stairs.get().asItem(), BlockRegistry.weeping_willow_stairs.get().asItem());
+        this.tag(ItemTags.WOODEN_FENCES).add(BlockRegistry.silentwood_fence.get().asItem());
+        this.tag(ItemTags.FENCES).add(BlockRegistry.silentwood_fence.get().asItem());
+        this.tag(ItemTags.STAIRS).add(BlockRegistry.silentwood_stairs.get().asItem(), BlockRegistry.weeping_willow_stairs.get().asItem());
+        this.tag(ItemTags.SLABS).add(BlockRegistry.silentwood_slab.get().asItem());
         // 木棍总称
         this.tag(Tags.Items.RODS).add(ItemRegistry.silentwood_stick.get());
         this.tag(Tags.Items.TOOLS_AXES).add(ItemRegistry.aurorian_steel_axe.get());
@@ -417,6 +434,8 @@ public class DataGenItemsTags extends ItemTagsProvider {
         this.tag(ItemTags.WOODEN_STAIRS).add(BlockRegistry.silentwood_stairs.get().asItem(), BlockRegistry.weeping_willow_stairs.get().asItem());
         this.tag(ItemTags.WOODEN_FENCES).add(BlockRegistry.silentwood_fence.get().asItem());
         this.tag(ItemTags.FENCES).add(BlockRegistry.silentwood_fence.get().asItem());
+        this.tag(ItemTags.STAIRS).add(BlockRegistry.silentwood_stairs.get().asItem(), BlockRegistry.weeping_willow_stairs.get().asItem());
+        this.tag(ItemTags.SLABS).add(BlockRegistry.silentwood_slab.get().asItem());
         // --- Stone / sand / dirt block items ---
         this.tag(Tags.Items.STONES).add(BlockRegistry.aurorian_stone.get().asItem(), BlockRegistry.aurorian_deepslate.get().asItem(), BlockRegistry.aurorian_stone_brick.get().asItem(), BlockRegistry.peridotite.get().asItem(), BlockRegistry.peridotite_smooth.get().asItem(), BlockRegistry.umbra_stone.get().asItem(), BlockRegistry.umbra_stone_cracked.get().asItem());
         this.tag(Tags.Items.COBBLESTONES).add(BlockRegistry.aurorian_cobblestone.get().asItem());

@@ -1,15 +1,3 @@
-> **分支说明（阶段 2）：** 本 `single-source` 分支已迁移为 Stonecutter 单源码多版本布局，同一套根 `src/main/java` 承载 1.19.2 Forge / 1.20.1 Forge / 1.21.1 NeoForge（默认 active 节点 1.21.1）。目录结构、条件编译语法与完整脚本说明见 [`docs/stonecutter-skeleton.md`](docs/stonecutter-skeleton.md)。旧 `verify-content.py` / allowlist 已删除；jar 校验由 `scripts/verify-all.sh --jars` 完成。
->
-> ```bash
-> export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
-> bash scripts/build-all.sh                       # 串行构建三个版本（默认 1.19.2 1.20.1 1.21.1）
-> bash scripts/verify-all.sh --gradle             # JUnit + validateResources（默认阶段）
-> bash scripts/verify-all.sh --gametests          # 三版本 GameTest（各 24/24，2026-12-29 实测通过）
-> bash scripts/verify-all.sh --jars               # 三版本 jar 校验
-> bash scripts/verify-all.sh --all                # 全部阶段
-> ./gradlew :1.21.1:test :1.21.1:runGameTestServer --console=plain --no-parallel
-> ```
-
 # The Aurorian 中文移植版
 
 > **移植说明：** 本仓库是由 **PhantomDaze** 维护的社区移植版。我是本项目的移植者和维护者，不是《The Aurorian》的原作者。原始模组的代码、资源、美术设计及相关内容归 **Shiroroku（Elise）** 和原项目贡献者所有。请查看 [`upstream/`](upstream/) 和 [`upstream/LICENSE.txt`](upstream/LICENSE.txt) 了解上游源码及署名信息。
@@ -51,13 +39,18 @@
 ```bash
 # Java 21（Gradle launcher；节点 toolchain 由 Gradle 选择）
 ./gradlew :1.21.1:test                 # 数据包完整性和单元测试
-./gradlew :1.21.1:runGameTestServer    # 24 个无头功能 GameTest
+./gradlew :1.21.1:runGameTestServer    # 25 个无头功能 GameTest
 # 或使用统一脚本（串行、前台）：
 bash scripts/build-all.sh              # 构建 1.19.2 / 1.20.1 / 1.21.1
 bash scripts/verify-all.sh --all       # Gradle 测试/validator + GameTest + jar 校验
 # 在开启作弊的客户端中执行：
 /ta demo                               # 在面前展示 17 个可观察演示案例
 ```
+
+## 文档
+
+- [自定义 Scrapper 配方](docs/scrapper-recipes.md)：数据包 JSON 格式、各版本存放路径与 CraftTweaker 支持
+- [Stonecutter 单源码多版本布局](docs/stonecutter-skeleton.md)：目录结构与构建/验证命令
 
 ## 署名与许可
 

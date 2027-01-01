@@ -15,6 +15,33 @@
         }
       ],
       "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "chances": [
+                0.1,
+                0.125,
+                0.16666667,
+                0.2
+              ],
+              "condition": "minecraft:table_bonus",
+              "enchantment": "minecraft:fortune"
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:explosion_decay"
+            }
+          ],
+          "name": "theaurorian:weeping_willow_sap"
+        }
+      ],
+      "rolls": 1.0
     }
   ],
   "random_sequence": "theaurorian:blocks/weeping_willow_log"

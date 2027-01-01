@@ -320,6 +320,7 @@ public class DataGenBlocksTags extends BlockTagsProvider {
         this.tag(BlockTags.SAPLINGS).add(BlockRegistry.weeping_willow_sapling.get());
         this.tag(BlockTags.SLABS).add(BlockRegistry.aurorian_cobblestone_slab.get());
         this.tag(BlockTags.SLABS).add(BlockRegistry.aurorian_deepslate_slab.get());
+        this.tag(BlockTags.SLABS).add(BlockRegistry.silentwood_slab.get());
         this.tag(BlockTags.STAIRS).add(BlockRegistry.aurorian_cobblestone_stairs.get());
         this.tag(BlockTags.STAIRS).add(BlockRegistry.aurorian_deepslate_stairs.get());
         this.tag(BlockTags.STAIRS).add(BlockRegistry.aurorian_stone_brick_stairs.get());
@@ -337,6 +338,8 @@ public class DataGenBlocksTags extends BlockTagsProvider {
         this.tag(BlockTags.STAIRS).add(BlockRegistry.darkstone_stairs.get());
         this.tag(BlockTags.STAIRS).add(BlockRegistry.moon_temple_stairs.get());
 //?}
+        this.tag(BlockTags.STAIRS).add(BlockRegistry.silentwood_stairs.get());
+        this.tag(BlockTags.STAIRS).add(BlockRegistry.weeping_willow_stairs.get());
         this.tag(BlockTags.STONE_ORE_REPLACEABLES).add(BlockRegistry.aurorian_stone.get());
         this.tag(BlockTags.WALLS).add(BlockRegistry.aurorian_cobblestone_wall.get());
         this.tag(BlockTags.WALLS).add(BlockRegistry.aurorian_deepslate_wall.get());
@@ -434,6 +437,7 @@ public class DataGenBlocksTags extends BlockTagsProvider {
         this.tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(BlockRegistry.geode.get());
 //?} else if 1.20.1 {
         this.tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(BlockRegistry.moonstone_ore.get());
+        this.tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(BlockRegistry.geode.get());
 //?} else {
         this.tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(BlockRegistry.geode.get());
         this.tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(BlockRegistry.moonstone_ore.get());

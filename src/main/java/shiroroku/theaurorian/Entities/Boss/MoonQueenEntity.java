@@ -120,6 +120,11 @@ public class MoonQueenEntity extends Monster {
         if (this.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).isEmpty()) {
             this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ItemRegistry.knight_boots.get()));
         }
+        // 首领装备掉率高于原版默认 0.085F
+        this.setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0.25F);
+        this.setDropChance(net.minecraft.world.entity.EquipmentSlot.CHEST, 0.25F);
+        this.setDropChance(net.minecraft.world.entity.EquipmentSlot.LEGS, 0.25F);
+        this.setDropChance(net.minecraft.world.entity.EquipmentSlot.FEET, 0.25F);
     }
 //? if 1.20.1 {
 //?} else {

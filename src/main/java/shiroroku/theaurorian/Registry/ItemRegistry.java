@@ -409,7 +409,7 @@ public class ItemRegistry {
         silkberry_jam = ITEMS_GEN.register("silkberry_jam", basicItem(defaultProp().food(foodBuilder(4, 0.2F).effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 20, 0), 1F).build())));
         silkberry_jam_sandwich = ITEMS_GEN.register("silkberry_jam_sandwich", basicItem(defaultProp().food(foodBuilder(7, 0.4F).build())));
         silkberry_tea = ITEMS_GEN_TEA.register("silkberry_tea", () -> new BaseAurorianTea(new Color(71, 193, 249), BaseAurorianTea.properties().food(BaseAurorianTea.foodProperties().effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 600, 1), 1F).build())));
-        strange_meat = ITEMS_GEN.register("strange_meat", () -> new StrangeMeat(defaultProp().durability(10).food(foodBuilder(8, 0.9F).build())));
+        strange_meat = ITEMS_GEN.register("strange_meat", () -> new StrangeMeat(defaultProp().durability(5).food(foodBuilder(8, 0.9F).build())));
 
         // Phase 1: Foods & drops referenced by entity/chest loot (upstream FoodItem values)
 
@@ -471,7 +471,7 @@ public class ItemRegistry {
         moonstone_sickle = ITEMS_GEN_HANDHELD.register("moonstone_sickle", () -> new MoonstoneSickle(MaterialTiers.MOONSTONE, defaultProp()));
         moonstone_sword = ITEMS_GEN_HANDHELD.register("moonstone_sword", () -> new MoonstoneSword(MaterialTiers.MOONSTONE, 3, -2.4F, defaultProp()));
         silentwood_axe = ITEMS_GEN_HANDHELD.register("silentwood_axe", () -> new SilentwoodAxe(MaterialTiers.SILENTWOOD, 6.0F, -3.2F, defaultProp(), 200));
-        silentwood_bow = ITEMS.register("silentwood_bow", () -> new BaseAurorianBow(MaterialTiers.SILENTWOOD, defaultProp().durability(150), 200));
+        silentwood_bow = ITEMS.register("silentwood_bow", () -> new BaseAurorianBow(MaterialTiers.SILENTWOOD, defaultProp().durability(150), 300));
         silentwood_hoe = ITEMS_GEN_HANDHELD.register("silentwood_hoe", () -> new BaseAurorianHoe(MaterialTiers.SILENTWOOD, 0, -3.0F, defaultProp(), 200));
         silentwood_pickaxe = ITEMS_GEN_HANDHELD.register("silentwood_pickaxe", () -> new SilentwoodPickaxe(MaterialTiers.SILENTWOOD, 1, -2.8F, defaultProp(), 200));
         silentwood_shovel = ITEMS_GEN_HANDHELD.register("silentwood_shovel", () -> new BaseAurorianShovel(MaterialTiers.SILENTWOOD, 1.5F, -3.0F, defaultProp(), 200));

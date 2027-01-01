@@ -147,6 +147,7 @@ public class EntityRegistry {
 
 //? if 1.19.2 {
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
+        event.register(EntityRegistry.hollow.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, HollowEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.AND);
         event.register(EntityRegistry.dungeon_slime.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DungeonSlimeEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.AND);
         event.register(EntityRegistry.spiderling.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SpiderlingEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.AND);
         event.register(EntityRegistry.moon_acolyte.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MoonAcolyteEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.AND);

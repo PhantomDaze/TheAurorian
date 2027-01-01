@@ -1,7 +1,7 @@
 {
   "type": "theaurorian:scrapper",
   "input": {
-    "item": "minecraft:iron_sword"
+    "item": "minecraft:iron_shovel"
   },
   "output": {
     "item": "minecraft:iron_nugget",

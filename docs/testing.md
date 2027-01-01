@@ -2,7 +2,7 @@
 > - 所有 Gradle 命令改为在仓库根执行 `./gradlew :<node>:<task>`（如 `./gradlew :1.21.1:test`、`./gradlew :1.19.2:build`），节点为 `1.19.2` / `1.20.1` / `1.21.1`；统一入口脚本为 `scripts/build-all.sh` 与 `scripts/verify-all.sh`。
 > - 旧 `scripts/verify-content.py` 与 `scripts/verify-allowlist.json` 已删除；jar 校验改由 `bash scripts/verify-all.sh --jars` 完成，资源校验由节点 `validateResources` 任务完成。
 > - GameTest 工作目录在节点项目下：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/`，1.21.1 为 `versions/1.21.1/run/`（已实跑确认）。
-> - 文中测试计数（如 JUnit 38/40/36、GameTest 22）为历史快照；截至 2026-12-29 现行值为 JUnit 55/57/53、GameTest 24×3，详见 [`stonecutter-skeleton.md`](stonecutter-skeleton.md)。
+> - 文中测试计数（如 JUnit 38/40/36、GameTest 22）为历史快照；截至 2026-12-31 现行值为 JUnit 55/57/53、GameTest 25×3，详见 [`stonecutter-skeleton.md`](stonecutter-skeleton.md)。
 
 # Automated Tests
 
@@ -63,13 +63,13 @@ Templates: `data/theaurorian/structure/gametest/*.nbt`
 | **agriculture** | Crops require aurorian farm tile + sky; silkberry same |
 | **dungeon** | Keyhole opens gates with correct key; rejects wrong key; Queen’s Chipper breaks dungeon blocks only |
 | **boss** | Boss spawner spawns Keeper / Moon Queen / Spider and consumes block; boss combat attributes |
-| **entities** | All living types spawn; undead knight livable |
+| **entities** | All living types spawn; undead knight livable; Aurorian arrows (crystal/cerulean) construct without NPE and expose valid pickup items (issue #2) |
 | **machines** | Scrapper prereqs (crystal+input) + recipe registry; Moonlight Forge moon/day gate + recipe registry; all scrapper/Moonlight Forge recipe outputs resolve |
 | **items** | Silentwood pickaxe harvest levels 0→3; locator dungeon cycle; Keeper’s Bow type; slime boots cancel fall>3 + bounce |
 | **portal** | Portal + frame place; dimension key present |
 | **registry** | Critical items/blocks resolve in-world; creative tab registered with correct title and item families |
 
-**24 required tests** — 三版本（1.19.2/1.20.1/1.21.1）2026-12-29 全通过。
+**25 required tests** — 三版本（1.19.2/1.20.1/1.21.1）2026-12-31 全通过。
 
 ### Server-safe loading fixes (needed for GameTest)
 
@@ -129,7 +129,7 @@ Scripts: `scripts/prepare_structure_layout_test.sh`, `scripts/run_structure_layo
 
 Content port **Phase 0–10 + G closed** per `docs/port-plan.md`（§8.1–8.7 全勾；§9 仅 D26 TCon/CT/ConArm `exempt`）。
 
-**1.21.1 NeoForge platform port:** see [`docs/port-plan-1.21.1.md`](port-plan-1.21.1.md). Toolchain NF0–NF1 closed; compile + `./gradlew test` + **24/24 GameTest** green（2026-12-29；2026-08-03 时为 22/22）. Remaining §9 items are mostly in-world hand feel, Curios IMC cleanup, and JEI deprecation polish — not silent content cuts.
+**1.21.1 NeoForge platform port:** see [`docs/port-plan-1.21.1.md`](port-plan-1.21.1.md). Toolchain NF0–NF1 closed; compile + `./gradlew test` + **25/25 GameTest** green（2026-12-31；2026-08-03 时为 22/22）. Remaining §9 items are mostly in-world hand feel, Curios IMC cleanup, and JEI deprecation polish — not silent content cuts.
 
 ## Optional human playtest（不阻塞完成判定）
 

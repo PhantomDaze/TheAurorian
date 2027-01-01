@@ -4,6 +4,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import shiroroku.theaurorian.Registry.EntityRegistry;
 import shiroroku.theaurorian.Registry.ItemRegistry;
@@ -48,4 +49,14 @@ public class CeruleanArrowEntity extends AurorianArrowEntity {
         return 1.5f;
     }
 //?}
+
+    @Override
+//? if <1.21 {
+    protected ItemStack getPickupItem() {
+//?} else {
+    protected ItemStack getDefaultPickupItem() {
+//?}
+        // 使用静态 item：1.21.1 的 AbstractArrow 构造期会调用本方法，实例字段尚未赋值。
+        return new ItemStack(item);
+    }
 }

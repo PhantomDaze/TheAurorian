@@ -10,7 +10,7 @@
 settings.gradle.kts                 Stonecutter 节点注册（1.19.2 / 1.20.1 / 1.21.1）
 stonecutter.gradle.kts              控制器（默认 active 节点 1.21.1，注册 chiseledBuild）
 build.gradle                        中央 Groovy 构建脚本（按 mod_loader 应用 FG6 或 MDG）
-gradle.properties                   共享 Gradle/模组属性（mod_version=1.0.6 等）
+gradle.properties                   共享 Gradle/模组属性（mod_version=1.0.8 等）
 gradle/wrapper/                     Gradle 8.14.3 wrapper（仓库根 gradlew）
 versions/<node>/gradle.properties   节点属性（loader、MC/loader 版本、Java、mapping、mod_version）
 versions/<node>/src/main/java/      节点本地 Java 源码（单版本独有/无共享价值的类；不写 //? 条件）
@@ -51,11 +51,11 @@ scripts/verify-all.sh               根验证入口（唯一验证脚本）
 
 | 节点 | loader | MC / loader 版本 | Java | 版本号 `full_version` | 构建插件 / mapping | jar 产物 |
 | --- | --- | --- | ---: | --- | --- | --- |
-| 1.19.2 | Forge | 1.19.2 / Forge 43.4.6 | 17 | `1.19.2-2.7.6` | FG 6.0.54 + Librarian Parchment 1.2.0 + MixinGradle 0.7.38；Parchment `1.19.2-2022.11.27-1.19.2` | `versions/1.19.2/build/libs/theaurorian-1.19.2-2.7.6.jar` |
-| 1.20.1 | Forge | 1.20.1 / Forge 47.4.10 | 17 | `1.20.1-1.0.6` | 同上；Parchment `2023.09.03-1.20.1` | `versions/1.20.1/build/libs/theaurorian-1.20.1-1.0.6.jar` |
-| 1.21.1 | NeoForge | 1.21.1 / NeoForge 21.1.248 | 21 | `1.21.1-1.0.6` | ModDevGradle 2.0.143 + Parchment `2024.11.17` | `versions/1.21.1/build/libs/theaurorian-1.21.1-1.0.6.jar` |
+| 1.19.2 | Forge | 1.19.2 / Forge 43.4.6 | 17 | `1.19.2-2.7.8` | FG 6.0.54 + Librarian Parchment 1.2.0 + MixinGradle 0.7.38；Parchment `1.19.2-2022.11.27-1.19.2` | `versions/1.19.2/build/libs/theaurorian-1.19.2-2.7.8.jar` |
+| 1.20.1 | Forge | 1.20.1 / Forge 47.4.10 | 17 | `1.20.1-1.0.8` | 同上；Parchment `2023.09.03-1.20.1` | `versions/1.20.1/build/libs/theaurorian-1.20.1-1.0.8.jar` |
+| 1.21.1 | NeoForge | 1.21.1 / NeoForge 21.1.248 | 21 | `1.21.1-1.0.8` | ModDevGradle 2.0.143 + Parchment `2024.11.17` | `versions/1.21.1/build/libs/theaurorian-1.21.1-1.0.8.jar` |
 
-- `full_version = <minecraft_version>-<mod_version>`。`mod_version` 优先读取 `versions/<node>/gradle.properties`（1.19.2 为 `2.7.6`），节点未定义时回退根 `gradle.properties`（`1.0.6`）。
+- `full_version = <minecraft_version>-<mod_version>`。`mod_version` 优先读取 `versions/<node>/gradle.properties`（1.19.2 为 `2.7.8`），节点未定义时回退根 `gradle.properties`（`1.0.8`）。
 - 1.19.2/1.20.1 的 `mapping_version` 沿用旧 Parchment 字符串（1.19.2 为 `1.19.2-2022.11.27-1.19.2`），阶段 1 已验证可解析。
 
 ## 直接调用 Gradle（节点任务）
@@ -131,7 +131,7 @@ bash scripts/verify-all.sh --help
 - `--gametests`：串行运行 `./gradlew :<ver>:runGameTestServer --console=plain --no-parallel`；自动写入 ignored 的 `eula.txt`：
   - 1.19.2 / 1.20.1：`versions/<ver>/run/gametest/eula.txt`（节点项目 `gameTestServer` 运行目录配置）；
   - 1.21.1：`versions/1.21.1/run/eula.txt`（MDG 实测运行目录即 `versions/1.21.1/run`）。
-  - 校验退出码为 0 且日志含 `GAME TESTS COMPLETE` 与 `All 24 required tests passed`，并拒绝 `You need to agree to the EULA`、`required tests failed`、`Game test server crashed`。
+  - 校验退出码为 0 且日志含 `GAME TESTS COMPLETE` 与 `All 25 required tests passed`，并拒绝 `You need to agree to the EULA`、`required tests failed`、`Game test server crashed`。
 - `--jars`：使用内联 `python3` 检查各版本 `versions/<ver>/build/libs/theaurorian-<full_version>.jar`：存在、zip 完整、无重复条目、无 `.pyc`/`.pyo`/`__pycache__`、元数据路径正确（`META-INF/mods.toml` 或 `META-INF/neoforge.mods.toml`）、`modId="theaurorian"`、`version` 与 `full_version` 一致。不依赖已删除的 `verify-content.py` / allowlist。
 - 环境变量：`JAVA_HOME`（默认 `/usr/lib/jvm/java-21-openjdk`）、`AURORIAN_VERIFY_LOG_DIR`、`AURORIAN_C2MEF_JAR`。
 - 退出码：`0` 通过；`1` 检查/测试失败；`2` 参数错误。
@@ -201,17 +201,17 @@ bash scripts/verify-all.sh --help
 
 ### 2. `bash scripts/verify-all.sh --all`
 
-2026-12-29 复测退出码 0，日志 `/tmp/aurorian-test-integration/verify-all.log`、`/tmp/aurorian-test-integration/verify-logs/{<ver>-gradle,<ver>-gametest,jars}.log`。本轮 `:test` 为 UP-TO-DATE，已另以 `--rerun-tasks` 强制重跑三版本 JUnit（55/57/53，0 failures/errors/skipped，日志 `/tmp/aurorian-test-integration/junit-rerun-2.log`），并与 clean build 生成的 XML 一致。
+2027-01-01 复测退出码 0，完整输出 `/tmp/issue1-hollow-spawn-verify-all.log`（对应 clean build 完整输出 `/tmp/issue1-hollow-spawn-build.log`，三版本耗时 31s/31s/19s、jar `2.7.8`/`1.0.8`/`1.0.8`，当前构建指标见 `docs/source-reuse.md`），明细日志 `/tmp/aurorian-single-source-verify/{<ver>-gradle,<ver>-gametest,jars}.log`。本轮 `:test` 为 UP-TO-DATE（由本轮 clean build 实际执行并生成 XML），XML 统计 JUnit 55/57/53（0 failures/errors/skipped），与基线一致。
 
 | 阶段 | 1.19.2 | 1.20.1 | 1.21.1 |
 | --- | --- | --- | --- |
-| Gradle 测试/validator 耗时 | 10s | 8s | 3s |
+| Gradle 测试/validator 耗时 | 2s | 1s | 2s |
 | JUnit（XML files / tests / failures / errors / skipped） | 19 / 55 / 0 / 0 / 0（匹配基线 55） | 20 / 57 / 0 / 0 / 0（匹配基线 57） | 19 / 53 / 0 / 0 / 0（匹配基线 53） |
 | `validateResources` | exit 0，`OK — full content validation passed (0 warning(s))` | 同左 | 同左 |
 | `validateRunestoneLayout` | — | — | `Runestone layout: OK (20 templates, upstream same-name, outward L-edges)` |
 | `validateDungeonLayout` | — | — | `Dungeon layout: OK (Darkstone/Moon upstream offsets, templates, and path records)` |
-| GameTest 耗时 / 结果 | 24s / 24/24 | 25s / 24/24 | 14s / 24/24（`IN 1.024 s`） |
-| jar 校验 | entries=2205 dups=0 pyc=0 | entries=2221 dups=0 pyc=0 | entries=2255 dups=0 pyc=0 |
+| GameTest 耗时 / 结果 | 28s / 25/25 | 24s / 25/25 | 14s / 25/25（`IN 1.116 s`） |
+| jar 校验 | entries=2239 dups=0 pyc=0 | entries=2246 dups=0 pyc=0 | entries=2281 dups=0 pyc=0 |
 
 - GameTest eula：1.19.2 / 1.20.1 位于 `versions/<ver>/run/gametest/eula.txt`；1.21.1 位于 `versions/1.21.1/run/eula.txt`（实测 MDG 运行目录为 `versions/1.21.1/run`）。
 - 三版本 `runClient` / `runClientStructureLayout` 未在本次自动化中运行（客户端人工验证待后续）。

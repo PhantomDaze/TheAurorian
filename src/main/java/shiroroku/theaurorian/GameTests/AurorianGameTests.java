@@ -20,6 +20,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
@@ -40,6 +42,8 @@ import shiroroku.theaurorian.Blocks.BossSpawner.BossSpawnerBlockEntity;
 import shiroroku.theaurorian.Blocks.FogWallBlock;
 import shiroroku.theaurorian.Blocks.MoonlightForge.MoonlightForgeBlockEntity;
 import shiroroku.theaurorian.Blocks.Scrapper.ScrapperBlockEntity;
+import shiroroku.theaurorian.Entities.AurorianArrow.CeruleanArrowEntity;
+import shiroroku.theaurorian.Entities.AurorianArrow.CrystalArrowEntity;
 import shiroroku.theaurorian.Items.Silentwood.SilentwoodPickaxe;
 import shiroroku.theaurorian.Registry.BlockRegistry;
 //? if >=1.21 {
@@ -337,6 +341,61 @@ public class AurorianGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY7, batch = "entities", timeoutTicks = 60)
+    public static void entities_aurorianArrowPickupItems(GameTestHelper helper) {
+        // 回归 issue #2：1.21.1 的 AbstractArrow 字段初始化器会在子类构造器给 arrowItem 赋值之前
+        // 虚调用 getDefaultPickupItem()；构造路径不得抛 NPE，且拾取物品必须是合法箭矢 ItemStack。
+        LivingEntity shooter = GameTestUtil.survivalPlayer(helper, new BlockPos(2, 1, 2));
+
+        // EntityType 工厂路径：直接走 super(EntityType, Level)，1.21.1 构造期触发 getDefaultPickupItem()
+        assertArrowPickup(helper, new CrystalArrowEntity(EntityRegistry.crystal_arrow.get(), helper.getLevel()),
+                ItemRegistry.crystal_arrow.get(), "crystal(entityType)");
+        assertArrowPickup(helper, new CeruleanArrowEntity(EntityRegistry.cerulean_arrow.get(), helper.getLevel()),
+                ItemRegistry.cerulean_arrow.get(), "cerulean(entityType)");
+
+        // issue 报告路径：ItemRegistry 的 createArrow -> CrystalArrowEntity(Level, LivingEntity)
+        ItemStack crystalStack = new ItemStack(ItemRegistry.crystal_arrow.get());
+        ItemStack ceruleanStack = new ItemStack(ItemRegistry.cerulean_arrow.get());
+        //? if <1.21 {
+        AbstractArrow crystalByItem = ((net.minecraft.world.item.ArrowItem) crystalStack.getItem())
+                .createArrow(helper.getLevel(), crystalStack, shooter);
+        AbstractArrow ceruleanByItem = ((net.minecraft.world.item.ArrowItem) ceruleanStack.getItem())
+                .createArrow(helper.getLevel(), ceruleanStack, shooter);
+        //?} else {
+        AbstractArrow crystalByItem = ((net.minecraft.world.item.ArrowItem) crystalStack.getItem())
+                .createArrow(helper.getLevel(), crystalStack, shooter, new ItemStack(ItemRegistry.keepers_bow.get()));
+        AbstractArrow ceruleanByItem = ((net.minecraft.world.item.ArrowItem) ceruleanStack.getItem())
+                .createArrow(helper.getLevel(), ceruleanStack, shooter, new ItemStack(ItemRegistry.keepers_bow.get()));
+        //?}
+        assertArrowPickup(helper, crystalByItem, ItemRegistry.crystal_arrow.get(), "crystal(createArrow)");
+        assertArrowPickup(helper, ceruleanByItem, ItemRegistry.cerulean_arrow.get(), "cerulean(createArrow)");
+
+        // issue 报告精确路径：ProjectileUtil.getMobArrow -> ItemRegistry 匿名 ArrowItem.createArrow
+        // -> CrystalArrowEntity(Level, LivingEntity) -> AbstractArrow.<init> 虚调 getDefaultPickupItem()（1.21.1）
+        //? if <1.21 {
+        AbstractArrow crystalByMobArrow = ProjectileUtil.getMobArrow(shooter, crystalStack, 1.0F);
+        AbstractArrow ceruleanByMobArrow = ProjectileUtil.getMobArrow(shooter, ceruleanStack, 1.0F);
+        //?} else {
+        AbstractArrow crystalByMobArrow = ProjectileUtil.getMobArrow(shooter, crystalStack, 1.0F,
+                new ItemStack(ItemRegistry.keepers_bow.get()));
+        AbstractArrow ceruleanByMobArrow = ProjectileUtil.getMobArrow(shooter, ceruleanStack, 1.0F,
+                new ItemStack(ItemRegistry.keepers_bow.get()));
+        //?}
+        GameTestUtil.assertTrue(helper, crystalByMobArrow instanceof CrystalArrowEntity,
+                "getMobArrow(crystal) should create CrystalArrowEntity, got " + crystalByMobArrow);
+        GameTestUtil.assertTrue(helper, ceruleanByMobArrow instanceof CeruleanArrowEntity,
+                "getMobArrow(cerulean) should create CeruleanArrowEntity, got " + ceruleanByMobArrow);
+        assertArrowPickup(helper, crystalByMobArrow, ItemRegistry.crystal_arrow.get(), "crystal(getMobArrow)");
+        assertArrowPickup(helper, ceruleanByMobArrow, ItemRegistry.cerulean_arrow.get(), "cerulean(getMobArrow)");
+
+        // 直接构造 (Level, LivingEntity) 路径
+        assertArrowPickup(helper, new CrystalArrowEntity(helper.getLevel(), shooter),
+                ItemRegistry.crystal_arrow.get(), "crystal(level, shooter)");
+        assertArrowPickup(helper, new CeruleanArrowEntity(helper.getLevel(), shooter),
+                ItemRegistry.cerulean_arrow.get(), "cerulean(level, shooter)");
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------ machines
     @GameTest(template = PLATFORM, batch = "machines", timeoutTicks = 200)
     public static void machines_scrapperStartsWithCrystalAndInput(GameTestHelper helper) {
@@ -613,6 +672,36 @@ public class AurorianGameTests {
 //?} else {
         return BuiltInRegistries.ITEM.getKey(item);
 //?}
+    }
+
+    /** 校验箭矢构造后拾取物品为对应箭矢（issue #2 回归）。 */
+    private static void assertArrowPickup(GameTestHelper helper, AbstractArrow arrow, Item expected, String label) {
+        GameTestUtil.assertTrue(helper, arrow != null, label + " arrow must not be null");
+        ItemStack pickup;
+        try {
+            java.lang.reflect.Method method;
+            //? if <1.21 {
+            method = AbstractArrow.class.getDeclaredMethod("getPickupItem");
+            //?} else {
+            method = AbstractArrow.class.getDeclaredMethod("getDefaultPickupItem");
+            //?}
+            method.setAccessible(true);
+            Object value = method.invoke(arrow);
+            GameTestUtil.assertTrue(helper, value instanceof ItemStack, label + " pickup must be ItemStack, got " + value);
+            pickup = (ItemStack) value;
+        } catch (ReflectiveOperationException e) {
+            helper.fail(label + " failed to read pickup item: " + e);
+            return;
+        }
+        GameTestUtil.assertTrue(helper, pickup != null && !pickup.isEmpty(),
+                label + " pickup item must be non-null/non-empty");
+        GameTestUtil.assertTrue(helper, pickup.is(expected),
+                label + " pickup item should be " + expected + ", got " + pickup);
+        //? if >=1.21 {
+        ItemStack origin = arrow.getPickupItemStackOrigin();
+        GameTestUtil.assertTrue(helper, origin != null && origin.is(expected),
+                label + " pickupItemStackOrigin should be " + expected + ", got " + origin);
+        //?}
     }
 
     /** 校验亡灵骑士四个护甲槽与主手均由 populateDefaultEquipmentSlots 正确填充。 */

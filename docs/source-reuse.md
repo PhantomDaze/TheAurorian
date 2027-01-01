@@ -6,7 +6,7 @@
 ## 目标与约束
 
 - 用户目标：**源码尽量重用**，共享源码以真正共用的逻辑为主，仅在不可避免的局部差异处使用 Stonecutter 条件；不为“单文件”把三份原文塞进条件块。
-- 硬约束：三版本（1.19.2 Forge / 1.20.1 Forge / 1.21.1 NeoForge）行为、资源、测试断言、测试数量与 GameTest 结果完全一致；版本号保持 `1.19.2-2.7.6` / `1.20.1-1.0.6` / `1.21.1-1.0.6`。
+- 硬约束：三版本（1.19.2 Forge / 1.20.1 Forge / 1.21.1 NeoForge）行为、资源、测试断言、测试数量与 GameTest 结果完全一致；版本号保持 `1.19.2-2.7.8` / `1.20.1-1.0.8` / `1.21.1-1.0.8`。
 
 ## 复用分层与边界
 
@@ -119,11 +119,11 @@ AURORIAN_VERIFY_LOG_DIR=/tmp/aurorian-single-source-verify \
 
 | 版本 | 耗时 | jar | 大小 | sha256 | 元数据 |
 | --- | ---: | --- | ---: | --- | --- |
-| 1.19.2 | 25s | `versions/1.19.2/build/libs/theaurorian-1.19.2-2.7.6.jar` | 18MB / 18,795,287 B | `516c8fe1be3c4601eae5407a8f3e21e7228dd2b47f51aed95f0e0af8b3b76979` | `META-INF/mods.toml` 通过 |
-| 1.20.1 | 26s | `versions/1.20.1/build/libs/theaurorian-1.20.1-1.0.6.jar` | 18MB / 18,827,971 B | `945ec1859c8c2cbdf492cc2bf88f21779ab30b96748f0c0feb4b93ddb6b0f7fe` | `META-INF/mods.toml` 通过 |
-| 1.21.1 | 17s | `versions/1.21.1/build/libs/theaurorian-1.21.1-1.0.6.jar` | 18MB / 18,772,563 B | `5515c0f419782f02d4cf74cb66225817110563bcb2a0a753dc59d4cbb8a17760` | `META-INF/neoforge.mods.toml` 通过 |
+| 1.19.2 | 31s | `versions/1.19.2/build/libs/theaurorian-1.19.2-2.7.8.jar` | 18MB / 18,810,992 B | `0f5b5a90e2db2b8e24be8fe326df13a972b0369df84cb7b0c2388e2d7fc54264` | `META-INF/mods.toml` 通过 |
+| 1.20.1 | 31s | `versions/1.20.1/build/libs/theaurorian-1.20.1-1.0.8.jar` | 18MB / 18,841,866 B | `0d092f8f488967ae4940d21a038d8bb98de654d6338c3505ca4e249f1e6f2c4b` | `META-INF/mods.toml` 通过 |
+| 1.21.1 | 19s | `versions/1.21.1/build/libs/theaurorian-1.21.1-1.0.8.jar` | 18MB / 18,785,405 B | `138e233c7badfd844e834f31907bc8ba6e3422524f4130b82e6000a4d4bac35d` | `META-INF/neoforge.mods.toml` 通过 |
 
-日志：`/tmp/aurorian-test-integration/build-all.log`（构建条目/耗时以 `stonecutter-skeleton.md` 的 2026-12-29 复测表为准）。
+日志：`/tmp/issue1-hollow-spawn-build.log`（2027-01-01 Hollow `checkSpawn` 改为地表条件后 clean build；节点日志 `/tmp/aurorian-single-source-build/<ver>.log`）。
 
 ### `scripts/verify-all.sh --all`
 
@@ -132,10 +132,10 @@ AURORIAN_VERIFY_LOG_DIR=/tmp/aurorian-single-source-verify \
 | JUnit（XML 统计） | 55 tests / 19 files，0 fail/error/skip | 57 / 20，0 fail | 53 / 19，0 fail |
 | `validateResources` | PASS，0 warning(s) | PASS，0 warning(s) | PASS，0 warning(s) |
 | layout 校验 | — | — | Runestone OK（20 templates）、Dungeon OK（Darkstone/Moon offsets） |
-| GameTest | 24/24 | 24/24 | 24/24 |
-| jar 校验 | entries=2205, dups=0, refmap 存在 | entries=2221, dups=0, refmap 存在 | entries=2255, dups=0（NeoForge 无 refmap） |
+| GameTest | 25/25 | 25/25 | 25/25 |
+| jar 校验 | entries=2239, dups=0, refmap 存在 | entries=2246, dups=0, refmap 存在 | entries=2281, dups=0（NeoForge 无 refmap） |
 
-日志：`/tmp/aurorian-single-source-verify/`（`<ver>-gradle.log`、`<ver>-gametest.log`、`jars.log`），完整输出 `/tmp/final-verify-all-2.log`。退出码 0，全部验证通过。
+日志：`/tmp/aurorian-single-source-verify/`（`<ver>-gradle.log`、`<ver>-gametest.log`、`jars.log`），完整输出 `/tmp/issue1-hollow-spawn-verify-all.log`。退出码 0，全部验证通过；本轮 `:test` 为 UP-TO-DATE（由本轮 clean build 执行并生成 XML，JUnit 统计与上表一致）。
 
 ## 已知遗留与“不宜再共用”说明
 

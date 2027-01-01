@@ -41,7 +41,10 @@ public class HollowEntity extends Zombie {
 
     @SuppressWarnings("deprecation")
     public static boolean checkSpawn(EntityType<HollowEntity> hollowEntityEntityType, ServerLevelAccessor serverLevelAccessor, MobSpawnType mobSpawnType, BlockPos pos, RandomSource randomSource) {
-        return pos.getY() < serverLevelAccessor.getSeaLevel() && checkMobSpawnRules(hollowEntityEntityType, serverLevelAccessor, mobSpawnType, pos, randomSource);
+        // 普通 Hollow 只在地表及以上且头顶可见天空时刷新；地下/不见天日由 Disturbed Hollow 占据
+        return pos.getY() >= serverLevelAccessor.getSeaLevel()
+                && serverLevelAccessor.canSeeSky(pos)
+                && checkMobSpawnRules(hollowEntityEntityType, serverLevelAccessor, mobSpawnType, pos, randomSource);
     }
 
     @Override

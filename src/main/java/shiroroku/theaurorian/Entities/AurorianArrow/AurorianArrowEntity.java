@@ -102,6 +102,8 @@ public class AurorianArrowEntity extends AbstractArrow {
 //?} else {
     protected ItemStack getDefaultPickupItem() {
 //?}
-        return new ItemStack(arrowItem);
+        // 1.21.1 的 AbstractArrow 字段初始化器会在子类构造器给 arrowItem 赋值之前调用本方法，
+        // 此时实例字段仍为 null；兜底返回 EMPTY，具体箭矢由子类用静态物品字段覆盖。
+        return arrowItem == null ? ItemStack.EMPTY : new ItemStack(arrowItem);
     }
 }

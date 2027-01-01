@@ -51,6 +51,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import org.jetbrains.annotations.Nullable;
 import shiroroku.theaurorian.Registry.BlockRegistry;
 import shiroroku.theaurorian.Registry.ItemRegistry;
 
@@ -221,12 +222,9 @@ public class DataGenBlocksLoot extends LootTableProvider {
             this.dropSelf(BlockRegistry.silentwood_log.get());
             this.dropSelf(BlockRegistry.silentwood_sapling.get());
             this.dropSelf(BlockRegistry.silentwood_stairs.get());
-//? if <1.21 {
-            this.add(BlockRegistry.weeping_willow_leaves.get(), leavesDrops(BlockRegistry.weeping_willow_leaves.get(), ItemRegistry.weeping_willow_sap.get()));
-//?} else {
-            this.add(BlockRegistry.weeping_willow_leaves.get(), leavesDrops(BlockRegistry.weeping_willow_leaves.get(), BlockRegistry.weeping_willow_sapling.get()));
-//?}
-            this.dropSelf(BlockRegistry.weeping_willow_log.get());
+            // 垂柳树叶：保留树苗掉落，并额外掉落树液；垂柳原木：保留原木自身，并额外掉落树液
+            this.add(BlockRegistry.weeping_willow_leaves.get(), leavesDrops(BlockRegistry.weeping_willow_leaves.get(), BlockRegistry.weeping_willow_sapling.get(), ItemRegistry.weeping_willow_sap.get()));
+            this.add(BlockRegistry.weeping_willow_log.get(), logWithSapDrop(BlockRegistry.weeping_willow_log.get()));
             this.dropSelf(BlockRegistry.weeping_willow_sapling.get());
             this.dropSelf(BlockRegistry.weeping_willow_stairs.get());
             this.dropSelf(BlockRegistry.aurorian_deepslate_wall.get());
@@ -289,19 +287,46 @@ public class DataGenBlocksLoot extends LootTableProvider {
 //?}
 
 //? if <1.21 {
+        // 垂柳树液基础掉率约 10%，沿用原版树叶/树苗的时运加成梯度
+        private static final float[] LEAVES_SAP_CHANCES = new float[]{0.1F, 0.125F, 0.16666667F, 0.2F};
+
         private Function<Block, LootTable.Builder> leavesDrops(Block leaves, ItemLike sapling) {
-            return block -> createSelfDropDispatchTable(leaves, HAS_SHEARS_OR_SILK_TOUCH,
-                    applyExplosionCondition(leaves, LootItem.lootTableItem(sapling))
-                            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.05F, 0.0625F, 0.083333336F, 0.1F)))
-                    .withPool(LootPool.lootPool()
+            return leavesDrops(leaves, sapling, null);
+        }
+
+        private Function<Block, LootTable.Builder> leavesDrops(Block leaves, ItemLike sapling, @Nullable ItemLike extraDrop) {
+            return block -> {
+                LootTable.Builder table = createSelfDropDispatchTable(leaves, HAS_SHEARS_OR_SILK_TOUCH,
+                        applyExplosionCondition(leaves, LootItem.lootTableItem(sapling))
+                                .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.05F, 0.0625F, 0.083333336F, 0.1F)))
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .when(HAS_NO_SHEARS_OR_SILK_TOUCH)
+                                .add(applyExplosionDecay(leaves, LootItem.lootTableItem(ItemRegistry.silentwood_stick.get())
+                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
+                                        .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F))));
+                if (extraDrop != null) {
+                    table.withPool(LootPool.lootPool()
                             .setRolls(ConstantValue.exactly(1.0F))
                             .when(HAS_NO_SHEARS_OR_SILK_TOUCH)
-                            .add(applyExplosionDecay(leaves, LootItem.lootTableItem(ItemRegistry.silentwood_stick.get())
-                                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
-                                    .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F))));
+                            .add(applyExplosionDecay(leaves, LootItem.lootTableItem(extraDrop))
+                                    .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, LEAVES_SAP_CHANCES))));
+                }
+                return table;
+            };
+        }
+
+        private Function<Block, LootTable.Builder> logWithSapDrop(Block log) {
+            return block -> createSingleItemTable(block)
+                    .withPool(LootPool.lootPool()
+                            .setRolls(ConstantValue.exactly(1.0F))
+                            .add(applyExplosionDecay(block, LootItem.lootTableItem(ItemRegistry.weeping_willow_sap.get()))
+                                    .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, LEAVES_SAP_CHANCES))));
         }
 //?} else {
         private static final float[] NORMAL_LEAVES_STICK_CHANCES = new float[]{0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
+        // 垂柳树液基础掉率约 10%，沿用原版树叶/树苗的时运加成梯度
+        private static final float[] NORMAL_LEAVES_SAP_CHANCES = new float[]{0.1F, 0.125F, 0.16666667F, 0.2F};
 
         /**
          * Same for leaves: shears or silk touch must also accept sickles.
@@ -318,8 +343,12 @@ public class DataGenBlocksLoot extends LootTableProvider {
          * HAS_SHEARS_OR_SILK_TOUCH condition.
          */
         private LootTable.Builder leavesDrops(Block pLeavesBlock, ItemLike pSaplingBlock) {
+            return leavesDrops(pLeavesBlock, pSaplingBlock, null);
+        }
+
+        private LootTable.Builder leavesDrops(Block pLeavesBlock, ItemLike pSaplingBlock, @Nullable ItemLike pExtraDrop) {
             HolderLookup.RegistryLookup<Enchantment> lookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
-            return this.createSilkTouchOrShearsDispatchTable(
+            LootTable.Builder table = this.createSilkTouchOrShearsDispatchTable(
                     pLeavesBlock,
                     this.applyExplosionCondition(pLeavesBlock, LootItem.lootTableItem(pSaplingBlock)
                             .when(BonusLevelTableCondition.bonusLevelFlatChance(lookup.getOrThrow(Enchantments.FORTUNE), NORMAL_LEAVES_SAPLING_CHANCES))))
@@ -328,6 +357,21 @@ public class DataGenBlocksLoot extends LootTableProvider {
                             .add(this.applyExplosionDecay(pLeavesBlock, LootItem.lootTableItem(Items.STICK)
                                     .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                                     .when(BonusLevelTableCondition.bonusLevelFlatChance(lookup.getOrThrow(Enchantments.FORTUNE), NORMAL_LEAVES_STICK_CHANCES))));
+            if (pExtraDrop != null) {
+                table.withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                        .when(this.HAS_NO_SHEARS_OR_SILK_TOUCH)
+                        .add(this.applyExplosionDecay(pLeavesBlock, LootItem.lootTableItem(pExtraDrop))
+                                .when(BonusLevelTableCondition.bonusLevelFlatChance(lookup.getOrThrow(Enchantments.FORTUNE), NORMAL_LEAVES_SAP_CHANCES))));
+            }
+            return table;
+        }
+
+        private LootTable.Builder logWithSapDrop(Block pLog) {
+            HolderLookup.RegistryLookup<Enchantment> lookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+            return this.createSingleItemTable(pLog)
+                    .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                            .add(this.applyExplosionDecay(pLog, LootItem.lootTableItem(ItemRegistry.weeping_willow_sap.get()))
+                                    .when(BonusLevelTableCondition.bonusLevelFlatChance(lookup.getOrThrow(Enchantments.FORTUNE), NORMAL_LEAVES_SAP_CHANCES))));
         }
 //?}
 
