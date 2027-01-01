@@ -115,9 +115,9 @@ bash scripts/verify-all.sh --all
 ```
 
 - `scripts/verify-content.py`：纯标准库、只读；检查三树 `validate_resources.py`、共享脚本 sha256、语言 key、归一化资源路径、blockstate/贴图 md5、结构 NBT 语义门禁、git 溯源与（可选）jar 元数据。允许差异逐条登记在 `scripts/verify-allowlist.json`（当前 159 条，无通配符）；未登记的新增差异会失败。
-- `scripts/verify-all.sh`：静态阶段始终执行；`--gradle` 显式运行 1.21.1 的 `validateDungeonLayout`，`--gametests` 自动写入 ignored 的 eula 并校验 `25 GAME TESTS COMPLETE` / `All 25 required tests passed`；所有 Gradle 调用串行前台执行。日志/报告默认在 `/tmp/aurorian-multiversion-verify/`，可用 `AURORIAN_VERIFY_LOG_DIR` 覆盖。
+- `scripts/verify-all.sh`：静态阶段始终执行；`--gradle` 显式运行 1.21.1 的 `validateDungeonLayout`，`--gametests` 自动写入 ignored 的 eula 并校验 `28 GAME TESTS COMPLETE` / `All 28 required tests passed`；所有 Gradle 调用串行前台执行。日志/报告默认在 `/tmp/aurorian-multiversion-verify/`，可用 `AURORIAN_VERIFY_LOG_DIR` 覆盖。
 - `scripts/build-all.sh` 构建成功后**默认**追加 `bash scripts/verify-all.sh --jars [选定版本...]`（静态 + jar 校验）。仅构建可加 `--skip-verify`；`--offline`、版本参数、`JAVA_HOME_*`、`AURORIAN_C2MEF_JAR` 等原有行为不变。
-- 当前实测（2026-12-31）：`--jars`、`--gradle`（JUnit 55/57/53 + validator 0 warning）与三版本 GameTest（各 25/25）均 PASS，`verify-all.sh --all` 退出码 0（静态校验 `--strict-allowlist` 159 条 / `used=159` / `unused=0` 为 2026-12-28 实测 PASS）；`build-all.sh 1.19.2 1.20.1` 与三版本 GameTest 的实测耗时、日志路径见 [`verification.md`](verification.md)。
+- 当前实测（2026-12-31）：`--jars`、`--gradle`（JUnit 55/57/53 + validator 0 warning）与三版本 GameTest（各 28/28）均 PASS，`verify-all.sh --all` 退出码 0（静态校验 `--strict-allowlist` 159 条 / `used=159` / `unused=0` 为 2026-12-28 实测 PASS）；`build-all.sh 1.19.2 1.20.1` 与三版本 GameTest 的实测耗时、日志路径见 [`verification.md`](verification.md)。
 - 旧线（1.19.2/1.20.1）不需要 1.21.1 专有的 `validate_runestone_layout.py`、`validate_dungeon_layout.py` 等脚本；不要直接复制到旧线（它们只适用于 1.21.1 的单数 `structure/` 布局）。
 
 ## 已知注意事项

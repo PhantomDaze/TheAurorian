@@ -29,7 +29,7 @@ The Aurorian is a Minecraft mod that adds a new dimension with new bosses, tools
 ```bash
 # Java 21（Gradle launcher；节点 toolchain 由 Gradle 选择）
 ./gradlew :1.21.1:test                 # datapack integrity + unit tests
-./gradlew :1.21.1:runGameTestServer    # 25 headless functional GameTests
+./gradlew :1.21.1:runGameTestServer    # 28 headless functional GameTests
 # Or use the unified scripts (serial, foreground):
 bash scripts/build-all.sh              # build 1.19.2 / 1.20.1 / 1.21.1
 bash scripts/verify-all.sh --all       # Gradle tests/validators + GameTest + jar check

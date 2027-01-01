@@ -132,7 +132,7 @@ AURORIAN_VERIFY_LOG_DIR=/tmp/aurorian-single-source-verify \
 | JUnit（XML 统计） | 55 tests / 19 files，0 fail/error/skip | 57 / 20，0 fail | 53 / 19，0 fail |
 | `validateResources` | PASS，0 warning(s) | PASS，0 warning(s) | PASS，0 warning(s) |
 | layout 校验 | — | — | Runestone OK（20 templates）、Dungeon OK（Darkstone/Moon offsets） |
-| GameTest | 25/25 | 25/25 | 25/25 |
+| GameTest | 28/28 | 28/28 | 28/28 |
 | jar 校验 | entries=2239, dups=0, refmap 存在 | entries=2246, dups=0, refmap 存在 | entries=2281, dups=0（NeoForge 无 refmap） |
 
 日志：`/tmp/aurorian-single-source-verify/`（`<ver>-gradle.log`、`<ver>-gametest.log`、`jars.log`），完整输出 `/tmp/issue1-hollow-spawn-verify-all.log`。退出码 0，全部验证通过；本轮 `:test` 为 UP-TO-DATE（由本轮 clean build 执行并生成 XML，JUnit 统计与上表一致）。

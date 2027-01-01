@@ -139,7 +139,7 @@ bash scripts/verify-all.sh --help
 - `--gametests`：串行运行 `./gradlew :<ver>:runGameTestServer --console=plain --no-parallel`；自动写入 ignored 的 `eula.txt`：
   - 1.19.2 / 1.20.1：`versions/<ver>/run/gametest/eula.txt`（节点项目 `gameTestServer` 运行目录配置）；
   - 1.21.1：`versions/1.21.1/run/eula.txt`（MDG 实测运行目录即 `versions/1.21.1/run`）。
-  - 校验退出码为 0 且日志含 `GAME TESTS COMPLETE` 与 `All 25 required tests passed`，并拒绝 `You need to agree to the EULA`、`required tests failed`、`Game test server crashed`。
+  - 校验退出码为 0 且日志含 `GAME TESTS COMPLETE` 与 `All 28 required tests passed`，并拒绝 `You need to agree to the EULA`、`required tests failed`、`Game test server crashed`。
 - `--jars`：使用内联 `python3` 检查各版本 `versions/<ver>/build/libs/theaurorian-<full_version>.jar`：存在、zip 完整、无重复条目、无 `.pyc`/`.pyo`/`__pycache__`、元数据路径正确（`META-INF/mods.toml` 或 `META-INF/neoforge.mods.toml`）、`modId="theaurorian"`、`version` 与 `full_version` 一致。不依赖已删除的 `verify-content.py` / allowlist。
 - 环境变量：`JAVA_HOME`（默认 `/usr/lib/jvm/java-21-openjdk`）、`AURORIAN_VERIFY_LOG_DIR`、`AURORIAN_C2MEF_JAR`。
 - 退出码：`0` 通过；`1` 检查/测试失败；`2` 参数错误。
@@ -220,7 +220,7 @@ bash scripts/verify-all.sh --help
 | `validateResources` | exit 0，`OK — full content validation passed (0 warning(s))` | 同左 | 同左 |
 | `validateRunestoneLayout` | — | — | `Runestone layout: OK (20 templates, upstream same-name, outward L-edges)` |
 | `validateDungeonLayout` | — | — | `Dungeon layout: OK (Darkstone/Moon upstream offsets, templates, and path records)` |
-| GameTest 耗时 / 结果 | 28s / 25/25 | 24s / 25/25 | 14s / 25/25（`IN 1.116 s`） |
+| GameTest 耗时 / 结果 | 28s / 28/28 | 24s / 28/28 | 14s / 28/28（`IN 1.116 s`） |
 | jar 校验 | entries=2239 dups=0 pyc=0 | entries=2246 dups=0 pyc=0 | entries=2281 dups=0 pyc=0 |
 
 - GameTest eula：1.19.2 / 1.20.1 位于 `versions/<ver>/run/gametest/eula.txt`；1.21.1 位于 `versions/1.21.1/run/eula.txt`（实测 MDG 运行目录为 `versions/1.21.1/run`）。

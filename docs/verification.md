@@ -3,7 +3,7 @@
 > - 旧 `scripts/verify-content.py` 与 `scripts/verify-allowlist.json` 已删除；jar 校验改由 `bash scripts/verify-all.sh --jars` 完成，资源校验由节点 `validateResources` 任务完成。
 > - 跨版本静态资源门禁已由新脚本 `scripts/validate_cross_version.py` + `scripts/cross_version_allowlist.json` 承担，通过 `bash scripts/verify-all.sh --static` 调用（固定覆盖 1.19.2/1.20.1/1.21.1 三版本）；旧 `verify-content.py` / `verify-allowlist.json` 流程不再适用（见下文 §1.5）。
 > - GameTest 工作目录在节点项目下：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/`，1.21.1 为 `versions/1.21.1/run/`（已实跑确认）。
-> - 文中测试计数（如 JUnit 38/40/36、GameTest 22）为历史快照；截至 2027-01-01 现行值为 JUnit 55/57/53、GameTest 25×3（2027-01-01 复测仍一致，见 `/tmp/issue1-hollow-spawn-verify-all.log`），下方 §2.1 “实测结果”为 2026-12-28 旧快照。
+> - 文中测试计数（如 JUnit 38/40/36、GameTest 22）为历史快照；截至 2027-01-02 现行值为 JUnit 55/57/53、GameTest 28×3（`b1b76edd` 新增 3 个 scrapper 回归 GameTest；2027-01-01 复测为 25×3，见 `/tmp/issue1-hollow-spawn-verify-all.log`），下方 §2.1 “实测结果”为 2026-12-28 旧快照。
 > - 2027-01-01 文档同步（最小更新）：新增 §1.5“跨版本静态资源门禁（--static）”；§2 按当前 `scripts/verify-all.sh` 语义改写（`--static`、`--all` 等价式、阶段顺序、默认模式、日志、节点命令前缀、eula 路径）；§3 按当前 `scripts/build-all.sh` 行为改写（不调用 `verify-all.sh`）。§1、§2.1、§4 为旧流程/旧布局历史记录。
 
 # 内容一致性验证与自动化测试流程
@@ -13,9 +13,9 @@
 
 | 版本 | 工程目录 | 默认 JDK | JUnit 基线 | GameTest 基线 |
 | --- | --- | --- | ---: | ---: |
-| 1.19.2 | `versions/1.19.2/` | `/usr/lib/jvm/zulu-17`（`JAVA_HOME_1192`） | 55 | 25 |
-| 1.20.1 | `versions/1.20.1/` | `/usr/lib/jvm/zulu-17`（`JAVA_HOME_1201`） | 57 | 25 |
-| 1.21.1 | 仓库根目录 | `/usr/lib/jvm/java-21-openjdk`（`JAVA_HOME_1211`） | 53 | 25 |
+| 1.19.2 | `versions/1.19.2/` | `/usr/lib/jvm/zulu-17`（`JAVA_HOME_1192`） | 55 | 28 |
+| 1.20.1 | `versions/1.20.1/` | `/usr/lib/jvm/zulu-17`（`JAVA_HOME_1201`） | 57 | 28 |
+| 1.21.1 | 仓库根目录 | `/usr/lib/jvm/java-21-openjdk`（`JAVA_HOME_1211`） | 53 | 28 |
 
 > 所有 Gradle 调用必须**串行、前台**执行：三个工程共享 `~/.gradle`，三个 `gradle.properties` 均为 `org.gradle.daemon=false`。
 > 不要使用 `nohup` / `&` / `setsid`，也不要同时运行多个版本。
@@ -153,7 +153,7 @@ bash scripts/verify-all.sh --help
 - `--gametests`：
   - 自动创建 ignored 的 eula 文件：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/eula.txt`，1.21.1 为 `versions/1.21.1/run/eula.txt`；写入 `eula=true`。
   - 命令（仓库根）：`JAVA_HOME=<...> ./gradlew :<ver>:runGameTestServer --console=plain --no-parallel`（选择 `--offline` 时追加 `--offline`）。
-  - 除 exit 0 外还校验日志包含 `GAME TESTS COMPLETE` 与 `All 25 required tests passed`，并拒绝 EULA 未接受/`required tests failed`/`Game test server crashed` 的假绿。
+  - 除 exit 0 外还校验日志包含 `GAME TESTS COMPLETE` 与 `All 28 required tests passed`，并拒绝 EULA 未接受/`required tests failed`/`Game test server crashed` 的假绿。
   - 工作目录：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/`；1.21.1 为 `versions/1.21.1/run/`（MDG 实测运行目录，所有 run 共用）。这些目录均被 `.gitignore` 忽略。
   - GameTestServer 不是 DedicatedServer，不监听服务端口；仍要求串行执行，避免共享世界/日志目录冲突，脚本不修改 `build.gradle`，也不改 `server.properties`。
 - `--jars`：使用内联 `python3` 检查各版本 jar（不依赖已删除的 `verify-content.py` / allowlist）：存在、zip 完整、无重复条目、无 `.pyc`/`.pyo`/`__pycache__`、元数据路径正确（`META-INF/mods.toml` / `META-INF/neoforge.mods.toml`）、`modId="theaurorian"`、`version` 与 `full_version` 一致。

@@ -39,7 +39,7 @@
 ```bash
 # Java 21（Gradle launcher；节点 toolchain 由 Gradle 选择）
 ./gradlew :1.21.1:test                 # 数据包完整性和单元测试
-./gradlew :1.21.1:runGameTestServer    # 25 个无头功能 GameTest
+./gradlew :1.21.1:runGameTestServer    # 28 个无头功能 GameTest
 # 或使用统一脚本（串行、前台）：
 bash scripts/build-all.sh              # 构建 1.19.2 / 1.20.1 / 1.21.1
 bash scripts/verify-all.sh --all       # Gradle 测试/validator + GameTest + jar 校验
