@@ -14,6 +14,7 @@ import net.minecraft.core.registries.Registries;
 //?}
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,6 +43,8 @@ import shiroroku.theaurorian.Blocks.BossSpawner.BossSpawnerBlockEntity;
 import shiroroku.theaurorian.Blocks.FogWallBlock;
 import shiroroku.theaurorian.Blocks.MoonlightForge.MoonlightForgeBlockEntity;
 import shiroroku.theaurorian.Blocks.Scrapper.ScrapperBlockEntity;
+import shiroroku.theaurorian.Blocks.Scrapper.ScrapperRecipe;
+import shiroroku.theaurorian.Config.CommonConfig;
 import shiroroku.theaurorian.Entities.AurorianArrow.CeruleanArrowEntity;
 import shiroroku.theaurorian.Entities.AurorianArrow.CrystalArrowEntity;
 import shiroroku.theaurorian.Items.Silentwood.SilentwoodPickaxe;
@@ -442,6 +445,149 @@ public class AurorianGameTests {
         int recipes = helper.getLevel().getRecipeManager().getAllRecipesFor(
                 shiroroku.theaurorian.Registry.RecipeRegistry.moonlight_forge.get()).size();
         GameTestUtil.assertTrue(helper, recipes >= 20, "MF recipes loaded: " + recipes);
+        helper.succeed();
+    }
+
+    // 模拟旧版存档：NBT 只有 crafting_progress，不包含 cachedRecipe（cachedRecipe 从未持久化）
+    private static void loadScrapperLegacyTag(GameTestHelper helper, ScrapperBlockEntity be, int progress) {
+        be.cachedRecipe = null;
+//? if <1.21 {
+        CompoundTag tag = be.getUpdateTag();
+//?} else {
+        CompoundTag tag = be.getUpdateTag(helper.getLevel().registryAccess());
+//?}
+        tag.putInt("crafting_progress", progress);
+//? if <1.21 {
+        be.load(tag);
+//?} else {
+        be.loadWithComponents(tag, helper.getLevel().registryAccess());
+//?}
+    }
+
+    @GameTest(template = PLATFORM, batch = "machines", timeoutTicks = 200)
+    public static void machines_scrapperNullRecipeProgressDoesNotCrash(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(5, 1, 5);
+        helper.setBlock(pos, BlockRegistry.scrapper.get());
+        helper.setBlock(pos.above(), Blocks.AIR);
+        ScrapperBlockEntity be = GameTestUtil.be(helper, pos, ScrapperBlockEntity.class);
+        be.getItemHandler().setStackInSlot(0, new ItemStack(BlockRegistry.crystal.get()));
+        // 暗石钥匙没有粉碎配方，可确保重置后不会自动重开制作
+        be.getItemHandler().setStackInSlot(1, new ItemStack(ItemRegistry.darkstone_key.get()));
+
+        // 1) 精确复现崩溃状态：cachedRecipe == null 且 craftingProgress >= craftingTime
+        be.cachedRecipe = null;
+        be.craftingProgress = 1000;
+        ScrapperBlockEntity.updateCraft(helper.getLevel(), helper.absolutePos(pos), helper.getBlockState(pos), be);
+        GameTestUtil.assertTrue(helper, be.craftingProgress == -1 && be.cachedRecipe == null,
+                "null recipe progress must reset to -1/null, got progress=" + be.craftingProgress + " recipe=" + be.cachedRecipe);
+
+        // 2) 旧版存档读档（只有 crafting_progress）：无匹配配方时必须重置，不抛异常
+        loadScrapperLegacyTag(helper, be, 1000);
+        GameTestUtil.assertTrue(helper, be.craftingProgress == -1 && be.cachedRecipe == null,
+                "legacy load without matching recipe must reset, got progress=" + be.craftingProgress);
+        ScrapperBlockEntity.updateCraft(helper.getLevel(), helper.absolutePos(pos), helper.getBlockState(pos), be);
+        GameTestUtil.assertTrue(helper, be.craftingProgress == -1 && be.cachedRecipe == null,
+                "tick after invalid legacy load must stay reset");
+
+        // 3) validateCachedRecipe 对 cachedRecipe == null 视为无效并重置
+        be.cachedRecipe = null;
+        be.craftingProgress = 240;
+        GameTestUtil.assertTrue(helper, be.validateCachedRecipe(), "validateCachedRecipe must report reset for null recipe");
+        GameTestUtil.assertTrue(helper, be.craftingProgress == -1 && be.cachedRecipe == null,
+                "validateCachedRecipe must reset to -1/null");
+
+        // 4) 真实服务端区块加载路径：load/loadAdditional 执行时 level 尚未附加（level == null）
+        ScrapperBlockEntity detached = new ScrapperBlockEntity(helper.absolutePos(pos), helper.getBlockState(pos));
+        //? if <1.21 {
+        CompoundTag detachedTag = detached.getUpdateTag();
+        //?} else {
+        CompoundTag detachedTag = detached.getUpdateTag(helper.getLevel().registryAccess());
+        //?}
+        detachedTag.putInt("crafting_progress", 1000);
+        //? if <1.21 {
+        detached.load(detachedTag);
+        //?} else {
+        detached.loadWithComponents(detachedTag, helper.getLevel().registryAccess());
+        //?}
+        GameTestUtil.assertTrue(helper, detached.getLevel() == null, "detached BE should have no level");
+        GameTestUtil.assertTrue(helper, detached.craftingProgress == -1 && detached.cachedRecipe == null,
+                "detached (level==null) legacy load must reset");
+        GameTestUtil.assertTrue(helper, detached.getCraftingTime(null) > 0, "detached getCraftingTime fallback");
+        detached.finishCraft(null);
+        ScrapperBlockEntity.updateCraft(helper.getLevel(), helper.absolutePos(pos), helper.getBlockState(pos), detached);
+        GameTestUtil.assertTrue(helper, detached.craftingProgress == -1 && detached.cachedRecipe == null,
+                "tick on detached legacy BE must stay reset");
+        helper.succeed();
+    }
+
+    @GameTest(template = PLATFORM, batch = "machines", timeoutTicks = 200)
+    public static void machines_scrapperLegacyProgressResumesAndProducesOutput(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(5, 1, 5);
+        helper.setBlock(pos, BlockRegistry.scrapper.get());
+        helper.setBlock(pos.above(), Blocks.AIR);
+        ScrapperBlockEntity be = GameTestUtil.be(helper, pos, ScrapperBlockEntity.class);
+        be.getItemHandler().setStackInSlot(0, new ItemStack(BlockRegistry.crystal.get()));
+        // aurorian_furnace 不可耐久（maxDamage == 0），粉碎产出 aurorian_cobblestone x5
+        be.getItemHandler().setStackInSlot(1, new ItemStack(BlockRegistry.aurorian_furnace.get()));
+
+        int time = CommonConfig.scrapper_base_craft_duration.get();
+        GameTestUtil.assertTrue(helper, time > 0, "scrapper base craft duration");
+        // 旧版存档只有 crafting_progress：已挂载世界时通过输入槽重解析配方并保留进度
+        loadScrapperLegacyTag(helper, be, time - 1);
+        GameTestUtil.assertTrue(helper, be.cachedRecipe instanceof ScrapperRecipe,
+                "legacy load should re-resolve scrapper recipe, got " + be.cachedRecipe);
+        GameTestUtil.assertEquals(helper, time - 1, be.craftingProgress, "progress preserved on legacy load");
+
+        // 再 tick 一次到达完成：非耐久输入必须产出输出并消耗输入/水晶
+        ScrapperBlockEntity.updateCraft(helper.getLevel(), helper.absolutePos(pos), helper.getBlockState(pos), be);
+        GameTestUtil.assertTrue(helper, be.craftingProgress == -1 && be.cachedRecipe == null,
+                "craft should finish and reset, got progress=" + be.craftingProgress);
+        GameTestUtil.assertTrue(helper, be.getItemHandler().getStackInSlot(0).isEmpty(), "crystal should be consumed");
+        GameTestUtil.assertTrue(helper, be.getItemHandler().getStackInSlot(1).isEmpty(), "input should be consumed");
+        ItemStack output = be.getItemHandler().getStackInSlot(2);
+        GameTestUtil.assertTrue(helper, output.is(BlockRegistry.aurorian_cobblestone.get().asItem()),
+                "unexpected scrapper output " + output);
+        GameTestUtil.assertEquals(helper, 5, output.getCount(), "scrapper output count");
+        helper.succeed();
+    }
+
+    @GameTest(template = PLATFORM, batch = "machines", timeoutTicks = 200)
+    public static void machines_scrapperNonDamageableInputProducesOutput(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(5, 1, 5);
+        helper.setBlock(pos, BlockRegistry.scrapper.get());
+        helper.setBlock(pos.above(), Blocks.AIR);
+        ScrapperBlockEntity be = GameTestUtil.be(helper, pos, ScrapperBlockEntity.class);
+        ItemStack furnaceStack = new ItemStack(BlockRegistry.aurorian_furnace.get());
+        GameTestUtil.assertEquals(helper, 0, furnaceStack.getMaxDamage(), "aurorian_furnace should be non-damageable");
+        be.getItemHandler().setStackInSlot(0, new ItemStack(BlockRegistry.crystal.get()));
+        be.getItemHandler().setStackInSlot(1, furnaceStack);
+
+        // 正常流程：tryStartCraft -> 剩余 1 tick -> updateCraft 完成
+        be.tryStartCraft();
+        GameTestUtil.assertTrue(helper, be.isCrafting() && be.cachedRecipe != null, "scrapper craft should start");
+        var recipe = be.cachedRecipe;
+        int time = be.getCraftingTime(be.cachedRecipe);
+        GameTestUtil.assertTrue(helper, time > 0, "scrapper crafting time");
+        be.craftingProgress = time - 1;
+        ScrapperBlockEntity.updateCraft(helper.getLevel(), helper.absolutePos(pos), helper.getBlockState(pos), be);
+        GameTestUtil.assertTrue(helper, be.craftingProgress == -1 && be.cachedRecipe == null, "craft should finish and reset");
+        GameTestUtil.assertTrue(helper, be.getItemHandler().getStackInSlot(0).isEmpty(), "crystal should be consumed");
+        GameTestUtil.assertTrue(helper, be.getItemHandler().getStackInSlot(1).isEmpty(), "input should be consumed");
+        ItemStack firstOutput = be.getItemHandler().getStackInSlot(2);
+        GameTestUtil.assertTrue(helper, firstOutput.is(BlockRegistry.aurorian_cobblestone.get().asItem()) && firstOutput.getCount() == 5,
+                "non-damageable input should produce 5 cobblestone, got " + firstOutput);
+
+        // 直接以 recipe 形参调用 finishCraft（cachedRecipe 字段为 null）：旧 1.19.2/1.20.1 使用字段会 NPE
+        be.getItemHandler().setStackInSlot(2, ItemStack.EMPTY);
+        be.getItemHandler().setStackInSlot(0, new ItemStack(BlockRegistry.crystal.get()));
+        be.getItemHandler().setStackInSlot(1, new ItemStack(BlockRegistry.aurorian_furnace.get()));
+        be.cachedRecipe = null;
+        be.finishCraft(recipe);
+        ItemStack secondOutput = be.getItemHandler().getStackInSlot(2);
+        GameTestUtil.assertTrue(helper, secondOutput.is(BlockRegistry.aurorian_cobblestone.get().asItem()) && secondOutput.getCount() == 5,
+                "finishCraft(recipe) must not depend on cachedRecipe field nor drop non-damageable output, got " + secondOutput);
+        GameTestUtil.assertTrue(helper, be.getItemHandler().getStackInSlot(0).isEmpty()
+                && be.getItemHandler().getStackInSlot(1).isEmpty(), "finishCraft should consume crystal and input");
         helper.succeed();
     }
 

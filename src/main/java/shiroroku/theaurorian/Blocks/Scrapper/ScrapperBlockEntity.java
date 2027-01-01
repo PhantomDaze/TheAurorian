@@ -80,13 +80,16 @@ public class ScrapperBlockEntity extends AbstractCrafterBlockEntity {
     @Override
 //? if <1.21 {
     public int getCraftingTime(Recipe<Container> cachedRecipe) {
-        return (int) (CommonConfig.scrapper_base_craft_duration.get() * (level.getBlockState(getBlockPos().above()).is(BlockRegistry.crystal.get()) ? CommonConfig.scrapper_crystal_speed_discount.get() : 1));
 //?} else {
     public int getCraftingTime(Recipe<RecipeInput> cachedRecipe) {
-        return (int) (CommonConfig.scrapper_base_craft_duration.get()
-                * (level.getBlockState(getBlockPos().above()).is(BlockRegistry.crystal.get())
-                ? CommonConfig.scrapper_crystal_speed_discount.get() : 1));
 //?}
+        // 实体尚未挂载世界（level == null）时按无水晶加速的默认基础时长处理，避免空指针与未加载配置访问
+        if (level == null) {
+            return CommonConfig.scrapper_base_craft_duration.getDefault();
+        }
+        boolean crystalAbove = level.getBlockState(getBlockPos().above()).is(BlockRegistry.crystal.get());
+        return (int) (CommonConfig.scrapper_base_craft_duration.get()
+                * (crystalAbove ? CommonConfig.scrapper_crystal_speed_discount.get() : 1));
     }
 
     @Override
@@ -138,12 +141,12 @@ public class ScrapperBlockEntity extends AbstractCrafterBlockEntity {
 //?} else {
     public void finishCraft(Recipe<RecipeInput> recipe) {
 //?}
+        if (level == null || recipe == null) {
+            return;
+        }
         ItemStack inputStack = getItemHandler().getStackInSlot(1);
-//? if <1.21 {
-        float discardChance = (float) inputStack.getDamageValue() / inputStack.getMaxDamage();
-//?} else {
+        // 非耐久物品 maxDamage 为 0，按 1 处理与 1.21.1 对齐，避免 0/0 产生 NaN
         float discardChance = (float) inputStack.getDamageValue() / Math.max(1, inputStack.getMaxDamage());
-//?}
         discardChance = discardChance < 0.25f ? 0 : discardChance;
 
         // shrink inputs, and insert outputs
@@ -151,20 +154,14 @@ public class ScrapperBlockEntity extends AbstractCrafterBlockEntity {
         getItemHandler().getStackInSlot(1).shrink(1);
         if (discardChance == 0 || !ModUtil.randomChanceOf(this.level.getRandom(), (double) discardChance)) {
 //? if 1.19.2 {
-            ModUtil.setAndMergeStack(getItemHandler(), 2, cachedRecipe.getResultItem());
-//?} else if 1.20.1 {
-            ModUtil.setAndMergeStack(getItemHandler(), 2, cachedRecipe.getResultItem(this.level.registryAccess()));
+            ModUtil.setAndMergeStack(getItemHandler(), 2, recipe.getResultItem());
 //?} else {
             ModUtil.setAndMergeStack(getItemHandler(), 2, recipe.getResultItem(this.level.registryAccess()));
 //?}
         }
 
-//? if <1.21 {
-        if(level.getBlockState(getBlockPos().above()).is(BlockRegistry.crystal.get()) && ModUtil.randomChanceOf(this.level.getRandom(), CommonConfig.scrapper_crystal_break_chance.get())){
-//?} else {
         if (level.getBlockState(getBlockPos().above()).is(BlockRegistry.crystal.get())
                 && ModUtil.randomChanceOf(this.level.getRandom(), CommonConfig.scrapper_crystal_break_chance.get())) {
-//?}
             level.destroyBlock(getBlockPos().above(), false);
         }
     }

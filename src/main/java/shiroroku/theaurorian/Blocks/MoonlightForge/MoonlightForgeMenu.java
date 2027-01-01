@@ -56,15 +56,11 @@ public class MoonlightForgeMenu extends AbstractModContainerMenu {
     }
 
     public float craftingProgress() {
-//? if <1.21 {
-        return (float) blockEntity.craftingProgress / blockEntity.getCraftingTime(blockEntity.cachedRecipe);
-//?} else {
-        if (blockEntity.cachedRecipe == null) {
+        if (blockEntity == null || blockEntity.cachedRecipe == null) {
             return 0;
         }
         int time = blockEntity.getCraftingTime(blockEntity.cachedRecipe);
-        return time == 0 ? 0 : (float) blockEntity.craftingProgress / time;
-//?}
+        return time <= 0 ? 0 : (float) blockEntity.craftingProgress / time;
     }
 
     public boolean isCrafting() {

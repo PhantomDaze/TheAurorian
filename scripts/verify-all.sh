@@ -52,7 +52,7 @@ usage() {
                    1.19.2/1.20.1: versions/<版本>/run/gametest/eula.txt
                    1.21.1:        versions/1.21.1/run/eula.txt
                    （1.21.1 实测 MDG 运行目录即 versions/1.21.1/run）
-                 校验 exit 0 且日志含 'GAME TESTS COMPLETE' 与 'All 25 required tests passed'，
+                 校验 exit 0 且日志含 'GAME TESTS COMPLETE' 与 'All 28 required tests passed'，
                  并拒绝 'You need to agree to the EULA' / 'required tests failed' / 'Game test server crashed'。
   --jars        用内联 python3 检查各版本 jar（不依赖旧 verify-content.py / allowlist）：
                  versions/<版本>/build/libs/theaurorian-<完整版本>.jar 存在、zip 完整、无重复条目、
@@ -485,8 +485,8 @@ if [ "$DO_GAMETESTS" -eq 1 ]; then
       echo "错误：$ver GameTest 日志缺少 'GAME TESTS COMPLETE'，详见：$log" >&2
       gametest_ok=0
     fi
-    if ! grep -Fq 'All 25 required tests passed' "$log"; then
-      echo "错误：$ver GameTest 日志缺少 'All 25 required tests passed'，详见：$log" >&2
+    if ! grep -Fq 'All 28 required tests passed' "$log"; then
+      echo "错误：$ver GameTest 日志缺少 'All 28 required tests passed'，详见：$log" >&2
       gametest_ok=0
     fi
     if grep -Eq 'required tests failed|Game test server crashed' "$log"; then
@@ -496,8 +496,8 @@ if [ "$DO_GAMETESTS" -eq 1 ]; then
     if [ "$gametest_ok" -ne 1 ]; then
       exit 1
     fi
-    echo ">>> $ver GameTest 通过（25/25），耗时 ${duration}s"
-    grep -E 'GAME TESTS COMPLETE|All 25 required tests passed' "$log" | tail -n 4 | sed 's/^/    日志：/'
+    echo ">>> $ver GameTest 通过（28/28），耗时 ${duration}s"
+    grep -E 'GAME TESTS COMPLETE|All 28 required tests passed' "$log" | tail -n 4 | sed 's/^/    日志：/'
   done
 fi
 

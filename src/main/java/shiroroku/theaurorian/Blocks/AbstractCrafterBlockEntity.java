@@ -117,9 +117,9 @@ public abstract class AbstractCrafterBlockEntity extends AbstractInventoryBlockE
         if (recipe.isEmpty()) {
             return;
         }
-        updateClient();
         cachedRecipe = recipe.get();
         craftingProgress = 0;
+        updateClient();
     }
 
     /**
@@ -131,15 +131,26 @@ public abstract class AbstractCrafterBlockEntity extends AbstractInventoryBlockE
             // if we are not crafting, try to craft every 1 second
             crafter.validateCachedRecipe();
             if (crafter.isCrafting()) {
+                // 防御：绝不让 cachedRecipe == null 的状态进入计时/完成路径
+                if (crafter.cachedRecipe == null) {
+                    crafter.resetCrafting();
+                    return;
+                }
                 crafter.craftingProgress++;
                 int craftingTime = crafter.getCraftingTime(crafter.cachedRecipe);
-                if (craftingTime == 0) {
+                if (craftingTime <= 0) {
                     crafter.resetCrafting();
+                    return;
                 }
                 if (crafter.craftingProgress >= craftingTime) {
                     // we check that our cached recipe still is valid
                     // and we only want the server to set stacks
                     if (crafter.validateCachedRecipe() || level.isClientSide) {
+                        return;
+                    }
+                    // 二次保护：validateCachedRecipe 之后仍必须持有有效配方，绝不以 null 调用 finishCraft
+                    if (crafter.cachedRecipe == null) {
+                        crafter.resetCrafting();
                         return;
                     }
                     crafter.finishCraft(crafter.cachedRecipe);
@@ -157,22 +168,29 @@ public abstract class AbstractCrafterBlockEntity extends AbstractInventoryBlockE
      * Checks if the cached recipe is still valid, if not then stop crafting, returns true if crafting was stopped
      */
     public boolean validateCachedRecipe() {
-        if (isCrafting() && cachedRecipe != null) {
-            if (isMissingPrerequisites() || !isRecipeValid(cachedRecipe)) {
-                resetCrafting();
-                return true;
-            }
+        if (!isCrafting()) {
+            cachedRecipe = null;
+            return false;
+        }
+        // 读档后 cachedRecipe 不会持久化；为空即视为无效并清理，避免 finishCraft 空指针
+        if (cachedRecipe == null) {
+            resetCrafting();
+            return true;
+        }
+        if (isMissingPrerequisites() || !isRecipeValid(cachedRecipe)) {
+            resetCrafting();
+            return true;
         }
         return false;
     }
 
 //? if <1.21 {
     private Optional<Recipe<Container>> tryGetRecipe() {
-        if (isMissingPrerequisites()) {
+        if (level == null || isMissingPrerequisites()) {
 //?} else {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private Optional<Recipe<RecipeInput>> tryGetRecipe() {
-        if (isMissingPrerequisites() || level == null) {
+        if (level == null || isMissingPrerequisites()) {
 //?}
             return Optional.empty();
         }
@@ -200,14 +218,33 @@ public abstract class AbstractCrafterBlockEntity extends AbstractInventoryBlockE
 //?} else {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 //?}
-        if (tag.contains("crafting_progress")) {
-            craftingProgress = tag.getInt("crafting_progress");
-        }
 //? if <1.21 {
         super.load(tag);
 //?} else {
         super.loadAdditional(tag, registries);
 //?}
+        if (tag.contains("crafting_progress")) {
+            craftingProgress = tag.getInt("crafting_progress");
+        }
+        restoreCachedRecipeAfterLoad();
+    }
+
+    /**
+     * 读档后 cachedRecipe 不会持久化（旧存档只有 crafting_progress）。
+     * 若存在制作进度，尝试用已加载的输入槽重新解析配方（tryGetRecipe 在 level 未就绪时返回 empty）；
+     * 无法解析时清理为未制作状态，避免 craftingProgress >= 0 且 cachedRecipe == null 进入 finishCraft。
+     */
+    private void restoreCachedRecipeAfterLoad() {
+        if (craftingProgress < 0) {
+            // 归一化非法负值，并清掉可能残留的旧配方（客户端 BE 会被数据包复用）
+            craftingProgress = -1;
+            cachedRecipe = null;
+            return;
+        }
+        cachedRecipe = tryGetRecipe().orElse(null);
+        if (cachedRecipe == null) {
+            craftingProgress = -1;
+        }
     }
 
     @Override

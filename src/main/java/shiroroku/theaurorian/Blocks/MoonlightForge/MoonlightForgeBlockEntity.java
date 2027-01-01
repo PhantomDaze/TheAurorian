@@ -71,13 +71,9 @@ public class MoonlightForgeBlockEntity extends AbstractCrafterBlockEntity {
     }
 
     public boolean canSeeMoon() {
-//? if <1.21 {
-        return level.canSeeSky(this.getBlockPos().above()) && (level.getTimeOfDay(1) > 0.25 && level.getTimeOfDay(1) < 0.75);
-//?} else {
         return level != null
                 && level.canSeeSky(this.getBlockPos().above())
                 && (level.getTimeOfDay(1) > 0.25 && level.getTimeOfDay(1) < 0.75);
-//?}
     }
 
     @Override
@@ -117,6 +113,9 @@ public class MoonlightForgeBlockEntity extends AbstractCrafterBlockEntity {
 //?} else {
     public void finishCraft(Recipe<RecipeInput> recipe) {
 //?}
+        if (level == null || recipe == null) {
+            return;
+        }
         getItemHandler().getStackInSlot(0).shrink(1);
         getItemHandler().getStackInSlot(1).shrink(1);
 //? if 1.19.2 {

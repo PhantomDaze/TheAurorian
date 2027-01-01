@@ -250,12 +250,9 @@ public abstract class AbstractInventoryBlockEntity extends BlockEntity {
     }
 
     public void updateClient() {
-//? if <1.21 {
-        level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 2);
-//?} else {
+        // level 尚未就绪（如读档/加载阶段）时不广播；与 1.21.1 原本的守卫对齐
         if (level != null) {
             level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 2);
         }
-//?}
     }
 }
