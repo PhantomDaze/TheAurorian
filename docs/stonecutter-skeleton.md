@@ -23,6 +23,8 @@ src/test/java/                      单源码共享测试（7 个文件：5 个�
 src/main/templates/META-INF/        mods.toml / neoforge.mods.toml 模板（Gradle expand）
 scripts/build-all.sh                根构建入口（唯一构建脚本）
 scripts/verify-all.sh               根验证入口（唯一验证脚本）
+scripts/validate_cross_version.py   跨版本静态资源门禁（由 verify-all.sh --static 调用）
+scripts/cross_version_allowlist.json 跨版本静态资源差异白名单（仅允许显式登记差异）
 ```
 
 ### 关键说明
@@ -34,8 +36,8 @@ scripts/verify-all.sh               根验证入口（唯一验证脚本）
 - **测试/校验物化工作区**：节点测试与 `validate_resources.py` / `validate_*_layout.py` 会读取相对项目根的 `src/main/java`（按版本激活的源码）、`src/main/resources`、`src/generated/resources`、`scripts/`。中央 `build.gradle` 注册 `prepareTestProject` 任务，在 `versions/<node>/build/testProject` 下生成只读工作区：资源/模板以符号链接指向节点与根模板，`scripts/` 复制为普通文件，源码从根单源码按当前节点版本剔除未激活分支（解析器支持嵌套条件与 `forge`/`neoforge` 常量）后生成，并原样收录节点本地 `src/main/java` 与 `src/test/java`（重复 FQN 直接报错）；`test`、`validateResources`、`validateRunestoneLayout`、`validateDungeonLayout` 的 `workingDir` 指向该目录。`runGameTestServer` 仍在节点目录下运行（1.19.2/1.20.1：`versions/<ver>/run/gametest`；1.21.1：`versions/1.21.1/run`）。
 - **Stonecutter 0.6.2 词法注意**：条件文件中的 Java 字符字面量 `'\\'`（转义反斜杠）会被预处理器误判注释边界，导致激活分支错误。`PortContentCategoriesTest` 中 3 处已改为等价的八进制字符字面量 `'\134'`（仍为 `char` 类型、语义完全一致）；新增条件文件时请避免 `'\\'`，改用 `"\\"`、`'\134'` 或 `(char) 92`。
 - **节点脚本适配**：`sync_structures.sh` 的 `upstream/` 路径已改为仓库根 `upstream/`；1.21.1 的 `run_structure_layout_test.sh` 已改为从仓库根调用 `./gradlew :1.21.1:runClientStructureLayout`（节点目录不再是独立 Gradle 工程）。
-- **根 `scripts/` 只保留两个入口**：`build-all.sh` 与 `verify-all.sh`（均保留可执行位）。
-- **已移除的旧文件**：根 `scripts/build-all-stonecutter.sh`（功能并入 `build-all.sh`）、`migrate_neoforge_imports.py`、`verify-content.py`、`verify-allowlist.json`，以及已复制到各节点的根验证/结构脚本 `validate_resources.py`、`validate_runestone_layout.py`、`validate_dungeon_layout.py`、`scan_structure_property_types.py`、`remap_structure_nbt.py`、`sync_structures.sh`、`prepare_structure_layout_test.sh`、`run_structure_layout_test.sh` 均已删除。旧的 `verify-content.py` / allowlist 跨树静态一致性流程不再适用；jar 校验改由 `scripts/verify-all.sh --jars` 完成。
+- **根 `scripts/` 包含两个入口脚本与跨版本静态门禁文件**：入口为 `build-all.sh` 与 `verify-all.sh`（均保留可执行位）；另有 `validate_cross_version.py`（只读、Python 3 标准库、不调用 Gradle）与 `cross_version_allowlist.json`（跨版本静态资源白名单），由 `verify-all.sh --static` 调用。
+- **已移除的旧文件**：根 `scripts/build-all-stonecutter.sh`（功能并入 `build-all.sh`）、`migrate_neoforge_imports.py`、`verify-content.py`、`verify-allowlist.json`，以及已复制到各节点的根验证/结构脚本 `validate_resources.py`、`validate_runestone_layout.py`、`validate_dungeon_layout.py`、`scan_structure_property_types.py`、`remap_structure_nbt.py`、`sync_structures.sh`、`prepare_structure_layout_test.sh`、`run_structure_layout_test.sh` 均已删除。旧 `verify-content.py` / `verify-allowlist.json` 面向旧独立工程树的跨树静态一致性流程不再适用；跨版本静态资源门禁改由新脚本 `scripts/validate_cross_version.py` + `scripts/cross_version_allowlist.json`（`scripts/verify-all.sh --static`）承担，jar 校验改由 `scripts/verify-all.sh --jars` 完成。
 - **`versions/1.20.1/libs/c2mef-0.2.0.jar`**：本地未跟踪依赖（1.20.1 dev runtime 需要，不随仓库分发，被 `.gitignore` 忽略），详见下文“1.20.1 本地依赖”。
 
 ## JDK 与 toolchain
@@ -117,16 +119,22 @@ bash scripts/build-all.sh --help
 
 ```bash
 bash scripts/verify-all.sh                 # 未指定阶段时默认执行 --gradle（会明确提示）
+bash scripts/verify-all.sh --static        # 跨版本静态资源门禁（固定 1.19.2/1.20.1/1.21.1 三版本，不调用 Gradle）
 bash scripts/verify-all.sh --gradle        # JUnit + validateResources（1.21.1 另加两个 layout 校验）
 bash scripts/verify-all.sh --gametests     # 三版本 GameTest
 bash scripts/verify-all.sh --jars          # 三版本 jar 校验（不调用 Gradle）
-bash scripts/verify-all.sh --all           # --gradle --gametests --jars
+bash scripts/verify-all.sh --all           # 等价于 --static --gradle --gametests --jars
 bash scripts/verify-all.sh --gradle --offline 1.20.1 1.21.1
 bash scripts/verify-all.sh --help
 ```
 
-- 阶段顺序固定：Gradle 测试/validator -> GameTest -> jar 校验；任一步失败即停止。版本参数可放在任意位置，默认 `1.19.2 1.20.1 1.21.1`，重复版本自动去重。
-- 日志目录：`AURORIAN_VERIFY_LOG_DIR`（默认 `/tmp/aurorian-single-source-verify`），输出 `<ver>-gradle.log`、`<ver>-gametest.log`、`jars.log`（同时 tee 到终端）。
+- 阶段顺序固定：跨版本静态校验（`--static`）-> Gradle 测试/validator -> GameTest -> jar 校验；任一步失败即停止。版本参数可放在任意位置，默认 `1.19.2 1.20.1 1.21.1`，重复版本自动去重；`--static` 固定覆盖 1.19.2/1.20.1/1.21.1 三版本，不受版本子集参数影响。
+- 默认模式不变：未指定阶段选项时仍只执行 `--gradle`（并明确提示）。`--all` 等价于 `--static --gradle --gametests --jars`。
+- 日志目录：`AURORIAN_VERIFY_LOG_DIR`（默认 `/tmp/aurorian-single-source-verify`），输出 `static.log`、`<ver>-gradle.log`、`<ver>-gametest.log`、`jars.log`（同时 tee 到终端）。
+- `--static`：调用 `python3 scripts/validate_cross_version.py`（只读、Python 3 标准库、不调用 Gradle，退出码 0/1/2），固定三版本执行跨版本静态资源门禁（检查项与基线详见 `docs/verification.md` 的“跨版本静态资源门禁（--static）”小节）：
+  - 三版本 `versions/<ver>/src/main/resources` 按类别 sha256 比较；只允许 `scripts/cross_version_allowlist.json` 中显式登记的差异（当前 19 个内容差异 + 8 个版本特有 + 27 个结构 NBT remap）；
+  - 节点主资源中已迁移 DataGen 类别无残留；生成资源（`versions/<ver>/src/generated/resources`）存在/最小数量、loot 无 `components` 坏谓词、generated `.cache` 新鲜度；
+  - 当前脚本基线：静态文件 635/641/640（1.19.2/1.20.1/1.21.1）；规范化后公共一致 589、白名单差异 46（19 内容 + 27 结构 remap）、版本特有 8；结构 61/61/61（34 同、27 remap）。新门禁实跑结果待后续补录。
 - `--gradle`：串行在仓库根运行 `./gradlew :<ver>:test :<ver>:validateResources`（1.21.1 追加 `:1.21.1:validateRunestoneLayout :1.21.1:validateDungeonLayout`）`--console=plain --no-parallel`；解析 `versions/<ver>/build/test-results/test/TEST-*.xml` 统计 `tests/failures/errors/skipped`，`failures/errors` 非 0 即失败；JUnit 测试数参考基线 **55 / 57 / 53** 仅提示、不作失败条件；validator 日志中的 `0 warning(s)` 也仅提示，以 Gradle 任务退出码为主。
 - `--gametests`：串行运行 `./gradlew :<ver>:runGameTestServer --console=plain --no-parallel`；自动写入 ignored 的 `eula.txt`：
   - 1.19.2 / 1.20.1：`versions/<ver>/run/gametest/eula.txt`（节点项目 `gameTestServer` 运行目录配置）；
@@ -179,9 +187,9 @@ bash scripts/verify-all.sh --help
 
 ## 旧流程迁移说明
 
-- 旧 `scripts/verify-content.py` 与 `scripts/verify-allowlist.json` 已删除：它们面向“三棵独立工程树 + 逐路径 allowlist”的旧布局，在单源码布局下不再适用。jar 校验由 `scripts/verify-all.sh --jars` 承担；资源校验由各节点 `validateResources`（内部调用 `versions/<node>/scripts/validate_resources.py`）承担；跨版本差异改由 Stonecutter 条件分支与节点本地资源直接表达。
+- 旧 `scripts/verify-content.py` 与 `scripts/verify-allowlist.json` 已删除：它们面向“三棵独立工程树 + 逐路径 allowlist”的旧布局，在单源码布局下不再适用。jar 校验由 `scripts/verify-all.sh --jars` 承担；节点内资源校验由各节点 `validateResources`（内部调用 `versions/<node>/scripts/validate_resources.py`）承担；跨版本静态资源门禁改由新脚本 `scripts/validate_cross_version.py` + `scripts/cross_version_allowlist.json`（`scripts/verify-all.sh --static`）承担；版本差异资源仍通过节点本地资源与 Stonecutter 条件分支表达。
 - 旧根脚本 `build-all-stonecutter.sh` 已并入 `scripts/build-all.sh`；旧根验证/结构脚本已删除，对应文件只保留在各节点的 `versions/<node>/scripts/` 下。
-- 旧 `docs/build-multiversion.md`、`docs/testing.md`、`docs/verification.md` 主体仅作历史参考，其顶部已标注过时并指向本文。
+- 旧 `docs/build-multiversion.md`、`docs/testing.md` 主体仅作历史参考；`docs/verification.md` 顶部已标注过时，其 §1.5 与 §2/§3 已按当前跨版本静态门禁和 `verify-all.sh` / `build-all.sh` 语义最小更新，其余主体为历史参考。
 
 ## 验证结果（阶段 2 实测，2026-12-28；2026-12-29 自动化测试扩展后复测；源码复用重构后的指标见 `docs/source-reuse.md`）
 
@@ -200,6 +208,8 @@ bash scripts/verify-all.sh --help
 - 三 jar 元数据校验通过：`modId="theaurorian"`，版本分别 `1.19.2-2.7.6` / `1.20.1-1.0.6` / `1.21.1-1.0.6`；新增 `moon_temple_stairs` loot 与 `keepers_amulet.desc` lang 后条目数为 2205/2221/2255。
 
 ### 2. `bash scripts/verify-all.sh --all`
+
+> 历史快照：本轮实测早于跨版本静态门禁（`--static`）接入，当时 `--all` 等价于 `--gradle --gametests --jars`。当前 `--all` 已等价于 `--static --gradle --gametests --jars`，新增首阶段 `static.log` 的实跑结果待验证（见 `docs/verification.md`）。
 
 2027-01-01 复测退出码 0，完整输出 `/tmp/issue1-hollow-spawn-verify-all.log`（对应 clean build 完整输出 `/tmp/issue1-hollow-spawn-build.log`，三版本耗时 31s/31s/19s、jar `2.7.8`/`1.0.8`/`1.0.8`，当前构建指标见 `docs/source-reuse.md`），明细日志 `/tmp/aurorian-single-source-verify/{<ver>-gradle,<ver>-gametest,jars}.log`。本轮 `:test` 为 UP-TO-DATE（由本轮 clean build 实际执行并生成 XML），XML 统计 JUnit 55/57/53（0 failures/errors/skipped），与基线一致。
 

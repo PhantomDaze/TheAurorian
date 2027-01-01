@@ -1,0 +1,29 @@
+{
+  "parent": "theaurorian:root",
+  "criteria": {
+    "inv": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "theaurorian:lockpicks"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.theaurorian.lockpicks.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "item": "theaurorian:lockpicks"
+    },
+    "title": {
+      "translate": "advancement.theaurorian.lockpicks.title"
+    }
+  }
+}

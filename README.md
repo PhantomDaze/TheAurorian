@@ -1,6 +1,6 @@
 # The Aurorian
 
-> **Port notice:** This repository is a community port maintained by **PhantomDaze**. I am the porter/maintainer, not the original author of The Aurorian. The original mod, code, assets, and designs belong to **Shiroroku (Elise)** and the original project contributors. Please see [`upstream/`](upstream/) and [`upstream/LICENSE.txt`](upstream/LICENSE.txt) for the upstream source and attribution.
+> **Port notice:** This repository is a community port maintained by **Coishi-C261**. I am the porter/maintainer, not the original author of The Aurorian. The original mod, code, assets, and designs belong to **Shiroroku (Elise)** and the original project contributors. Please see the [upstream repository](https://github.com/shiroroku/TheAurorian) and the [upstream `LICENSE.txt`](https://github.com/shiroroku/TheAurorian/blob/1.12.2/LICENSE.txt) for the upstream source and attribution. For feedback and bug reports about this port, please use the [issue tracker](https://github.com/PhantomDaze/TheAurorian/issues); the port's source code is hosted at [PhantomDaze/TheAurorian](https://github.com/PhantomDaze/TheAurorian).
 
 This port is based on the completed 1.19.2 → 1.20.1 content port (Phases 0–10 + G).  
 

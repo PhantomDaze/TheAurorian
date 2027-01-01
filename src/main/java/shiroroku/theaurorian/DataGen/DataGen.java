@@ -43,9 +43,17 @@ public class DataGen {
 //? if 1.19.2 {
         generator.addProvider(event.includeClient(), new DataGenBlocks(generator, event.getExistingFileHelper()));
         generator.addProvider(event.includeClient(), new DataGenItems(generator, event.getExistingFileHelper()));
+        generator.addProvider(event.includeClient(), new DataGenLanguage(generator, "en_us"));
+        generator.addProvider(event.includeClient(), new DataGenLanguage(generator, "es_es"));
+        generator.addProvider(event.includeClient(), new DataGenLanguage(generator, "zh_cn"));
         generator.addProvider(event.includeServer(), new DataGenItemsTags(generator, event.getExistingFileHelper()));
         generator.addProvider(event.includeServer(), new DataGenBlocksTags(generator, event.getExistingFileHelper()));
         generator.addProvider(event.includeServer(), new DataGenBlocksLoot(generator));
+        generator.addProvider(event.includeServer(), new DataGenLootTables(generator));
+        generator.addProvider(event.includeServer(), new DataGenEntityTypeTags(generator, event.getExistingFileHelper()));
+        generator.addProvider(event.includeServer(), new DataGenRecipes(generator));
+        generator.addProvider(event.includeServer(), new DataGenAdvancements(generator));
+        generator.addProvider(event.includeServer(), new DataGenWorldgen(generator));
 //?} else if 1.20.1 {
         PackOutput output = generator.getPackOutput();
         ExistingFileHelper helper = event.getExistingFileHelper();
@@ -53,10 +61,18 @@ public class DataGen {
 
         generator.addProvider(event.includeClient(), new DataGenBlocks(output, helper));
         generator.addProvider(event.includeClient(), new DataGenItems(output, helper));
+        generator.addProvider(event.includeClient(), new DataGenLanguage(output, "en_us"));
+        generator.addProvider(event.includeClient(), new DataGenLanguage(output, "es_es"));
+        generator.addProvider(event.includeClient(), new DataGenLanguage(output, "zh_cn"));
         DataGenBlocksTags blockTags = new DataGenBlocksTags(output, lookup, helper);
         generator.addProvider(event.includeServer(), blockTags);
         generator.addProvider(event.includeServer(), new DataGenItemsTags(output, lookup, blockTags.contentsGetter(), helper));
         generator.addProvider(event.includeServer(), new DataGenBlocksLoot(output));
+        generator.addProvider(event.includeServer(), new DataGenLootTables(output));
+        generator.addProvider(event.includeServer(), new DataGenEntityTypeTags(output, lookup, helper));
+        generator.addProvider(event.includeServer(), new DataGenRecipes(output));
+        generator.addProvider(event.includeServer(), new DataGenAdvancements(output));
+        generator.addProvider(event.includeServer(), new DataGenWorldgen(output));
 //?} else {
         PackOutput output = generator.getPackOutput();
         ExistingFileHelper helper = event.getExistingFileHelper();
@@ -64,10 +80,18 @@ public class DataGen {
 
         generator.addProvider(event.includeClient(), new DataGenBlocks(output, helper));
         generator.addProvider(event.includeClient(), new DataGenItems(output, helper));
+        generator.addProvider(event.includeClient(), new DataGenLanguage(output, "en_us"));
+        generator.addProvider(event.includeClient(), new DataGenLanguage(output, "es_es"));
+        generator.addProvider(event.includeClient(), new DataGenLanguage(output, "zh_cn"));
         DataGenBlocksTags blockTags = new DataGenBlocksTags(output, lookup, helper);
         generator.addProvider(event.includeServer(), blockTags);
         generator.addProvider(event.includeServer(), new DataGenItemsTags(output, lookup, blockTags.contentsGetter(), helper));
         generator.addProvider(event.includeServer(), new DataGenBlocksLoot(output, lookup));
+        generator.addProvider(event.includeServer(), new DataGenLootTables(output));
+        generator.addProvider(event.includeServer(), new DataGenEntityTypeTags(output, lookup, helper));
+        generator.addProvider(event.includeServer(), new DataGenRecipes(output));
+        generator.addProvider(event.includeServer(), new DataGenAdvancements(output));
+        generator.addProvider(event.includeServer(), new DataGenWorldgen(output));
 //?}
     }
 

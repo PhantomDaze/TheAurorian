@@ -1,7 +1,0 @@
-{
-  "type": "tconstruct:melting",
-  "ingredient": { "tag": "c:nuggets/moonstone" },
-  "result": { "amount": 111, "fluid": "theaurorian:molten_moonstone" },
-  "temperature": 800,
-  "time": 17
-}

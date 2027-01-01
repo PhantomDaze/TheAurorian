@@ -1,0 +1,10 @@
+{
+  "type": "theaurorian:scrapper",
+  "input": {
+    "item": "theaurorian:crystal_arrow"
+  },
+  "output": {
+    "count": 8,
+    "id": "theaurorian:umbra_scrap"
+  }
+}

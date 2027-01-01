@@ -1,0 +1,10 @@
+{
+  "type": "theaurorian:scrapper",
+  "input": {
+    "item": "theaurorian:moonstone_hoe"
+  },
+  "output": {
+    "count": 12,
+    "item": "theaurorian:moonstone_nugget"
+  }
+}

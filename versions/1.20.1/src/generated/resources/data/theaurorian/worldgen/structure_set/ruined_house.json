@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 4244241,
+    "separation": 6,
+    "spacing": 64
+  },
+  "structures": [
+    {
+      "structure": "theaurorian:ruined_house",
+      "weight": 1
+    }
+  ]
+}

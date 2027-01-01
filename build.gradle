@@ -149,7 +149,8 @@ sourceSets.main.resources {
     srcDir('src/generated/resources')
     srcDir(generateModMetadata)
     exclude('**/*.bbmodel')
-    exclude('src/generated/**/.cache')
+    // 排除 DataGen 缓存目录（模式相对 srcDir 根目录：.cache 与 .cache/**）
+    exclude('.cache', '.cache/**', '**/.cache', '**/.cache/**')
 }
 
 stonecutter {

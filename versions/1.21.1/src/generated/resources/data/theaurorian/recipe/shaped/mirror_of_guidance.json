@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": {
+      "item": "theaurorian:aurorian_portal_frame"
+    },
+    "S": {
+      "tag": "c:glass_blocks"
+    }
+  },
+  "pattern": [
+    " A ",
+    "ASA",
+    " A "
+  ],
+  "result": {
+    "id": "theaurorian:mirror_of_guidance"
+  }
+}

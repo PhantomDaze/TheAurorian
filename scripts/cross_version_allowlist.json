@@ -1,0 +1,928 @@
+{
+  "schema_version": 1,
+  "description": "跨版本静态资源一致性白名单（1.19.2 / 1.20.1 / 1.21.1）。本文件是允许差异的唯一来源：主资源逐路径登记内容差异、版本特有文件与结构 NBT remap 差异及预期 sha256；同时配置已迁移 DataGen 类别、生成资源最小阈值、loot 坏模式与必需文件、.cache 新鲜度策略。scripts/validate_cross_version.py 只读加载本文件并据此校验，不得在脚本中硬编码这些路径清单。",
+  "versions": [
+    "1.19.2",
+    "1.20.1",
+    "1.21.1"
+  ],
+  "structure": {
+    "description": "结构 NBT 目录、数量、相同数与已知 remap 差异；路径相对各版本结构目录，规范化时统一映射到 canonical_dir。",
+    "dir_by_version": {
+      "1.19.2": "data/theaurorian/structures",
+      "1.20.1": "data/theaurorian/structures",
+      "1.21.1": "data/theaurorian/structure"
+    },
+    "canonical_dir": "data/theaurorian/structure",
+    "expected_count": 61,
+    "expected_identical_count": 34,
+    "common_reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+    "allowed_differences": [
+      {
+        "path": "darkstone/darkstone_bossroom_back.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "f3dd712296794e27e419adc8d2b8f317aa05db61db84cd04003ed7e519bee557",
+          "1.20.1": "24d775a52c59463e674dd1cfd491f349ff66a6722bb73e7613a6154df26b1313",
+          "1.21.1": "d2c79b0ae7a298cfd89e0d95f5e6da6675a08666e828b06a2a0dfd4f3f4f1560"
+        }
+      },
+      {
+        "path": "darkstone/darkstone_corner.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "65885826249dd268e37162fd2b52002fac31d44d050ab02e3974cc988fda25ba",
+          "1.20.1": "786b1f76d93eb6aaaf5e3320550834deadb55f6859efcb33cf5ba420b7ddb59d",
+          "1.21.1": "151b8a6fe0a8a0b6c6a84e5482bb2e4bf003dd67650812f046071c335378f04f"
+        }
+      },
+      {
+        "path": "darkstone/darkstone_cross.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "84ae1f6212b077d22a9310443bbc17a6e60cdafd37cd78cea1c235b7b0b0b64c",
+          "1.20.1": "24c905e71c2356471d3ecb6d3e7661fab04693b566b06148c7e67989b9e3a55f",
+          "1.21.1": "fb0d73bb935a453f2a435d9e5a4e40d350baf7ee477a294f58a775bd847c717a"
+        }
+      },
+      {
+        "path": "darkstone/darkstone_end.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "353ae671b34c6a6d298ea46d66f5ed3174c30823d8726128831c1d292e7420b3",
+          "1.20.1": "8f61e8e505ed587b202e9b1f70d4d3134f0396d47263ffb14c3f0bf6db2f5c85",
+          "1.21.1": "f49fa7f7d1c755d8e2dc7cdf84ad6a640b29773005e746c02b54b6e614c466a8"
+        }
+      },
+      {
+        "path": "darkstone/darkstone_straight.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "f1803eeecce17aa74fb00081abe30d516663fa89243eb53176efded2c747a692",
+          "1.20.1": "242f0a4e93d8d15d8ae8e661e702b87f171e5ae471467d95af8d537c17e5aab1",
+          "1.21.1": "a7d0593926fce21dfeadad6e6f90b968683b0d69cc2fbd373e54390259ea0f0d"
+        }
+      },
+      {
+        "path": "darkstone/darkstone_straight_b.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "bcd011f58aba5c6277afe5966a52391cf899b3f7e81f3ea07bb3baf6edac52a6",
+          "1.20.1": "9c0a277e498a1557f1a4e12aae8432d621e1580b94b87045ef7522ee85770ed8",
+          "1.21.1": "38fa19530125a4a4571ce9d03845d691d19c48190bf1e6cf8a5800c4ce421d1f"
+        }
+      },
+      {
+        "path": "moontemple/moontemplev2_center.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "b8c7a85c79f2f7ea35137d6996feeae2f5c3e4fa7b79e8df04f10684a9b96525",
+          "1.20.1": "f2bf7788e4478cb590fdeae80ce5163e1c674595a3b7276637669fe97bf6c626",
+          "1.21.1": "34fc1d0681221e80a9f94e1da45054edf0ece6ecd9bb3f42208bda737f99f2f4"
+        }
+      },
+      {
+        "path": "moontemple/moontemplev2_left.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "12fd92c7d4423148c11c44d239c3c5b5ec6d1608349330f2f33db49606817db7",
+          "1.20.1": "0185ee98f50c333ab722f93f84ba167bec2e0616ac55434b69c4ab7dd8e96b2c",
+          "1.21.1": "bda0f86ec95911b518dc3235efffaa5ba24cb6dcbb082f9283d6903e38bc2353"
+        }
+      },
+      {
+        "path": "moontemple/moontemplev2_right.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "fe9e5d6e76bb16c67ea1accf2dfa9d8ddd7834b8a8fef2dfe11cb1cc14fc9e27",
+          "1.20.1": "28d44d46f96c5b2353c149e59f4b6d9841bb56f1ee5d284783e1079d72e06c1a",
+          "1.21.1": "7a7e23555dc969d01b9785bf2dbc57ad6723361fb9ed36c3ce5e56a735ad4743"
+        }
+      },
+      {
+        "path": "moontemple/moontemplev2_room.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "fef88d69e7a0a72a86d534bffd056fde02cfaa442e93b5970c7b9b89dd96efa3",
+          "1.20.1": "e7d61d55c7a3928a956ba4cd162d38a7ecbb126f2886aae0970d0c7ed5b6e2ff",
+          "1.21.1": "1e2e3612197e449f0a4f137b72fb73da1e9748db807cd71f1bf9d4b4d7d2fe5c"
+        }
+      },
+      {
+        "path": "ruins/graveyard.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "f7bfe73f1342514928d9122a9e9c8886d60c778eef06c7e651adad109081f8ae",
+          "1.20.1": "ef93a50a2fe20d4d03f55b9b3fff66b43879cb5cbbf9e49d1585f0b7fee0ca92",
+          "1.21.1": "3f6b4aa21be6893184259926b42da0ae041db8613183ea48e8212f6e0e442d20"
+        }
+      },
+      {
+        "path": "ruins/ruins_2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "f42a89622e92b566ad9b7762271eec867641369e776cdefe6fd26b5cae77b0b2",
+          "1.20.1": "d70d91b83b755fd82983cb0c9bb54c5c7a49946cbe88b654d383880f8cc195f6",
+          "1.21.1": "cab89189b3af0b134b64df4d49abcd2c036e41604a338808c527b047496f7c9a"
+        }
+      },
+      {
+        "path": "runestone/bottom.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "fa6d88915b20a0f2990456a34f8c5f3ecddc7f97b91515761fbc9043abc0e1b3",
+          "1.20.1": "54c8a781dd3001afe0f36da271f7cfb8af2d9d014b7f17a61fa4826ab83cd799",
+          "1.21.1": "134161fbde662d15111fb9698f99b3e6934cb40bcfc1af6dcd1ba30b2b283b8b"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_base_brv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "d6d70617dfed24d32e310bbcf783978b9808aebff4e563fc7755efe7ee9a2ec8",
+          "1.20.1": "60af352798785cb9c52df5632f6ec2ed91d7a189146efef1ece4a506fa3f423c",
+          "1.21.1": "47b02e581944c80b4a06233cdc18bbb81949053c48ac879230bdf0202964fbe0"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_base_tlv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "0132741ec092a142fe69792b2485ecdf739592cf2e85cfbbfcd8e6fde9383ed5",
+          "1.20.1": "60c324cd52dd385c5e5e239482cbbc844c283cde9a6d038c4b160dc4d11a0aa3",
+          "1.21.1": "e6ab1ad6b86fdb6cd815c371d294175ab220de53fe3165321c9ae6813d636aef"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_base_trv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "f7ef9f2add7368864cb25f318e0825bcb4a0d38d0e7a88da7288dde71678b882",
+          "1.20.1": "cc365caf877143cc4ae3e3ee2edc398984a6ea30c3cfe87bf2746df6ef0351fa",
+          "1.21.1": "b2157f621073e2332ecf39c13bd86a828d8b5e1ab67fb88c01900a982733d7ad"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_floor_2_blv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "99773a0c74fd5f8e204a663b4741cd3d2c0402b526284108c70c3c5b78aba666",
+          "1.20.1": "072320e6a4aa13c1da3a9239b8d8dcec4e38e476f01dc0628ba117cdfe6b039f",
+          "1.21.1": "51652df900b5d036aacae1d631711b6347140c16fd106f2558e8aa17303fc3df"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_floor_2_brv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "0218e944572bd1ebea1b73b4dcc915bd16e37a623d2ea47a7857eef781298ede",
+          "1.20.1": "69bbeea5b5fa58db3eaac31fd87971ad9a4679854881fcca76438725896531d3",
+          "1.21.1": "ecd3dc21a5c2499e8d99443fe6135691b8d2474aa7c4b80a3adf86749b883b44"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_floor_2_tlv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "22857e77956b3f83cfd33fb094ad49f7cc8b91e0c7a005d026a9e0adc33a6888",
+          "1.20.1": "18c891851f5baf5756f90d3f4e2d6861372b420a8edfb076c8855248a459b3c2",
+          "1.21.1": "bf96eb2f958609e8f020404139215220003f311a7c092fec1a1ecda41d02f7ed"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_floor_2_trv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "544fe4a7986e58fc270d95a1e1d0f7ff5b70d055c7b3bb043b9022cee5af6bb0",
+          "1.20.1": "1f5351a37a6f8b21de60928ec7dd6b1c29bb2657cbb178d0647c147a422e8f25",
+          "1.21.1": "bdc7ab0b63691f85a34adf3323d006bb8d7b25b8092505958d1434312bdebb0b"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_floor_blv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "6a781713f38a79fe577d8f9d1b23d7a304c8f9b989ed9f4093874bb88df3901b",
+          "1.20.1": "421e60fd8a0467f17cbec17b3f1c36690443c0ca02717cfbd4ef2b31429607d5",
+          "1.21.1": "704ff586d82174359b8276952d08dc343d41a6017e683e93349de58ee45ebb49"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_floor_brv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "5eafdd7d16c3e17d8ff6974145094a9ecb11ac6731ff8aa6b4851cf4ac3610e6",
+          "1.20.1": "1609ff5339e4fa2b2a2135dcaea78d1a671f95e11fc90db2e292d58c84aa4d8f",
+          "1.21.1": "d4aacaf2471a3c7409c283119765c258d2b958bfe70597437c1d574c6906eadc"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_floor_tlv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "890b4fcf975aaa5e82e668a04e52779a0b7c656a50a9a44f610a2ccbb9715ea3",
+          "1.20.1": "3a900291131203e732fe2bb8b7de24365be409547e3f307cc5756d5855320c1e",
+          "1.21.1": "fd6fcc92f9533e33ed14748eb6c6b3b5c392afc8a5ab79c836fd1f447ccffb11"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_floor_trv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "01f002ba639ee33e89e3d11dc9c64a8f3e2a79d9d2622ebd133012e9917475b2",
+          "1.20.1": "3a303d94a51251a726e4d627634bc71e2480d2bb8f139cd039c58e166cfddd6b",
+          "1.21.1": "c712cfd7bb5b18d19824b4d8fb93292a5e4e9b9f4ceb771c94cdcd135fdcf0af"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_top_blv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "61bf89bd01420c03820097777edeceb475acbbe185dbf84fcd1d4de4105f9a21",
+          "1.20.1": "b5e80842e8bef788acdd50c69473e51abd7916ee05a070a8fd8dc119ce2db2b3",
+          "1.21.1": "f72c8636d89f144858fc59d55a5aeb78376014df639ca69341875e427b46c5cb"
+        }
+      },
+      {
+        "path": "runestone/upstream_ref/runestonetower_top_brv2.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "a21411b04adfbc891a5e12138f5dadaee7666f316def1dfd73a39fe72ba75c12",
+          "1.20.1": "e10befb8a34f396143d4ec50bb5f24d65b6711d702b18eddc2b4a252be8d49c7",
+          "1.21.1": "6396f6c2cc65c60f6fdf878b93693998d18efe69663d63e26b30d6df5ed9848d"
+        }
+      },
+      {
+        "path": "umbratower/umbratower.nbt",
+        "versions": [
+          "1.19.2",
+          "1.20.1",
+          "1.21.1"
+        ],
+        "reason": "remap_structure_nbt.py 引起的已知版本 NBT remap 差异（结构 NBT 经 1.21 属性 remap 后逐版本字节不同但语义等价）",
+        "sha256": {
+          "1.19.2": "f3cc866ef5dff0bd19f0893efc6de1edd64007bbb36affad3c96aa30dd604731",
+          "1.20.1": "aa65ae04d85407407650bd15f049703de8b32868bf4630fe8ba73f7d171c83f0",
+          "1.21.1": "dcc808ac348a766b9091282804647186eed9639122febad9763d4f8d7804ad10"
+        }
+      }
+    ]
+  },
+  "allowed_content_differences": [
+    {
+      "path": "META-INF/accesstransformer.cfg",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "AT 版本差异：1.19.2 仅保留 SRG 名称 f_19819_；1.20.1 同时保留 mojmap portalEntrancePos 与 SRG 回退；1.21.1 的 portalEntrancePos 随 PortalProcessor 移除，仅保留注释占位",
+      "sha256": {
+        "1.19.2": "4be707acf9beffe193991a495cf5cfd1f8777aecaf26f9de29438b8b5f79b1c6",
+        "1.20.1": "f6e02436396945e04bae547546f5311821d564fe4393f04fa6821564df35207c",
+        "1.21.1": "32090c3bdfcd16f625627a00c35748927c7bab343f032d51412b9d9e4e0210ff"
+      }
+    },
+    {
+      "path": "assets/theaurorian/models/item/forgotton_sword.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.19.2 末尾换行差异；1.21.1 为 NeoForge：forge:separate_transforms -> neoforge:separate_transforms",
+      "sha256": {
+        "1.19.2": "6e3484986b0bd7046255450eb28e8c7f1067205c062cf958d04cf56e111567cc",
+        "1.20.1": "c31b59e5e74bd59b80c91ccf37726d9c8326212384cfa10724363de535d29519",
+        "1.21.1": "bac4a354845632e2a097ac5c43a6afcd21cdd045867047c2dcb040bb5994179b"
+      }
+    },
+    {
+      "path": "assets/theaurorian/models/item/molten_aurorian_steel_bucket.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21.1 loader/parent 由 forge 迁移为 neoforge（forge:fluid_container/forge:item/bucket -> neoforge:...）",
+      "sha256": {
+        "1.19.2": "055d8b3a95c2cc20e3aa9a4bde8e040518f28b51f2daa7407074482fa44b79c0",
+        "1.20.1": "055d8b3a95c2cc20e3aa9a4bde8e040518f28b51f2daa7407074482fa44b79c0",
+        "1.21.1": "6b2c9d3942d5a77738547f21cb24d45d7625177ff5847a0cd0c638d55d441ab4"
+      }
+    },
+    {
+      "path": "assets/theaurorian/models/item/molten_cerulean_bucket.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21.1 loader/parent 由 forge 迁移为 neoforge（forge:fluid_container/forge:item/bucket -> neoforge:...）",
+      "sha256": {
+        "1.19.2": "b76b00285adcb30bda0f24aef055e0a21875f25406f16de86d7f7a0dddd148ef",
+        "1.20.1": "b76b00285adcb30bda0f24aef055e0a21875f25406f16de86d7f7a0dddd148ef",
+        "1.21.1": "b56ee6911df0b6c83cdaa25766cca57ee6ed18da28b8b6fc7f579daa870fd218"
+      }
+    },
+    {
+      "path": "assets/theaurorian/models/item/molten_moonstone_bucket.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21.1 loader/parent 由 forge 迁移为 neoforge（forge:fluid_container/forge:item/bucket -> neoforge:...）",
+      "sha256": {
+        "1.19.2": "5c194a9432d30f098c5bb353f9aef629da4d6a4f10e457727dab73579a21a7c6",
+        "1.20.1": "5c194a9432d30f098c5bb353f9aef629da4d6a4f10e457727dab73579a21a7c6",
+        "1.21.1": "1f39c12935c7f6940b0bc76f1d19f85aa32f68c13b5e6e93e437b5bea963d566"
+      }
+    },
+    {
+      "path": "assets/theaurorian/models/item/theaurorianguide.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.20.1+ 增加 \"gui_light\": \"front\" 字段（1.19.2 无此字段）",
+      "sha256": {
+        "1.19.2": "39c7330766f12dd06e09a28b02708b7767fbb608dee1eb4e3dbf91b3a28d20db",
+        "1.20.1": "908a8765f4018200bea63dc493b86928805b23b3711302519055ada9377bbb10",
+        "1.21.1": "908a8765f4018200bea63dc493b86928805b23b3711302519055ada9377bbb10"
+      }
+    },
+    {
+      "path": "assets/theaurorian/models/item/umbra_greatsword.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.19.2 末尾换行差异；1.21.1 为 NeoForge：forge:separate_transforms -> neoforge:separate_transforms",
+      "sha256": {
+        "1.19.2": "ecec16f6290fd404045ca5fc311f12a394134e9a300186d0b2b84652caa9125b",
+        "1.20.1": "ad92b5e23b5695c965d4271a0752ba050592a8a0a6358f74ad32ba42dac2a1ec",
+        "1.21.1": "171a1cd8ab4e12b6c11ed85daca0cb9635d90bfbe57ab664700d8687f6efab44"
+      }
+    },
+    {
+      "path": "assets/theaurorian/patchouli_books/the_aurorian_guide/en_us/entries/aurorianbasics/1makingtheportal.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21 patchouli 配方页变更：第一页由 crafting 调整为 smelting 并改写文案以适配 1.21 配方 schema",
+      "sha256": {
+        "1.19.2": "d6664596ad225a791129e2b10d96417d4dbdeed27e5c91724b7ad71dad8659fb",
+        "1.20.1": "d6664596ad225a791129e2b10d96417d4dbdeed27e5c91724b7ad71dad8659fb",
+        "1.21.1": "c0c05184e15ebe5a5f9570ca501c28cf7572a67b4910bebd07a3a51630cd7075"
+      }
+    },
+    {
+      "path": "assets/theaurorian/patchouli_books/the_aurorian_guide/en_us/entries/aurorianbasics/5lootscrapping.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21 patchouli 配方页变更：smelting 页替换为 spotlight 配方说明以适配 1.21 配方 schema",
+      "sha256": {
+        "1.19.2": "7a1202a154228f8752fa87378bd68ad7fc0eb230d90c130643df82efbc6c92eb",
+        "1.20.1": "7a1202a154228f8752fa87378bd68ad7fc0eb230d90c130643df82efbc6c92eb",
+        "1.21.1": "e6dd7347134c481131c2d33ae5c0425c60b6db3fa89bfae25a61b1edd9660ae8"
+      }
+    },
+    {
+      "path": "assets/theaurorian/patchouli_books/the_aurorian_guide/zh_cn/entries/aurorianbasics/1makingtheportal.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21 patchouli 配方页变更：第一页由 crafting 调整为 smelting 并改写文案以适配 1.21 配方 schema",
+      "sha256": {
+        "1.19.2": "38b5f4c74f4f261b62335b77b0d58f8d616996839d6687695ac510ed229ceebe",
+        "1.20.1": "38b5f4c74f4f261b62335b77b0d58f8d616996839d6687695ac510ed229ceebe",
+        "1.21.1": "bbe361a76b384553e84a838517193336e5d718544a4dda9cd73e2a463376565b"
+      }
+    },
+    {
+      "path": "assets/theaurorian/patchouli_books/the_aurorian_guide/zh_cn/entries/aurorianbasics/5lootscrapping.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21 patchouli 配方页变更：smelting 页替换为 spotlight 配方说明以适配 1.21 配方 schema",
+      "sha256": {
+        "1.19.2": "f25a56d4753ea1bbb20a6574f5028f2118924678d5d0eede61c2adbde20e17c5",
+        "1.20.1": "f25a56d4753ea1bbb20a6574f5028f2118924678d5d0eede61c2adbde20e17c5",
+        "1.21.1": "8ce1a2c7cba91c7c15a038db503d42709e3b4c1f58c4f9b21034d331248d7dba"
+      }
+    },
+    {
+      "path": "assets/theaurorian/tinkering/materials/auroriansteel.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21.1 末尾多一个换行（1.19.2/1.20.1 无末尾换行，JSON 内容一致）",
+      "sha256": {
+        "1.19.2": "e6d03d45f4559b77c1bd5471420d7d09582f54f9576ecf678c13d57b3e17a1c7",
+        "1.20.1": "e6d03d45f4559b77c1bd5471420d7d09582f54f9576ecf678c13d57b3e17a1c7",
+        "1.21.1": "1c1d9e7ab4542e4c7d907aba5e28c425b4ce7b9e4e5ab2243c34300a8b6c9916"
+      }
+    },
+    {
+      "path": "assets/theaurorian/tinkering/materials/aurorianstone.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21.1 末尾多一个换行（1.19.2/1.20.1 无末尾换行，JSON 内容一致）",
+      "sha256": {
+        "1.19.2": "ff6eabbe788752e0bfb298ca1b79e47a7e1e7b1450310970c0d1e64cd78fb446",
+        "1.20.1": "ff6eabbe788752e0bfb298ca1b79e47a7e1e7b1450310970c0d1e64cd78fb446",
+        "1.21.1": "7c534852e779b00fe7667ab02cdf307a9232988276c4703141de79d4b81224b2"
+      }
+    },
+    {
+      "path": "assets/theaurorian/tinkering/materials/cerulean.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21.1 末尾多一个换行（1.19.2/1.20.1 无末尾换行，JSON 内容一致）",
+      "sha256": {
+        "1.19.2": "06131174e9deb91d4963cc4bba280cde9bc29be8da4584bd3228e8b4cfe41539",
+        "1.20.1": "06131174e9deb91d4963cc4bba280cde9bc29be8da4584bd3228e8b4cfe41539",
+        "1.21.1": "64686ac8dc54ef868a33e405682bfe047c859d764bd6bd7d45b3432d2602ae28"
+      }
+    },
+    {
+      "path": "assets/theaurorian/tinkering/materials/moonstone.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21.1 末尾多一个换行（1.19.2/1.20.1 无末尾换行，JSON 内容一致）",
+      "sha256": {
+        "1.19.2": "ad138e44c0cd617dd73b5e96f72b78cc26963479e085877a60fc9bc189891692",
+        "1.20.1": "ad138e44c0cd617dd73b5e96f72b78cc26963479e085877a60fc9bc189891692",
+        "1.21.1": "0a3d86e3bd7b7cb3afb8d156bf1d6ce7fd214cb9c17c1abdba26daf8da823703"
+      }
+    },
+    {
+      "path": "assets/theaurorian/tinkering/materials/silentwood.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.21.1 末尾多一个换行（1.19.2/1.20.1 无末尾换行，JSON 内容一致）",
+      "sha256": {
+        "1.19.2": "26ffd82559f397cfe56510adffabeb5bf556a82dfb0a537050da2788d77b7aaf",
+        "1.20.1": "26ffd82559f397cfe56510adffabeb5bf556a82dfb0a537050da2788d77b7aaf",
+        "1.21.1": "d683d9751dc89af66c0db47eb2b82a57958f510f556f8aa013915e2f55a5ea10"
+      }
+    },
+    {
+      "path": "data/theaurorian/patchouli_books/the_aurorian_guide/book.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.19 creative_tab 为 theaurorian；1.20.1/1.21.1 为 theaurorian:main",
+      "sha256": {
+        "1.19.2": "36bf5f06203131e7d4f4fe015bed1b565111cc594ff1f4146a774f104db19264",
+        "1.20.1": "80105331eaeeef5bc9740c186008d7861f1b31e81d90eb36cb08e638767de382",
+        "1.21.1": "80105331eaeeef5bc9740c186008d7861f1b31e81d90eb36cb08e638767de382"
+      }
+    },
+    {
+      "path": "pack.mcmeta",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "pack_format 随版本变化：1.19.2=8（forge:resource_pack_format=8、forge:data_pack_format=9）；1.20.1=15；1.21.1=34（supported_formats 34-48）",
+      "sha256": {
+        "1.19.2": "45d8e05b753fc07570297ae6613ab8b3976e2b47277fc224ed6aa5799f2e9a9f",
+        "1.20.1": "b9d166af8ede63ccd7a49445cf4f370067b328b93c62acaf61bd4ebb064ac8d2",
+        "1.21.1": "740f4f4b9599be7a4a8054b6e5b2cbfbb4a6e2378bb1c3a234282241e2922832"
+      }
+    },
+    {
+      "path": "theaurorian.mixins.json",
+      "versions": [
+        "1.19.2",
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "compatibilityLevel 差异：1.19.2/1.20.1 为 JAVA_8，1.21.1 为 JAVA_21（1.21.1 另多末尾换行）",
+      "sha256": {
+        "1.19.2": "377b3025d1927abba556687b09dc0b2625917e468e355b12956196aeadcfb3cd",
+        "1.20.1": "377b3025d1927abba556687b09dc0b2625917e468e355b12956196aeadcfb3cd",
+        "1.21.1": "1f8e8dd443e2bd83cef4ace5eabb00e629564697334086eaec04c7be06082f93"
+      }
+    }
+  ],
+  "allowed_version_specific": [
+    {
+      "path": "assets/theaurorian/atlases/blocks.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.20.1+ 图集配置（1.19.2 无 atlases 目录）；1.20.1 与 1.21.1 逐字节一致",
+      "sha256": {
+        "1.20.1": "60099f96052b416df56e2328aa00bc3f33d60e17cac8cb09d372941681d6b0c9",
+        "1.21.1": "60099f96052b416df56e2328aa00bc3f33d60e17cac8cb09d372941681d6b0c9"
+      }
+    },
+    {
+      "path": "assets/theaurorian/textures/block/aurorian_grass_light_side.png",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.20.1+ 使用的方块贴图（1.19.2 无此贴图）；1.20.1 与 1.21.1 逐字节一致",
+      "sha256": {
+        "1.20.1": "efda591ee880d240206bd075e650090a343b3e8ee23cf734a324cd3535cb565c",
+        "1.21.1": "efda591ee880d240206bd075e650090a343b3e8ee23cf734a324cd3535cb565c"
+      }
+    },
+    {
+      "path": "assets/theaurorian/textures/entity/aurorian_sheep.png",
+      "versions": [
+        "1.20.1"
+      ],
+      "reason": "仅 1.20.1 使用的羊实体贴图（旧线 1.20.1 渲染需要，1.19.2/1.21.1 不需要）",
+      "sha256": {
+        "1.20.1": "192dc1036e41f1b43fc504e0a3738570f15b1d15d28ba963bf3fe636956dbff1"
+      }
+    },
+    {
+      "path": "assets/theaurorian/textures/entity/aurorian_sheep_fur.png",
+      "versions": [
+        "1.20.1"
+      ],
+      "reason": "仅 1.20.1 使用的羊羊毛实体贴图（旧线 1.20.1 渲染需要，1.19.2/1.21.1 不需要）",
+      "sha256": {
+        "1.20.1": "8b68443a098a6218dac0544ae16a9ca0c141088b78c3e71c34d270c4223981bf"
+      }
+    },
+    {
+      "path": "assets/theaurorian/textures/models/armor/aurorianslimeboots.png",
+      "versions": [
+        "1.20.1"
+      ],
+      "reason": "仅 1.20.1 使用的盔甲层贴图（1.19.2/1.21.1 未引用该贴图）",
+      "sha256": {
+        "1.20.1": "f6a9bb403a4dad27bc205c2919b1508e9c81c1662f6abb1df87d13600c8325bf"
+      }
+    },
+    {
+      "path": "data/theaurorian/curios/slots/necklace.json",
+      "versions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "reason": "1.20.1+ Curios 项链槽位声明（1.19.2 无槽位定义）；1.20.1 与 1.21.1 逐字节一致",
+      "sha256": {
+        "1.20.1": "68cbaf5c4fa8ef11becf52f59b8c803074618f999ad2889a9cdcdfd947557267",
+        "1.21.1": "68cbaf5c4fa8ef11becf52f59b8c803074618f999ad2889a9cdcdfd947557267"
+      }
+    },
+    {
+      "path": "data/theaurorian/enchantment/lightning.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "reason": "1.21 数据驱动附魔定义（仅 1.21.1 存在 enchantment 目录）",
+      "sha256": {
+        "1.21.1": "73a9bc70606da758fa8bde4a893c638475c547778f5676d801776648b518e031"
+      }
+    },
+    {
+      "path": "data/theaurorian/enchantment/lightning_resistance.json",
+      "versions": [
+        "1.21.1"
+      ],
+      "reason": "1.21 数据驱动附魔定义（仅 1.21.1 存在 enchantment 目录）",
+      "sha256": {
+        "1.21.1": "3d5fef2c007535ec180d1667e69fe9c67a2a4b9501e83e7c87a7d80d4ac6ad34"
+      }
+    }
+  ],
+  "migrated_categories": {
+    "description": "已迁移到 DataGen 的类别：在 versions/<ver>/src/main/resources 中不得残留任何文件（按路径分段精确匹配，任意命名空间）。不扫描根 src/main/resources。",
+    "data_segments": [
+      "recipe",
+      "recipes",
+      "loot_table",
+      "loot_tables",
+      "tags",
+      "advancement",
+      "advancements",
+      "worldgen",
+      "dimension",
+      "dimension_type"
+    ],
+    "asset_segments": [
+      "lang"
+    ]
+  },
+  "generated": {
+    "description": "生成资源（versions/<ver>/src/generated/resources）检查：存在性、非空、最小数量阈值、JSON 可解析、lang key、loot 坏模式、.cache 新鲜度。阈值均为最小下限（允许正常新增，不等于硬性相等）。",
+    "min_total_non_cache_files": {
+      "1.19.2": 1081,
+      "1.20.1": 1068,
+      "1.21.1": 1070
+    },
+    "json_parse_extensions": [
+      ".json"
+    ],
+    "categories": [
+      {
+        "name": "recipes",
+        "kind": "data",
+        "segments": [
+          "recipe",
+          "recipes"
+        ],
+        "min_by_version": {
+          "1.19.2": 274,
+          "1.20.1": 274,
+          "1.21.1": 248
+        }
+      },
+      {
+        "name": "loot",
+        "kind": "data",
+        "segments": [
+          "loot_table",
+          "loot_tables"
+        ],
+        "min_by_version": {
+          "1.19.2": 127,
+          "1.20.1": 127,
+          "1.21.1": 130
+        }
+      },
+      {
+        "name": "tags",
+        "kind": "data",
+        "segments": [
+          "tags"
+        ],
+        "min_by_version": {
+          "1.19.2": 144,
+          "1.20.1": 130,
+          "1.21.1": 156
+        }
+      },
+      {
+        "name": "advancements",
+        "kind": "data",
+        "segments": [
+          "advancement",
+          "advancements"
+        ],
+        "min_by_version": {
+          "1.19.2": 15,
+          "1.20.1": 15,
+          "1.21.1": 15
+        }
+      },
+      {
+        "name": "worldgen",
+        "kind": "data",
+        "segments": [
+          "worldgen"
+        ],
+        "min_by_version": {
+          "1.19.2": 51,
+          "1.20.1": 52,
+          "1.21.1": 51
+        }
+      },
+      {
+        "name": "dimension",
+        "kind": "data",
+        "segments": [
+          "dimension"
+        ],
+        "min_by_version": {
+          "1.19.2": 1,
+          "1.20.1": 1,
+          "1.21.1": 1
+        }
+      },
+      {
+        "name": "dimension_type",
+        "kind": "data",
+        "segments": [
+          "dimension_type"
+        ],
+        "min_by_version": {
+          "1.19.2": 1,
+          "1.20.1": 1,
+          "1.21.1": 1
+        }
+      },
+      {
+        "name": "lang",
+        "kind": "assets",
+        "segments": [
+          "lang"
+        ],
+        "min_by_version": {
+          "1.19.2": 3,
+          "1.20.1": 3,
+          "1.21.1": 3
+        }
+      }
+    ],
+    "lang": {
+      "description": "语言文件必须存在且为非空 JSON 对象；en_us key 数不得低于最小阈值。",
+      "dir": "assets/theaurorian/lang",
+      "required_files": [
+        "en_us.json",
+        "es_es.json",
+        "zh_cn.json"
+      ],
+      "min_keys": {
+        "en_us.json": 419
+      }
+    },
+    "loot": {
+      "description": "仅对 loot 表 JSON 递归检查禁止键（recipe 中的 components 合法，不检查）。",
+      "category": "loot",
+      "forbidden_keys": [
+        "components"
+      ],
+      "required_files": {
+        "1.19.2": [
+          "data/theaurorian/loot_tables/entities/aurorian_sheep.json"
+        ],
+        "1.20.1": [
+          "data/theaurorian/loot_tables/entities/aurorian_sheep.json"
+        ],
+        "1.21.1": [
+          "data/theaurorian/loot_table/entities/aurorian_sheep.json"
+        ]
+      }
+    },
+    "cache": {
+      "description": "Gradle 生成缓存新鲜度：跳过首行 // 头部；每行要求 40 位 hex SHA-1 + 空格 + 相对 generated/resources 路径；校验路径存在、SHA-1 匹配、所有非 .cache 生成文件均被覆盖。cache 文件名不作为内容 hash 校验。",
+      "dir": ".cache",
+      "header_prefix": "//",
+      "min_files_by_version": {
+        "1.19.2": 13,
+        "1.20.1": 13,
+        "1.21.1": 13
+      },
+      "require_coverage": true
+    }
+  }
+}

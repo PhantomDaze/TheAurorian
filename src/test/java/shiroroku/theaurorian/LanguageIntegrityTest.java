@@ -23,13 +23,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class LanguageIntegrityTest {
 
     private static final Path ROOT = projectRoot();
-    private static final Path LANG_DIR = ROOT.resolve("src/main/resources/assets/theaurorian/lang");
+    private static final Path MAIN = ROOT.resolve("src/main/resources");
+    private static final Path GEN = ROOT.resolve("src/generated/resources");
     private static final List<String> LOCALES = List.of("en_us", "zh_cn", "es_es");
 
     @Test
     void languageValuesAreNonBlankStrings() throws Exception {
+        // en_us 作为三语种键集基准；精确 419 键与键集一致由本测试统一把关。
+        JsonObject en = readObject(langPath("en_us"));
         for (String locale : LOCALES) {
-            Path path = LANG_DIR.resolve(locale + ".json");
+            Path path = langPath(locale);
             JsonObject lang = readObject(path);
             List<String> invalid = new ArrayList<>();
             for (String key : lang.keySet()) {
@@ -46,6 +49,10 @@ class LanguageIntegrityTest {
             if ("en_us".equals(locale)) {
                 assertTrue(lang.size() >= 350,
                         path + " should contain at least 350 keys, found " + lang.size());
+                assertEquals(419, lang.size(),
+                        path + " should contain exactly 419 keys, found " + lang.size());
+            } else {
+                assertEquals(en.keySet(), lang.keySet(), path + " key set differs from en_us");
             }
         }
     }
@@ -54,7 +61,7 @@ class LanguageIntegrityTest {
     void keepersAmuletDescriptionPresentInEveryLocale() throws Exception {
         String key = "item.theaurorian.keepers_amulet.desc";
         for (String locale : LOCALES) {
-            Path path = LANG_DIR.resolve(locale + ".json");
+            Path path = langPath(locale);
             JsonObject lang = readObject(path);
             assertTrue(lang.has(key), path + " is missing key " + key);
             JsonElement element = lang.get(key);
@@ -67,7 +74,7 @@ class LanguageIntegrityTest {
 
     @Test
     void itemGroupTranslationsExistInEveryLocale() throws Exception {
-        Path enPath = LANG_DIR.resolve("en_us.json");
+        Path enPath = langPath("en_us");
         JsonObject en = readObject(enPath);
         List<String> groupKeys = en.keySet().stream()
                 .filter(key -> key.startsWith("itemGroup."))
@@ -75,12 +82,19 @@ class LanguageIntegrityTest {
                 .toList();
         assertFalse(groupKeys.isEmpty(), enPath + " has no itemGroup.* translation keys");
         for (String locale : LOCALES) {
-            Path path = LANG_DIR.resolve(locale + ".json");
+            Path path = langPath(locale);
             JsonObject lang = readObject(path);
             for (String key : groupKeys) {
                 assertTrue(lang.has(key), path + " is missing key " + key + " present in " + enPath);
             }
         }
+    }
+
+    /** 语言文件路径：datagen 生成物(GEN)优先，不存在时回退静态资源(MAIN)。 */
+    private static Path langPath(String locale) {
+        String rel = "assets/theaurorian/lang/" + locale + ".json";
+        Path gen = GEN.resolve(rel);
+        return Files.isRegularFile(gen) ? gen : MAIN.resolve(rel);
     }
 
     private static JsonObject readObject(Path path) throws IOException {

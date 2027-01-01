@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": {
+      "item": "theaurorian:moon_gem"
+    },
+    "I": {
+      "item": "theaurorian:silentwood_stick"
+    }
+  },
+  "pattern": [
+    "C",
+    "I"
+  ],
+  "result": {
+    "count": 4,
+    "item": "theaurorian:moon_torch"
+  }
+}

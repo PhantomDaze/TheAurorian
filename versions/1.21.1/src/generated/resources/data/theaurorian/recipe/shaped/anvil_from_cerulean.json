@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "#": {
+      "item": "theaurorian:cerulean_block"
+    },
+    "I": {
+      "item": "theaurorian:cerulean_ingot"
+    }
+  },
+  "pattern": [
+    "###",
+    " I ",
+    "III"
+  ],
+  "result": {
+    "id": "minecraft:anvil"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "theaurorian:geologist",
+  "criteria": {
+    "inv": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "theaurorian:aurorianite_ingot",
+              "theaurorian:crystalline_ingot",
+              "theaurorian:umbra_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.theaurorian.scrapper.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "theaurorian:aurorianite_ingot"
+    },
+    "title": {
+      "translate": "advancement.theaurorian.scrapper.title"
+    }
+  }
+}

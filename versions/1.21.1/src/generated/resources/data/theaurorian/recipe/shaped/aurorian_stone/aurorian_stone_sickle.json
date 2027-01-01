@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": {
+      "tag": "theaurorian:aurorian_stones"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    }
+  },
+  "pattern": [
+    "III",
+    "I S",
+    "  S"
+  ],
+  "result": {
+    "id": "theaurorian:aurorian_stone_sickle"
+  }
+}

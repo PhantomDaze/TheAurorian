@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": {
+      "item": "theaurorian:cerulean_ingot"
+    },
+    "S": {
+      "tag": "forge:rods/wooden"
+    }
+  },
+  "pattern": [
+    "I I",
+    "SS ",
+    "SSI"
+  ],
+  "result": {
+    "item": "theaurorian:lockpicks"
+  }
+}

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Stonecutter 单源码多版本自动化验证入口：串行（前台）运行节点版 Gradle 测试/validator、GameTest 与 jar 校验。
+# Stonecutter 单源码多版本自动化验证入口：串行（前台）运行跨版本静态校验、节点版 Gradle 测试/validator、GameTest 与 jar 校验。
 # 所有 Gradle 任务均从仓库根以 :<版本>:<task> 调用；禁止后台/并发。
-# 用法：bash scripts/verify-all.sh [--gradle] [--gametests] [--jars] [--all] [--offline] [版本...]
+# 跨版本静态校验（--static）固定覆盖 1.19.2/1.20.1/1.21.1 三版本，不依赖 Gradle/JDK/c2mef。
+# 用法：bash scripts/verify-all.sh [--static] [--gradle] [--gametests] [--jars] [--all] [--offline] [版本...]
 set -euo pipefail
 
 # 由脚本自身位置推导仓库根目录
@@ -23,13 +24,18 @@ C2MEF_LOCAL_COPY_HINT="/opt/DEV/MDEV/minecraft-mods/aurorian/TheAurorian-1.20.1f
 
 usage() {
   cat <<'USAGE'
-用法：bash scripts/verify-all.sh [--gradle] [--gametests] [--jars] [--all] [--offline] [版本...]
+用法：bash scripts/verify-all.sh [--static] [--gradle] [--gametests] [--jars] [--all] [--offline] [版本...]
 
 串行（前台阻塞）运行 TheAurorian Stonecutter 节点版跨版本验证。
 不指定任何阶段选项时默认执行 --gradle（JUnit 测试 + validateResources），并在输出中明确提示。
-阶段顺序固定：Gradle 测试/validator -> GameTest -> jar 校验；任一步失败即停止。
+阶段顺序固定：跨版本静态校验（阶段 0）-> Gradle 测试/validator（阶段 1）
+             -> GameTest（阶段 2）-> jar 校验（阶段 3）；任一步失败即停止。
 
 阶段选项（可组合）：
+  --static      运行跨版本静态校验（阶段 0）：无参数执行 scripts/validate_cross_version.py
+                （python3，仅标准库，只读）；固定覆盖 1.19.2/1.20.1/1.21.1 全部三版本，
+                不受版本参数子集限制（版本参数只影响 gradle/gametests/jars）；不依赖 Gradle/JDK/c2mef；
+                与 --offline 可共存（--offline 只作用于 Gradle）；退出码非 0 即停止后续阶段。
   --gradle      串行运行各版本节点 Gradle 测试与 validator（均在仓库根执行）：
                   1.19.2/1.20.1: ./gradlew :<版本>:test :<版本>:validateResources \
                                    --console=plain --no-parallel
@@ -52,11 +58,12 @@ usage() {
                  versions/<版本>/build/libs/theaurorian-<完整版本>.jar 存在、zip 完整、无重复条目、
                  无 .pyc/.pyo/__pycache__、元数据路径正确（mods.toml / neoforge.mods.toml）、
                  modId="theaurorian"、version 与完整版本号一致。
-  --all         等价于 --gradle --gametests --jars。
-  --offline     为每次 Gradle 调用追加 --offline（默认不加）。
+  --all         等价于 --static --gradle --gametests --jars。
+  --offline     为每次 Gradle 调用追加 --offline（默认不加）；对 --static 无影响，可与 --static 共存。
   -h, --help    打印本帮助并退出。
   版本...       要验证的版本，可选：1.19.2 1.20.1 1.21.1；不指定时按 1.19.2 1.20.1 1.21.1 顺序全部执行；
-                重复版本自动去重。
+                重复版本自动去重。版本参数只影响 --gradle/--gametests/--jars，
+                跨版本静态校验（--static）始终固定覆盖三版本，不因与版本参数同现而报错。
 
 环境变量：
   JAVA_HOME              Gradle daemon/launcher JDK（默认 /usr/lib/jvm/java-21-openjdk）；
@@ -66,12 +73,15 @@ usage() {
                          若设置则自动复制到 versions/1.20.1/libs/（该目录被 .gitignore 忽略）
 
 输出文件（默认目录下）：
+  static.log            --static 阶段完整输出（同时 tee 到终端）
   <版本>-gradle.log     --gradle 阶段完整输出（同时 tee 到终端）
   <版本>-gametest.log   --gametests 阶段完整输出（同时 tee 到终端）
   jars.log              --jars 阶段输出（同时 tee 到终端）
 
 说明：
   - 所有 Gradle 调用串行前台执行（--no-parallel）；不要并行或后台运行。
+  - --static 前置检查独立于 Gradle/JDK/c2mef：要求 versions/1.19.2、versions/1.20.1、versions/1.21.1
+    的节点目录与 gradle.properties 均存在，且 scripts/validate_cross_version.py 存在（缺失直接 exit 1）。
   - 所有任务从仓库根执行，节点任务使用 :<版本>:<task>；没有旧版独立工程目录假设。
   - 1.20.1 缺失 versions/1.20.1/libs/c2mef-0.2.0.jar 时，在执行 Gradle 前报错退出；
     可从本机 /opt/DEV/MDEV/minecraft-mods/aurorian/TheAurorian-1.20.1f/libs/c2mef-0.2.0.jar
@@ -80,6 +90,9 @@ usage() {
 
 示例：
   bash scripts/verify-all.sh
+  bash scripts/verify-all.sh --static
+  bash scripts/verify-all.sh --static --offline
+  bash scripts/verify-all.sh --static 1.20.1        # 静态仍覆盖三版本，版本参数只影响 gradle/gametests/jars
   bash scripts/verify-all.sh --gradle
   bash scripts/verify-all.sh --gradle --offline 1.20.1 1.21.1
   bash scripts/verify-all.sh --gametests
@@ -115,6 +128,7 @@ read_prop_from_file() {
 }
 
 # ---------- 参数解析 ----------
+DO_STATIC=0
 DO_GRADLE=0
 DO_GAMETESTS=0
 DO_JARS=0
@@ -126,6 +140,9 @@ for arg in "$@"; do
       usage
       exit 0
       ;;
+    --static)
+      DO_STATIC=1
+      ;;
     --gradle)
       DO_GRADLE=1
       ;;
@@ -136,6 +153,7 @@ for arg in "$@"; do
       DO_JARS=1
       ;;
     --all)
+      DO_STATIC=1
       DO_GRADLE=1
       DO_GAMETESTS=1
       DO_JARS=1
@@ -161,7 +179,7 @@ done
 
 # 无阶段选项时默认执行 --gradle（明确提示，避免静默什么都不做）
 DEFAULTED_GRADLE=0
-if [ "$DO_GRADLE" -eq 0 ] && [ "$DO_GAMETESTS" -eq 0 ] && [ "$DO_JARS" -eq 0 ]; then
+if [ "$DO_STATIC" -eq 0 ] && [ "$DO_GRADLE" -eq 0 ] && [ "$DO_GAMETESTS" -eq 0 ] && [ "$DO_JARS" -eq 0 ]; then
   DO_GRADLE=1
   DEFAULTED_GRADLE=1
 fi
@@ -187,7 +205,29 @@ fi
 
 if [ "$DEFAULTED_GRADLE" -eq 1 ]; then
   echo "提示：未指定阶段选项，默认执行 --gradle（JUnit 测试 + validateResources）。"
-  echo "      如需全部阶段请用 --all，仅 GameTest 用 --gametests，仅 jar 校验用 --jars，详见 --help。"
+  echo "      如需全部阶段请用 --all，仅跨版本静态校验用 --static，仅 GameTest 用 --gametests，仅 jar 校验用 --jars，详见 --help。"
+fi
+
+# 跨版本静态校验固定覆盖三版本：用户传了版本子集时明确提示版本参数只影响 gradle/gametests/jars
+STATIC_VERSION_SUBSET=0
+if [ "${#REQUESTED[@]}" -gt 0 ]; then
+  has_119=0
+  has_120=0
+  has_121=0
+  for ver in "${VERSIONS[@]}"; do
+    case "$ver" in
+      1.19.2) has_119=1 ;;
+      1.20.1) has_120=1 ;;
+      1.21.1) has_121=1 ;;
+    esac
+  done
+  if [ "${#VERSIONS[@]}" -lt 3 ] || [ "$has_119" -eq 0 ] || [ "$has_120" -eq 0 ] || [ "$has_121" -eq 0 ]; then
+    STATIC_VERSION_SUBSET=1
+  fi
+fi
+if [ "$DO_STATIC" -eq 1 ] && [ "$STATIC_VERSION_SUBSET" -eq 1 ]; then
+  echo "提示：已指定版本子集（${VERSIONS[*]}），但跨版本静态校验固定覆盖 1.19.2/1.20.1/1.21.1 全部三版本。"
+  echo "      版本参数只影响 gradle/gametests/jars；跨版本静态校验与版本参数同现不视为错误。"
 fi
 
 # ---------- 前置检查 ----------
@@ -201,6 +241,24 @@ for ver in "${VERSIONS[@]}"; do
     exit 1
   fi
 done
+
+# 静态阶段前置检查：独立于 Gradle/JDK/c2mef，固定要求三版本节点齐全且校验脚本存在
+if [ "$DO_STATIC" -eq 1 ]; then
+  for ver in 1.19.2 1.20.1 1.21.1; do
+    if [ ! -d "$ROOT/versions/$ver" ]; then
+      echo "错误：跨版本静态校验需要 $ver 的节点目录：$ROOT/versions/$ver" >&2
+      exit 1
+    fi
+    if [ ! -f "$ROOT/versions/$ver/gradle.properties" ]; then
+      echo "错误：跨版本静态校验需要 $ver 的节点 gradle.properties：$ROOT/versions/$ver/gradle.properties" >&2
+      exit 1
+    fi
+  done
+  if [ ! -f "$ROOT/scripts/validate_cross_version.py" ]; then
+    echo "错误：缺少跨版本静态校验脚本：$ROOT/scripts/validate_cross_version.py" >&2
+    exit 1
+  fi
+fi
 
 if [ "$DO_GRADLE" -eq 1 ] || [ "$DO_GAMETESTS" -eq 1 ]; then
   if [ ! -f "$ROOT/gradlew" ] || [ ! -x "$ROOT/gradlew" ]; then
@@ -263,6 +321,30 @@ fi
 GRADLE_COMMON_ARGS=(--console=plain --no-parallel)
 if [ "$OFFLINE" -eq 1 ]; then
   GRADLE_COMMON_ARGS+=(--offline)
+fi
+
+# ---------- 0. 跨版本静态校验（python3，仅标准库，只读；固定覆盖三版本） ----------
+if [ "$DO_STATIC" -eq 1 ]; then
+  log="$LOG_DIR/static.log"
+  echo "================================================================================"
+  echo ">>> 阶段 0：跨版本静态校验 — 1.19.2 1.20.1 1.21.1（固定覆盖三版本）"
+  echo "    目录：$ROOT"
+  echo "    脚本：$ROOT/scripts/validate_cross_version.py"
+  echo "    命令：PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_cross_version.py"
+  echo "    日志：$log"
+  echo "================================================================================"
+  start_ts=$(date +%s)
+  set +e
+  ( cd "$ROOT" && PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/scripts/validate_cross_version.py" ) 2>&1 | tee "$log"
+  static_rc=${PIPESTATUS[0]}
+  set -e
+  end_ts=$(date +%s)
+  duration=$((end_ts - start_ts))
+  if [ "$static_rc" -ne 0 ]; then
+    echo "错误：跨版本静态校验失败（exit $static_rc，耗时 ${duration}s），详见：$log" >&2
+    exit "$static_rc"
+  fi
+  echo ">>> 跨版本静态校验通过，耗时 ${duration}s"
 fi
 
 # ---------- 1. Gradle 测试 + validator（串行前台） ----------
@@ -533,8 +615,11 @@ echo
 echo "============================== 验证汇总 =============================="
 echo "版本：${VERSIONS[*]}"
 stages=""
+if [ "$DO_STATIC" -eq 1 ]; then
+  stages+=" 跨版本静态校验"
+fi
 if [ "$DO_GRADLE" -eq 1 ]; then
-  stages+=" Gradle 测试/validator"
+  stages+=" + Gradle 测试/validator"
 fi
 if [ "$DO_GAMETESTS" -eq 1 ]; then
   stages+=" + GameTest"
@@ -543,6 +628,9 @@ if [ "$DO_JARS" -eq 1 ]; then
   stages+=" + jar 校验"
 fi
 echo "阶段：${stages# }"
+if [ "$DO_STATIC" -eq 1 ]; then
+  echo "静态校验版本：1.19.2 1.20.1 1.21.1（跨版本静态校验覆盖三版本（固定），不受版本参数子集限制）"
+fi
 echo "日志目录：$LOG_DIR"
 echo "全部验证通过。"
 exit 0

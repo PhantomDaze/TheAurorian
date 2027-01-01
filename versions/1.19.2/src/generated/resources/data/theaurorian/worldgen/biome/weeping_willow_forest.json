@@ -1,0 +1,89 @@
+{
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "downfall": 0.9,
+  "effects": {
+    "fog_color": 1714756,
+    "foliage_color": 9470285,
+    "grass_color": 9470285,
+    "grass_color_modifier": "swamp",
+    "music": {
+      "event": {
+        "sound": "theaurorian:music"
+      },
+      "max_delay": 3600,
+      "min_delay": 1200,
+      "replace_current_music": false
+    },
+    "sky_color": 9805,
+    "water_color": 4020864,
+    "water_fog_color": 660768
+  },
+  "features": [
+    [
+      "theaurorian:ore_moonstone",
+      "theaurorian:ore_cerulean",
+      "theaurorian:ore_geode",
+      "theaurorian:ore_coal",
+      "theaurorian:mushroom_cave",
+      "theaurorian:bright_bulb_patch"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "theaurorian:weeping_willow_tree",
+      "theaurorian:aurorian_grass_patch",
+      "theaurorian:aurorian_plants"
+    ]
+  ],
+  "precipitation": "none",
+  "spawn_costs": {},
+  "spawners": {
+    "creature": [
+      {
+        "type": "theaurorian:aurorian_pig",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "theaurorian:aurorian_rabbit",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "theaurorian:aurorian_sheep",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 12
+      }
+    ],
+    "monster": [
+      {
+        "type": "theaurorian:disturbed_hollow",
+        "maxCount": 4,
+        "minCount": 1,
+        "weight": 95
+      },
+      {
+        "type": "theaurorian:spirit",
+        "maxCount": 2,
+        "minCount": 1,
+        "weight": 2
+      }
+    ]
+  },
+  "temperature": 0.7
+}

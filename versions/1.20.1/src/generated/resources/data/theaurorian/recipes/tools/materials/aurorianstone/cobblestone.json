@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "item": "theaurorian:aurorian_cobblestone"
+  },
+  "material": "theaurorian:aurorianstone",
+  "needed": 1,
+  "value": 1
+}

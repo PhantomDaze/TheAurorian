@@ -1,0 +1,43 @@
+{
+  "parent": "theaurorian:moontemplekey",
+  "criteria": {
+    "inv": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "theaurorian:trophy_moon_queen"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "kill": {
+      "conditions": {
+        "entity": {
+          "type": "theaurorian:moon_queen"
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.theaurorian.dethroned.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "item": "theaurorian:trophy_moon_queen"
+    },
+    "title": {
+      "translate": "advancement.theaurorian.dethroned.title"
+    }
+  },
+  "requirements": [
+    [
+      "kill",
+      "inv"
+    ]
+  ]
+}

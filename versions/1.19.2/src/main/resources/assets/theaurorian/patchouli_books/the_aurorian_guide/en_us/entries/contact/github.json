@@ -1,13 +1,13 @@
 {
-    "name": "Aurorian Wiki",
+    "name": "Aurorian GitHub",
     "icon": "theaurorian:patchouli_books/the_aurorian_guide/en_us/entries/contact/github.png",
     "category": "theaurorian:contact",
     "pages": [
         {
             "type": "link",
-            "link_text": "Aurorian Github",
-            "text": "Here is where you can find the source code!",
-            "url": "https://github.com/shiroroku/TheAurorian"
+            "link_text": "Aurorian GitHub Repository",
+            "text": "This is the source repository for this community port of The Aurorian. Found a bug or have a suggestion? Please report it on the issue tracker: https://github.com/PhantomDaze/TheAurorian/issues",
+            "url": "https://github.com/PhantomDaze/TheAurorian"
         }
     ],
     "read_by_default": true

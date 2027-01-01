@@ -1,0 +1,15 @@
+{
+  "type": "theaurorian:single_template",
+  "biomes": [
+    "theaurorian:aurorian_forest",
+    "theaurorian:aurorian_plains",
+    "theaurorian:aurorian_rough_forest",
+    "theaurorian:weeping_willow_forest",
+    "theaurorian:aurorian_forest_hills",
+    "theaurorian:aurorian_overgrowth"
+  ],
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "template": "theaurorian:ruined_house",
+  "terrain_adaptation": "beard_thin"
+}

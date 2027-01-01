@@ -1,0 +1,136 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "item",
+          "functions": [
+            {
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 1.0,
+                "min": 0.0
+              },
+              "function": "set_count"
+            },
+            {
+              "damage": {
+                "type": "minecraft:uniform",
+                "max": 0.5,
+                "min": 0.1
+              },
+              "function": "set_damage"
+            }
+          ],
+          "name": "theaurorian:aurorian_stone_sword",
+          "weight": 8
+        },
+        {
+          "type": "item",
+          "functions": [
+            {
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 1.0,
+                "min": 0.0
+              },
+              "function": "set_count"
+            },
+            {
+              "damage": {
+                "type": "minecraft:uniform",
+                "max": 0.5,
+                "min": 0.1
+              },
+              "function": "set_damage"
+            }
+          ],
+          "name": "theaurorian:silentwood_pickaxe",
+          "weight": 8
+        },
+        {
+          "type": "item",
+          "functions": [
+            {
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 1.0,
+                "min": 0.0
+              },
+              "function": "set_count"
+            }
+          ],
+          "name": "theaurorian:runestone_key",
+          "weight": 8
+        },
+        {
+          "type": "item",
+          "functions": [
+            {
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 3.0,
+                "min": 1.0
+              },
+              "function": "set_count"
+            }
+          ],
+          "name": "theaurorian:cerulean_ingot",
+          "weight": 10
+        },
+        {
+          "type": "item",
+          "functions": [
+            {
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 2.0,
+                "min": 1.0
+              },
+              "function": "set_count"
+            }
+          ],
+          "name": "theaurorian:moonstone_ingot",
+          "weight": 10
+        },
+        {
+          "type": "item",
+          "functions": [
+            {
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 2.0,
+                "min": 1.0
+              },
+              "function": "set_count"
+            }
+          ],
+          "name": "theaurorian:silkberry_jam",
+          "weight": 15
+        },
+        {
+          "type": "item",
+          "functions": [
+            {
+              "function": "enchant_randomly"
+            }
+          ],
+          "name": "minecraft:book",
+          "weight": 10
+        },
+        {
+          "type": "item",
+          "name": "theaurorian:silkberry",
+          "weight": 10
+        }
+      ],
+      "name": "main",
+      "rolls": {
+        "type": "minecraft:uniform",
+        "max": 3.0,
+        "min": 2.0
+      }
+    }
+  ]
+}

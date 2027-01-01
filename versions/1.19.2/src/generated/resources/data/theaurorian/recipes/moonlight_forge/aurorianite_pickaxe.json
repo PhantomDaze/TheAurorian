@@ -1,0 +1,12 @@
+{
+  "type": "theaurorian:moonlight_forge",
+  "catalyst": {
+    "item": "theaurorian:aurorianite_ingot"
+  },
+  "input": {
+    "item": "theaurorian:moonstone_pickaxe"
+  },
+  "output": {
+    "item": "theaurorian:aurorianite_pickaxe"
+  }
+}

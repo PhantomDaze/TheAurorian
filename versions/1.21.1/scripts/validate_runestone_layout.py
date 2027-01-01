@@ -14,9 +14,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+MAIN = ROOT / "src" / "main" / "resources"
+GEN = ROOT / "src" / "generated" / "resources"
 STRUCTURE_ROOT = ROOT / "src/main/resources/data/theaurorian/structure/runestone/upstream_ref"
 JAVA_FILE = ROOT / "src/main/java/shiroroku/theaurorian/World/Structure/RunestoneDungeonStructure.java"
-STRUCTURE_SET_FILE = ROOT / "src/main/resources/data/theaurorian/worldgen/structure_set/major_dungeons.json"
 QUADS = ("tl", "tr", "bl", "br")
 OPPOSITE = {"tl": "br", "tr": "bl", "bl": "tr", "br": "tl"}
 # Physical slots relative to the BR density anchor (x, z) — upstream place pos:
@@ -60,6 +61,16 @@ def _load(path: Path):
         pos = block.value["pos"].value
         positions.add(tuple(v.value for v in pos))
     return size, positions
+
+
+def _structure_set_file() -> Path:
+    """major_dungeons structure_set：datagen 生成物(GEN)优先，静态资源(MAIN)回退。"""
+    rel = Path("data") / "theaurorian" / "worldgen" / "structure_set" / "major_dungeons.json"
+    for root in (GEN, MAIN):
+        candidate = root / rel
+        if candidate.is_file():
+            return candidate
+    return MAIN / rel
 
 
 def _path(kind: str, quad: str) -> Path:
@@ -160,9 +171,10 @@ def validate() -> list[str]:
         if not expected <= actual:
             errors.append(f"{physical}: expected outward solid edges {sorted(expected)}, got {sorted(actual)}")
 
-    if STRUCTURE_SET_FILE.exists():
+    structure_set_file = _structure_set_file()
+    if structure_set_file.exists():
         try:
-            data = json.loads(STRUCTURE_SET_FILE.read_text(encoding="utf-8"))
+            data = json.loads(structure_set_file.read_text(encoding="utf-8"))
             placement = data["placement"]
             if placement.get("type") != "minecraft:random_spread":
                 errors.append("major_dungeons structure_set must use minecraft:random_spread")
@@ -176,9 +188,9 @@ def validate() -> list[str]:
             if len(runestone_entries) != 1 or runestone_entries[0].get("weight") != 1:
                 errors.append("major_dungeons structure_set must contain one weight-1 Runestone entry")
         except Exception as exc:  # noqa: BLE001
-            errors.append(f"cannot parse {STRUCTURE_SET_FILE.relative_to(ROOT)}: {exc}")
+            errors.append(f"cannot parse {structure_set_file.relative_to(ROOT)}: {exc}")
     else:
-        errors.append(f"missing {STRUCTURE_SET_FILE.relative_to(ROOT)}")
+        errors.append(f"missing {structure_set_file.relative_to(ROOT)}")
 
     if not JAVA_FILE.exists():
         errors.append(f"missing {JAVA_FILE.relative_to(ROOT)}")

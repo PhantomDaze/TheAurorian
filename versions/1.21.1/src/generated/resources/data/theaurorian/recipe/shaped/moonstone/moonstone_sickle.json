@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": {
+      "item": "theaurorian:moonstone_ingot"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    }
+  },
+  "pattern": [
+    "III",
+    "I S",
+    "  S"
+  ],
+  "result": {
+    "id": "theaurorian:moonstone_sickle"
+  }
+}

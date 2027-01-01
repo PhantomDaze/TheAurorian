@@ -100,12 +100,12 @@ public class DataGenBlocksTags extends BlockTagsProvider {
 //?}
         this.tag(BlockTags.FLOWERS).add(BlockRegistry.bright_bulb.get());
         this.tag(BlockTags.FLOWERS).add(BlockRegistry.petunia.get());
-//? if >=1.20.1 {
         this.tag(BlockTags.FLOWERS).add(BlockRegistry.lavender_block.get());
-//?}
-//? if >=1.21 {
         this.tag(BlockTags.FLOWERS).add(BlockRegistry.silkberry_block.get());
-//?}
+        this.tag(BlockTags.SMALL_FLOWERS).add(BlockRegistry.bright_bulb.get());
+        this.tag(BlockTags.SMALL_FLOWERS).add(BlockRegistry.lavender_block.get());
+        this.tag(BlockTags.SMALL_FLOWERS).add(BlockRegistry.petunia.get());
+        this.tag(BlockTags.SMALL_FLOWERS).add(BlockRegistry.silkberry_block.get());
         this.tag(BlockTags.LEAVES).add(BlockRegistry.silentwood_leaves.get());
         this.tag(BlockTags.LEAVES).add(BlockRegistry.weeping_willow_leaves.get());
         this.tag(BlockTags.LOGS_THAT_BURN).add(BlockRegistry.silentwood_log.get());
@@ -328,6 +328,8 @@ public class DataGenBlocksTags extends BlockTagsProvider {
         this.tag(BlockTags.STAIRS).add(BlockRegistry.peridotite_smooth_stairs.get());
         this.tag(BlockTags.STAIRS).add(BlockRegistry.runestone_stairs.get());
 //? if 1.19.2 {
+        this.tag(BlockTags.STAIRS).add(BlockRegistry.darkstone_stairs.get());
+        this.tag(BlockTags.STAIRS).add(BlockRegistry.moon_temple_stairs.get());
         this.tag(BlockTags.STAIRS).add(BlockRegistry.umbra_stone_roof_stairs.get());
 //?} else if 1.20.1 {
         this.tag(BlockTags.STAIRS).add(BlockRegistry.darkstone_stairs.get());
@@ -374,6 +376,7 @@ public class DataGenBlocksTags extends BlockTagsProvider {
         this.tag(DUNGEON_BRICKS).add(BlockRegistry.moon_temple_interior_gate.get());
         this.tag(DUNGEON_BRICKS).add(BlockRegistry.moon_temple_interior_gate_keyhole.get());
         this.tag(DUNGEON_BRICKS).add(BlockRegistry.moon_temple_lamp.get());
+        this.tag(DUNGEON_BRICKS).add(BlockRegistry.moon_temple_stairs.get());
         this.tag(DUNGEON_BRICKS).add(BlockRegistry.runestone.get());
         this.tag(DUNGEON_BRICKS).add(BlockRegistry.runestone_bars.get());
         this.tag(DUNGEON_BRICKS).add(BlockRegistry.runestone_gate.get());
@@ -460,8 +463,8 @@ public class DataGenBlocksTags extends BlockTagsProvider {
         this.tag(Tags.Blocks.SAND).add(BlockRegistry.moon_sand.get());
         this.tag(Tags.Blocks.GLASS).add(BlockRegistry.aurorian_glass.get(), BlockRegistry.moon_glass.get());
 //?}
-//? if >=1.20.1 {
         this.tag(BlockTags.FENCES).add(BlockRegistry.silentwood_fence.get());
+//? if >=1.20.1 {
         this.tag(BlockTags.SAND).add(BlockRegistry.moon_sand.get());
 //?}
     }
@@ -533,9 +536,6 @@ public class DataGenBlocksTags extends BlockTagsProvider {
     private void addForge120OnlyTags() {
         // logs 父标签：让 logs_that_burn 也归入 logs（影响掉落、配方、不能当燃料的判定等）
         this.tag(BlockTags.LOGS).addTag(BlockTags.LOGS_THAT_BURN);
-        // 小型花：便于蜜蜂采集、剑高效、花盆等判定
-        this.tag(BlockTags.SMALL_FLOWERS).add(BlockRegistry.petunia.get());
-        this.tag(BlockTags.SMALL_FLOWERS).add(BlockRegistry.lavender_block.get());
         this.tag(BlockTags.REPLACEABLE).add(BlockRegistry.aurorian_tallgrass.get(), BlockRegistry.aurorian_tallgrass_light.get(), BlockRegistry.bright_bulb.get(), BlockRegistry.lavender_block.get(), BlockRegistry.petunia.get(), BlockRegistry.silkberry_block.get());
         // 存储块子标签 + 父标签引用
         this.tag(STORAGE_BLOCKS_AURORIAN_STEEL).add(BlockRegistry.aurorian_steel_block.get());
@@ -579,10 +579,6 @@ public class DataGenBlocksTags extends BlockTagsProvider {
         this.tag(BlockTags.SWORD_EFFICIENT).add(BlockRegistry.aurorian_tallgrass.get());
         this.tag(BlockTags.SWORD_EFFICIENT).add(BlockRegistry.aurorian_tallgrass_light.get());
         this.tag(BlockTags.SWORD_EFFICIENT).add(BlockRegistry.mushroom_small.get());
-        this.tag(BlockTags.SMALL_FLOWERS).add(BlockRegistry.bright_bulb.get());
-        this.tag(BlockTags.SMALL_FLOWERS).add(BlockRegistry.lavender_block.get());
-        this.tag(BlockTags.SMALL_FLOWERS).add(BlockRegistry.petunia.get());
-        this.tag(BlockTags.SMALL_FLOWERS).add(BlockRegistry.silkberry_block.get());
         this.tag(BlockTags.MAINTAINS_FARMLAND).add(BlockRegistry.lavender_crop.get());
         this.tag(BlockTags.MAINTAINS_FARMLAND).add(BlockRegistry.silkberry_crop.get());
         this.tag(Tags.Blocks.FENCES).add(BlockRegistry.silentwood_fence.get());

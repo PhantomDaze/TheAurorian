@@ -1,8 +1,10 @@
 > **已过时（阶段 2 起）：** 本文主体描述 `multi-version` 分支的旧独立工程布局，仅作历史参考保留。`single-source` 分支阶段 2 已迁移到 Stonecutter 单源码布局，请以 [`stonecutter-skeleton.md`](stonecutter-skeleton.md) 为准：
 > - 所有 Gradle 命令改为在仓库根执行 `./gradlew :<node>:<task>`（如 `./gradlew :1.21.1:test`、`./gradlew :1.19.2:build`），节点为 `1.19.2` / `1.20.1` / `1.21.1`；统一入口脚本为 `scripts/build-all.sh` 与 `scripts/verify-all.sh`。
 > - 旧 `scripts/verify-content.py` 与 `scripts/verify-allowlist.json` 已删除；jar 校验改由 `bash scripts/verify-all.sh --jars` 完成，资源校验由节点 `validateResources` 任务完成。
+> - 跨版本静态资源门禁已由新脚本 `scripts/validate_cross_version.py` + `scripts/cross_version_allowlist.json` 承担，通过 `bash scripts/verify-all.sh --static` 调用（固定覆盖 1.19.2/1.20.1/1.21.1 三版本）；旧 `verify-content.py` / `verify-allowlist.json` 流程不再适用（见下文 §1.5）。
 > - GameTest 工作目录在节点项目下：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/`，1.21.1 为 `versions/1.21.1/run/`（已实跑确认）。
-> - 文中测试计数（如 JUnit 38/40/36、GameTest 22）为历史快照；截至 2027-01-01 现行值为 JUnit 55/57/53、GameTest 25×3（2027-01-01 复测仍一致，见 `/tmp/issue1-hollow-spawn-verify-all.log`），下方“实测结果”节为 2026-12-28 旧快照。
+> - 文中测试计数（如 JUnit 38/40/36、GameTest 22）为历史快照；截至 2027-01-01 现行值为 JUnit 55/57/53、GameTest 25×3（2027-01-01 复测仍一致，见 `/tmp/issue1-hollow-spawn-verify-all.log`），下方 §2.1 “实测结果”为 2026-12-28 旧快照。
+> - 2027-01-01 文档同步（最小更新）：新增 §1.5“跨版本静态资源门禁（--static）”；§2 按当前 `scripts/verify-all.sh` 语义改写（`--static`、`--all` 等价式、阶段顺序、默认模式、日志、节点命令前缀、eula 路径）；§3 按当前 `scripts/build-all.sh` 行为改写（不调用 `verify-all.sh`）。§1、§2.1、§4 为旧流程/旧布局历史记录。
 
 # 内容一致性验证与自动化测试流程
 
@@ -18,7 +20,7 @@
 > 所有 Gradle 调用必须**串行、前台**执行：三个工程共享 `~/.gradle`，三个 `gradle.properties` 均为 `org.gradle.daemon=false`。
 > 不要使用 `nohup` / `&` / `setsid`，也不要同时运行多个版本。
 
-## 1. 静态验证：`scripts/verify-content.py`
+## 1. 静态验证：`scripts/verify-content.py`（旧 multi-version 流程，已删除，仅作历史记录）
 
 纯 Python 3 标准库、只读、可执行；不调用 Gradle，不写仓库文件。默认输出报告到 `/tmp/aurorian-multiversion-verify/`（`report.json`、`report.md`），可用 `--report-dir` 覆盖。
 
@@ -107,40 +109,66 @@ python3 scripts/verify-content.py --help
 - **不比较的内容层差异（已知，非路径清单范围）**：1.21 的 recipe/loot/advancement schema 全量迁移、1.20.1 的 loot sheep/dungeon_keeper 语义差异、1.19.2/1.20.1/1.21.1 模型 JSON 归一化后的少量 loader/`gui_light`/`render_type` 差异、patchouli 4 页文案、NBT 二进制与 palette 细节。这些差异由各树 `validate_resources.py` + JUnit 内部一致性测试覆盖，不做跨树字节相等。
 - **实测修正**：三树 BE id 实际全部是 `minecraft:mob_spawner`（35 个），错误 id `minecraft:spawner` 为 0；`minecraft:spawner` 只作为 palette 方块名出现（13 项）。贴图 PNG 实测数量为 292/296/293（不是 293/294/292）。
 
+## 1.5 跨版本静态资源门禁（--static，`single-source` 当前）
+
+> 本节对应 `single-source` 当前脚本；上方 §1.1–§1.4 的 `verify-content.py` / `verify-allowlist.json` 已删除，仅作历史快照保留。
+
+- 脚本与 manifest：`scripts/validate_cross_version.py`（只读、仅 Python 3 标准库、不调用 Gradle、exit `0/1/2`）与 `scripts/cross_version_allowlist.json`（显式差异白名单）。
+- 入口命令：
+
+```bash
+bash scripts/verify-all.sh --static     # 单独运行跨版本静态校验（固定三版本，不调用 Gradle）
+```
+
+- 固定覆盖 1.19.2 / 1.20.1 / 1.21.1 三版本，不受版本子集参数影响；日志写入 `<日志目录>/static.log`（默认 `/tmp/aurorian-single-source-verify`）。
+- 检查项：
+  - 三版本 `versions/<ver>/src/main/resources` 按类别 sha256 比较；只允许 `scripts/cross_version_allowlist.json` 中显式登记的差异（当前 19 个内容差异 + 8 个版本特有 + 27 个结构 NBT remap）。
+  - 节点主资源中已迁移 DataGen 类别无残留。
+  - 生成资源（`versions/<ver>/src/generated/resources`）存在/最小数量；loot 无 `components` 坏谓词；generated `.cache` 新鲜度。
+- 当前脚本基线（`single-source`）：静态文件 635 / 641 / 640（1.19.2 / 1.20.1 / 1.21.1）；规范化后公共一致 589、白名单差异 46（19 内容 + 27 结构 NBT remap）、版本特有 8；结构 61/61/61（34 同、27 remap）。
+- 实测结果：待验证（本次仅文档同步，未运行新门禁）。
+
 ## 2. 自动化测试流程：`scripts/verify-all.sh`
 
 ```bash
-bash scripts/verify-all.sh                    # 默认：仅静态
-bash scripts/verify-all.sh --gradle           # 静态 + Gradle 测试/validator
-bash scripts/verify-all.sh --gametests        # 静态 + GameTest
-bash scripts/verify-all.sh --jars             # 静态 + jar 校验
-bash scripts/verify-all.sh --all              # 静态 + Gradle + GameTest + jar
-bash scripts/verify-all.sh --offline 1.20.1 1.21.1
+bash scripts/verify-all.sh                    # 默认：仅 --gradle（会明确提示）
+bash scripts/verify-all.sh --static           # 仅跨版本静态资源门禁（固定三版本）
+bash scripts/verify-all.sh --gradle           # 仅 Gradle 测试/validator
+bash scripts/verify-all.sh --gametests        # 仅 GameTest
+bash scripts/verify-all.sh --jars             # 仅 jar 校验（不调用 Gradle）
+bash scripts/verify-all.sh --all              # 等价 --static --gradle --gametests --jars
+bash scripts/verify-all.sh --gradle --offline 1.20.1 1.21.1
 bash scripts/verify-all.sh --help
 ```
 
-- 版本参数可放在任意位置，默认 `1.19.2 1.20.1 1.21.1`；重复版本会去重。
-- 阶段顺序固定：静态（含 `--jars` 时）→ Gradle 测试/validator → GameTest。**任一步失败即停止并退出非零**。
-- `--gradle` 命令：
-  - 1.19.2 / 1.20.1：`JAVA_HOME=<...> sh ./gradlew test validateResources --console=plain`
-  - 1.21.1：`JAVA_HOME=<...> sh ./gradlew test validateResources validateRunestoneLayout validateDungeonLayout --console=plain`
+- 版本参数可放在任意位置，默认 `1.19.2 1.20.1 1.21.1`；重复版本会去重。`--static` 固定覆盖三版本，不受版本子集参数影响。
+- 默认模式不变：未指定阶段选项时仍只执行 `--gradle`（并明确提示）。`--all` 等价于 `--static --gradle --gametests --jars`。
+- 阶段顺序固定：跨版本静态校验（`--static`）→ Gradle 测试/validator → GameTest → jar 校验。**任一步失败即停止并退出非零**。
+- `--static`：调用 `scripts/validate_cross_version.py`（只读、Python 3 标准库、不调用 Gradle、exit 0/1/2），固定三版本覆盖；检查项与基线见 §1.5。
+- `--gradle` 命令（全部在仓库根执行）：
+  - 1.19.2 / 1.20.1：`JAVA_HOME=<...> ./gradlew :<ver>:test :<ver>:validateResources --console=plain --no-parallel`
+  - 1.21.1：`JAVA_HOME=<...> ./gradlew :1.21.1:test :1.21.1:validateResources :1.21.1:validateRunestoneLayout :1.21.1:validateDungeonLayout --console=plain --no-parallel`
   - `validateDungeonLayout` 未挂到 `test`/`check`/`build`，必须显式调用。
-  - 成功后解析 `build/test-results/test/TEST-*.xml` 打印 `files/tests/failures/errors/skipped`，并与基线 55/57/53 对比（仅提示，不把计数不匹配作为失败条件；Gradle exit 非 0 或 XML 中 failures/errors 非 0 才失败）。
+  - 成功后解析 `versions/<ver>/build/test-results/test/TEST-*.xml` 打印 `files/tests/failures/errors/skipped`，并与基线 55/57/53 对比（仅提示，不把计数不匹配作为失败条件；Gradle exit 非 0 或 XML 中 failures/errors 非 0 才失败）。
 - `--gametests`：
-  - 自动创建 ignored 的 eula 文件：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/eula.txt`，1.21.1 为根 `run/eula.txt`；写入 `eula=true`。
-  - 命令：`sh ./gradlew runGameTestServer --console=plain`（选择 `--offline` 时追加）。
+  - 自动创建 ignored 的 eula 文件：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/eula.txt`，1.21.1 为 `versions/1.21.1/run/eula.txt`；写入 `eula=true`。
+  - 命令（仓库根）：`JAVA_HOME=<...> ./gradlew :<ver>:runGameTestServer --console=plain --no-parallel`（选择 `--offline` 时追加 `--offline`）。
   - 除 exit 0 外还校验日志包含 `GAME TESTS COMPLETE` 与 `All 25 required tests passed`，并拒绝 EULA 未接受/`required tests failed`/`Game test server crashed` 的假绿。
-  - 工作目录：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/`；1.21.1 为根 `run/`（MDG 默认，所有 run 共用）。这些目录均被 `.gitignore` 忽略。
+  - 工作目录：1.19.2/1.20.1 为 `versions/<ver>/run/gametest/`；1.21.1 为 `versions/1.21.1/run/`（MDG 实测运行目录，所有 run 共用）。这些目录均被 `.gitignore` 忽略。
   - GameTestServer 不是 DedicatedServer，不监听服务端口；仍要求串行执行，避免共享世界/日志目录冲突，脚本不修改 `build.gradle`，也不改 `server.properties`。
-- JDK 默认/覆盖变量见上表（`JAVA_HOME_1192/1201/1211`）。
-- 1.20.1 在执行 `--gradle`/`--gametests` 前检查 `versions/1.20.1/libs/c2mef-0.2.0.jar`，支持 `AURORIAN_C2MEF_JAR` 自动复制（与 `build-all.sh` 语义一致）；缺失时报错退出。
-- 1.19.2 统一用 `sh ./gradlew`（`gradlew` 无执行位）；默认不加 `--offline`（首次可能需要联网）。
-- 日志/报告目录：`AURORIAN_VERIFY_LOG_DIR`，默认 `/tmp/aurorian-multiversion-verify/`：
-  - `report.json`、`report.md`：静态验证报告。
+- `--jars`：使用内联 `python3` 检查各版本 jar（不依赖已删除的 `verify-content.py` / allowlist）：存在、zip 完整、无重复条目、无 `.pyc`/`.pyo`/`__pycache__`、元数据路径正确（`META-INF/mods.toml` / `META-INF/neoforge.mods.toml`）、`modId="theaurorian"`、`version` 与 `full_version` 一致。
+- JDK：Gradle daemon/launcher 使用 `JAVA_HOME`（默认 `/usr/lib/jvm/java-21-openjdk`）；节点 toolchain（1.19.2/1.20.1=17，1.21.1=21）由 Gradle 自动选择。
+- 选定 1.20.1 时，在执行 `--gradle`/`--gametests` 前检查 `versions/1.20.1/libs/c2mef-0.2.0.jar`，支持 `AURORIAN_C2MEF_JAR` 自动复制（与 `build-all.sh` 语义一致）；缺失时报错退出。
+- 所有 Gradle 调用均在仓库根使用 `./gradlew :<ver>:<task>`；默认不加 `--offline`（首次可能需要联网）。
+- 日志目录：`AURORIAN_VERIFY_LOG_DIR`，默认 `/tmp/aurorian-single-source-verify`：
+  - `static.log`：`--static` 阶段输出（同时 tee 到终端）。
   - `<ver>-gradle.log`、`<ver>-gametest.log`：完整终端输出（同时 tee 到终端）。
+  - `jars.log`：`--jars` 阶段输出（同时 tee 到终端）。
 - 退出码：`0` 通过；`1` 检查/测试失败；`2` 参数错误。
 
-### 2.1 实测结果（2026-12-28 旧快照，前台串行；测试计数已于 2026-12-29 更新，最新实测见 `stonecutter-skeleton.md`）
+### 2.1 实测结果（旧快照：2026-12-28 multi-version 布局；不含 `--static` 新门禁，最新实测见 `stonecutter-skeleton.md`）
+
+> 下表为旧 `multi-version` 布局 / 旧脚本（含已删除的 `verify-content.py`）的历史实测快照，保留作对照。当前 `single-source` 布局的新门禁（`--static`）与 `--all` 实测结果待验证。
 
 | 阶段 | 结果 | 备注 / 耗时 |
 | --- | --- | --- |
@@ -169,23 +197,16 @@ bash scripts/verify-all.sh --help
   - 两处改动精确登记在 `scripts/verify-allowlist.json`（`git.provenance` 2 条），`verify-content.py` 据此确认快照其它路径零偏差。
 - `build-all.sh` 集成实测（此前实测）：`bash scripts/build-all.sh 1.21.1` 构建后自动调用 `verify-all.sh --jars 1.21.1` 并 PASS（约 9s）；`--skip-verify` 实测为仅构建路径（约 7s）。
 
-## 3. `build-all.sh` 集成
+## 3. `build-all.sh` 与 `verify-all.sh` 的关系（当前行为）
 
-`bash scripts/build-all.sh` 构建成功后在原有汇总之后默认执行：
+- 当前 `bash scripts/build-all.sh` **不调用** `scripts/verify-all.sh`；它在每个选定版本 `./gradlew :<ver>:clean :<ver>:build` 成功后自行内联校验 jar 元数据（`mods.toml` / `neoforge.mods.toml`、`modId="theaurorian"`、`version == full_version`），并输出 jar 路径、大小与 sha256。
+- `--skip-verify` 跳过上述 jar 元数据校验，只输出基本 jar 信息（路径、大小、sha256）。
+- 跨版本资源门禁、Gradle 测试/validator、GameTest 与 jar 校验由 `scripts/verify-all.sh` 承担：`--static`、`--gradle`、`--gametests`、`--jars` 或 `--all`（等价 `--static --gradle --gametests --jars`）。
+- 环境变量：`JAVA_HOME`（默认 `/usr/lib/jvm/java-21-openjdk`）、`AURORIAN_BUILD_LOG_DIR`（默认 `/tmp/aurorian-single-source-build`）、`AURORIAN_VERIFY_LOG_DIR`（默认 `/tmp/aurorian-single-source-verify`）、`AURORIAN_C2MEF_JAR`。
 
-```bash
-bash scripts/verify-all.sh --jars [选定版本...]
-```
+旧 multi-version 布局下 `build-all.sh` 构建后自动调用 `verify-all.sh --jars [选定版本...]` 的行为已不再适用（历史记录）。
 
-即静态一致性验证 + jar 校验；只验证本次选中的版本子集。任一版本验证失败则 `build-all.sh` 非零退出。仅构建可加 `--skip-verify`：
-
-```bash
-bash scripts/build-all.sh --skip-verify 1.19.2
-```
-
-原有 `--offline`、版本参数、`JAVA_HOME_*`、`AURORIAN_BUILD_LOG_DIR`、`AURORIAN_C2MEF_JAR` 行为保持不变。
-
-## 4. 失败路径自测
+## 4. 失败路径自测（旧 `verify-content.py` 历史记录）
 
 验证器做过临时负向探针（执行后已清理，最终工作区干净）：
 
@@ -194,11 +215,13 @@ bash scripts/build-all.sh --skip-verify 1.19.2
 
 两种情况下 `verify-content.py` 均返回 exit 1；删除探针后恢复 PASS。也可通过版本子集 + `--strict-allowlist` 检查 allowlist 是否有未使用条目。
 
+> 以上为旧 `verify-content.py` 的负向探针历史记录；当前 `--static` 门禁的失败路径自测待验证。
+
 ## 5. 使用提示
 
 ```bash
-# 仅静态（CI 快速门禁；strict 直接传给 verify-content.py）
-python3 scripts/verify-content.py --strict-allowlist
+# 跨版本静态资源门禁（快速，不调用 Gradle；固定三版本）
+bash scripts/verify-all.sh --static
 
 # 单版本 Gradle 测试
 bash scripts/verify-all.sh --gradle 1.19.2
@@ -207,6 +230,8 @@ bash scripts/verify-all.sh --gradle --offline 1.20.1
 # 单版本 GameTest
 bash scripts/verify-all.sh --gametests 1.21.1
 
-# 所有阶段（需已有 jar；否则先 build-all --skip-verify 或去掉 --all 的 --jars 分阶段）
+# 所有阶段（等价 --static --gradle --gametests --jars；需已有 jar，否则先 build-all.sh 或分阶段执行）
 bash scripts/verify-all.sh --all
 ```
+
+> 旧 `python3 scripts/verify-content.py --strict-allowlist` 命令已随脚本删除而失效。

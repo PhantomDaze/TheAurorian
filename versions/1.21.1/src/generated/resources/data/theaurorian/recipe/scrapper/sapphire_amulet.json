@@ -1,0 +1,10 @@
+{
+  "type": "theaurorian:scrapper",
+  "input": {
+    "item": "theaurorian:sapphire_amulet"
+  },
+  "output": {
+    "count": 1,
+    "id": "minecraft:lapis_lazuli"
+  }
+}

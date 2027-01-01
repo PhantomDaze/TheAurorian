@@ -1,0 +1,10 @@
+{
+  "type": "theaurorian:scrapper",
+  "input": {
+    "item": "theaurorian:amulet_of_chroma"
+  },
+  "output": {
+    "count": 8,
+    "id": "theaurorian:crystalline_scrap"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "theaurorian:scrapper",
+  "input": {
+    "item": "theaurorian:dark_amulet"
+  },
+  "output": {
+    "count": 8,
+    "item": "theaurorian:umbra_scrap"
+  }
+}

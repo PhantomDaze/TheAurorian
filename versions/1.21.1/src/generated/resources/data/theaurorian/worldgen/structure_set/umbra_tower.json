@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 991237,
+    "separation": 34,
+    "spacing": 40
+  },
+  "structures": [
+    {
+      "structure": "theaurorian:umbra_tower",
+      "weight": 1
+    }
+  ]
+}

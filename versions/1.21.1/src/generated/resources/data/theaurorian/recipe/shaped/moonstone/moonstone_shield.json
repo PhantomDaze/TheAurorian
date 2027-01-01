@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": {
+      "item": "theaurorian:moonstone_ingot"
+    },
+    "S": {
+      "item": "theaurorian:plant_fiber"
+    }
+  },
+  "pattern": [
+    "ISI",
+    "III",
+    " I "
+  ],
+  "result": {
+    "id": "theaurorian:moonstone_shield"
+  }
+}

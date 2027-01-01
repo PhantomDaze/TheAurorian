@@ -1,0 +1,12 @@
+{
+  "type": "theaurorian:moonlight_forge",
+  "catalyst": {
+    "item": "theaurorian:crystalline_ingot"
+  },
+  "input": {
+    "item": "theaurorian:moonstone_sword"
+  },
+  "output": {
+    "id": "theaurorian:crystalline_sword"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": {
+      "item": "theaurorian:cerulean_ingot"
+    },
+    "S": {
+      "item": "theaurorian:silentwood_planks"
+    }
+  },
+  "pattern": [
+    "II",
+    "SS",
+    "SS"
+  ],
+  "result": {
+    "item": "minecraft:smithing_table"
+  }
+}

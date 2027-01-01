@@ -1,13 +1,13 @@
 {
-    "name": "维基",
+    "name": "GitHub 仓库",
     "icon": "theaurorian:patchouli_books/the_aurorian_guide/en_us/entries/contact/github.png",
     "category": "theaurorian:contact",
     "pages": [
         {
             "type": "link",
-            "link_text": "极光幽境 GitHub 维基",
-            "text": "源码存储仓库，同时也放有维基指导！",
-            "url": "https://github.com/shiroroku/TheAurorian/wiki"
+            "link_text": "极光幽境 GitHub 仓库",
+            "text": "这是本社区移植版极光幽境的源码仓库。如果发现 Bug 或有建议，欢迎前往 Issues 页面反馈：https://github.com/PhantomDaze/TheAurorian/issues",
+            "url": "https://github.com/PhantomDaze/TheAurorian"
         }
     ],
     "read_by_default": true

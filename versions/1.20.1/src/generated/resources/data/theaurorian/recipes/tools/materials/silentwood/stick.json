@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "item": "theaurorian:silentwood_stick"
+  },
+  "material": "theaurorian:silentwood",
+  "needed": 2,
+  "value": 1
+}

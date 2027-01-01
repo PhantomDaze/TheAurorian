@@ -28,15 +28,15 @@ class CreativeTabContentTest {
 
     private static final Path ROOT = projectRoot();
     private static final Path MAIN = ROOT.resolve("src/main/resources");
+    private static final Path GEN = ROOT.resolve("src/generated/resources");
     private static final Path JAVA = ROOT.resolve("src/main/java/shiroroku/theaurorian");
     private static final String MODID = "theaurorian";
     private static final String TAB_TITLE_KEY = "itemGroup." + MODID;
 
     @Test
     void creativeTabTitlePresentAndTranslated() throws Exception {
-        Path langDir = MAIN.resolve("assets/" + MODID + "/lang");
         for (String locale : List.of("en_us", "zh_cn", "es_es")) {
-            Path path = langDir.resolve(locale + ".json");
+            Path path = langPath(locale);
             JsonObject lang = readObject(path);
             String value = nonBlankString(lang, TAB_TITLE_KEY, path);
             if ("en_us".equals(locale)) {
@@ -155,6 +155,13 @@ class CreativeTabContentTest {
             count++;
         }
         return count;
+    }
+
+    /** 语言文件路径：datagen 生成物(GEN)优先，不存在时回退静态资源(MAIN)。 */
+    private static Path langPath(String locale) {
+        String rel = "assets/" + MODID + "/lang/" + locale + ".json";
+        Path gen = GEN.resolve(rel);
+        return Files.isRegularFile(gen) ? gen : MAIN.resolve(rel);
     }
 
     private static JsonObject readObject(Path path) throws IOException {

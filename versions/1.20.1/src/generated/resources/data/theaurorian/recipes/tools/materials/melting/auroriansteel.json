@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "theaurorian:auroriansteel",
+  "result": {
+    "amount": 1000,
+    "fluid": "theaurorian:molten_aurorian_steel"
+  },
+  "temperature": 800
+}

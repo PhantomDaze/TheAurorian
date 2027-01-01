@@ -49,11 +49,16 @@ final class ContentTestSupport {
         }
     }
 
-    static Map<String, JsonObject> loadLangs(Path main) throws IOException {
+    /**
+     * 读取三语种语言文件：每个 locale 优先使用 datagen 生成物(GEN)，不存在时回退静态资源(MAIN)。
+     */
+    static Map<String, JsonObject> loadLangs(Path main, Path gen) throws IOException {
         Map<String, JsonObject> map = new HashMap<>();
-        Path dir = main.resolve("assets/theaurorian/lang");
+        String relDir = "assets/theaurorian/lang/";
         for (String name : List.of("en_us", "zh_cn", "es_es")) {
-            map.put(name, readObject(dir.resolve(name + ".json")));
+            Path genFile = gen.resolve(relDir + name + ".json");
+            Path file = Files.isRegularFile(genFile) ? genFile : main.resolve(relDir + name + ".json");
+            map.put(name, readObject(file));
         }
         return map;
     }

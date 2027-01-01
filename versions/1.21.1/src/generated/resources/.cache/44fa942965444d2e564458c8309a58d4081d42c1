@@ -1,4 +1,4 @@
-// 1.21.1	2026-11-15T02:58:12.469655745	Tags for minecraft:block mod id theaurorian
+// 1.21.1	2027-01-01T12:22:22.442274971	Tags for minecraft:block mod id theaurorian
 4052cba1a2dd4624005126892af9d93ccbc0a53d data/c/tags/block/chests.json
 4052cba1a2dd4624005126892af9d93ccbc0a53d data/c/tags/block/chests/wooden.json
 d23573054707f31ae5709bf0e3ab483a495e8a96 data/c/tags/block/cobblestones.json
@@ -45,10 +45,10 @@ a3adbbabce9b9d95fb463b9b8911cd4d1cdf754d data/minecraft/tags/block/mineable/hoe.
 691f0f502160b3eff1fce0609cec012829ab1505 data/minecraft/tags/block/replaceable_by_trees.json
 1d64c65f0f52f80881047b68a9ef678d1d57e3d0 data/minecraft/tags/block/sand.json
 5e4735908ddc20ab3bd45484b980f5e1d8367107 data/minecraft/tags/block/saplings.json
-1b3e33e4d1da23de82ed2f7215cdf5709ac391bc data/minecraft/tags/block/slabs.json
+9675d11ca413326c8327ca029fffe31871fd5440 data/minecraft/tags/block/slabs.json
 8762d10d8d1d1b9e556dfa716d44a4164879a992 data/minecraft/tags/block/small_flowers.json
 1d64c65f0f52f80881047b68a9ef678d1d57e3d0 data/minecraft/tags/block/smelts_to_glass.json
-d80ac16297d0629afdfeccbeedaeed101e4b67ff data/minecraft/tags/block/stairs.json
+7e508b962b49cf20012057bcafa1e8ad12c9f500 data/minecraft/tags/block/stairs.json
 96cf934ecdc65dccadd44b604209a8d364e54ec0 data/minecraft/tags/block/stone_ore_replaceables.json
 27043446553c3a8195d82a83cc396a3caf764a83 data/minecraft/tags/block/sword_efficient.json
 008769c96c88a5a473cd73f77df3f77d308408ab data/minecraft/tags/block/wall_post_override.json

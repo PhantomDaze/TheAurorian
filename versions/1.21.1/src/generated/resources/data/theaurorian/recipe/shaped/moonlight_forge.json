@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": {
+      "item": "theaurorian:moonstone_ingot"
+    },
+    "O": {
+      "tag": "theaurorian:aurorian_stones"
+    },
+    "S": {
+      "item": "theaurorian:moon_gem"
+    }
+  },
+  "pattern": [
+    " S ",
+    "IOI",
+    "OOO"
+  ],
+  "result": {
+    "id": "theaurorian:moonlight_forge"
+  }
+}

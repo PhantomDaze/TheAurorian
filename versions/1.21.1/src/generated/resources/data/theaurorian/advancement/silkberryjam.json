@@ -1,0 +1,28 @@
+{
+  "parent": "theaurorian:sickle",
+  "criteria": {
+    "inv": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "theaurorian:silkberry_jam"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.theaurorian.silkberryjam.description"
+    },
+    "icon": {
+      "id": "theaurorian:silkberry_jam"
+    },
+    "title": {
+      "translate": "advancement.theaurorian.silkberryjam.title"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-// 1.19.2	2026-11-15T03:16:23.570592416	Tags for minecraft:block
+// 1.19.2	2027-01-01T12:35:45.901668619	Tags for minecraft:block
 4052cba1a2dd4624005126892af9d93ccbc0a53d data/forge/tags/blocks/chests.json
 4052cba1a2dd4624005126892af9d93ccbc0a53d data/forge/tags/blocks/chests/wooden.json
 d23573054707f31ae5709bf0e3ab483a495e8a96 data/forge/tags/blocks/cobblestone.json
@@ -29,7 +29,8 @@ a1dd4e2ec707aac4efae0cdb03eec2c793197c47 data/minecraft/tags/blocks/crops.json
 7c9955f473dc23c07fa9515f7f2794d50cd1408c data/minecraft/tags/blocks/dirt.json
 ce46c8d1eaf574021691b59c529d0b6fd3bd8b16 data/minecraft/tags/blocks/dragon_immune.json
 149aa5994497ce2abf414b20d8562089f893e505 data/minecraft/tags/blocks/features_cannot_replace.json
-9b1c5d240443b5e006c2e26622493c15080e4d79 data/minecraft/tags/blocks/flowers.json
+52812fab3474d07f55d5ed5e0025c937791a2a04 data/minecraft/tags/blocks/fences.json
+a9936dba9e114b6d4b36691c36c7b3f9f85cb692 data/minecraft/tags/blocks/flowers.json
 a3adbbabce9b9d95fb463b9b8911cd4d1cdf754d data/minecraft/tags/blocks/leaves.json
 1596fba1185d3c6df61b0983664d2541708c89e8 data/minecraft/tags/blocks/logs_that_burn.json
 850ca5a63e467756cb6e3edf08d830628f4b54a9 data/minecraft/tags/blocks/mineable/axe.json
@@ -41,8 +42,9 @@ d4f927d67d2323ff4363c5781b8730656deb5cbc data/minecraft/tags/blocks/needs_stone_
 733443386bc57f757d288f42d35a564bb37e231c data/minecraft/tags/blocks/planks.json
 c150b53538755f5acbe9d1a1ae696e3054baca32 data/minecraft/tags/blocks/replaceable_plants.json
 5e4735908ddc20ab3bd45484b980f5e1d8367107 data/minecraft/tags/blocks/saplings.json
-1b3e33e4d1da23de82ed2f7215cdf5709ac391bc data/minecraft/tags/blocks/slabs.json
-c9061c1bf9dbab897349e1e081dcb442199ed419 data/minecraft/tags/blocks/stairs.json
+9675d11ca413326c8327ca029fffe31871fd5440 data/minecraft/tags/blocks/slabs.json
+8762d10d8d1d1b9e556dfa716d44a4164879a992 data/minecraft/tags/blocks/small_flowers.json
+68a6a8cc2310426b9695c546703180ba2ad1077f data/minecraft/tags/blocks/stairs.json
 96cf934ecdc65dccadd44b604209a8d364e54ec0 data/minecraft/tags/blocks/stone_ore_replaceables.json
 c63870251e0361bd20e0bc544d5d4c8ead22616e data/minecraft/tags/blocks/walls.json
 ce46c8d1eaf574021691b59c529d0b6fd3bd8b16 data/minecraft/tags/blocks/wither_immune.json
@@ -51,6 +53,6 @@ ce9aba30f358c2ea8922c4430663c42b6b8fb9aa data/minecraft/tags/blocks/wooden_slabs
 eb148cbb2b79e7c8f5fca39f326cfe7e99272528 data/minecraft/tags/blocks/wooden_stairs.json
 716a00f923be0aaf731bb65800762df7e2a1dbba data/theaurorian/tags/blocks/aurorian_stones.json
 aa10960d590cbb00738b837fc1795e3ba65b39e3 data/theaurorian/tags/blocks/cerulean_ore.json
-1d68ff76991a4d9d07fcbe4072f1121a56afdac5 data/theaurorian/tags/blocks/dungeon_bricks.json
+1c913a74567d357b66c5ea388cde22a9f47e7f7d data/theaurorian/tags/blocks/dungeon_bricks.json
 cebf65ec5fda9f2e000b1f488f2e11841d27147a data/theaurorian/tags/blocks/dungeon_gates.json
 78b36be4690e71b1073a4f225396c12d9c737c09 data/theaurorian/tags/blocks/moonstone_ore.json

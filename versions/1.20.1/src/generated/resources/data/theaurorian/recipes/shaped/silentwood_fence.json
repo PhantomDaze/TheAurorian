@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": {
+      "tag": "forge:rods/wooden"
+    },
+    "S": {
+      "item": "theaurorian:silentwood_planks"
+    }
+  },
+  "pattern": [
+    "SAS",
+    "SAS"
+  ],
+  "result": {
+    "count": 3,
+    "item": "theaurorian:silentwood_fence"
+  }
+}

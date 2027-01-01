@@ -1,0 +1,12 @@
+{
+  "type": "theaurorian:moonlight_forge",
+  "catalyst": {
+    "item": "theaurorian:trophy_moon_queen"
+  },
+  "input": {
+    "item": "theaurorian:moonstone_shield"
+  },
+  "output": {
+    "item": "theaurorian:moon_shield"
+  }
+}

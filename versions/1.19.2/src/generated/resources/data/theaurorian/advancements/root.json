@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "arrived": {
+      "conditions": {
+        "to": "theaurorian:the_aurorian"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "background": "theaurorian:textures/block/aurorian_stone.png",
+    "description": {
+      "translate": "advancement.theaurorian.root.description"
+    },
+    "icon": {
+      "item": "theaurorian:silentwood_sapling"
+    },
+    "title": {
+      "translate": "advancement.theaurorian.root.title"
+    }
+  }
+}

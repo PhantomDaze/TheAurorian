@@ -1,0 +1,12 @@
+{
+  "type": "theaurorian:moonlight_forge",
+  "catalyst": {
+    "item": "theaurorian:aurorian_steel_ingot"
+  },
+  "input": {
+    "item": "theaurorian:moonstone_shovel"
+  },
+  "output": {
+    "item": "theaurorian:aurorian_steel_shovel"
+  }
+}

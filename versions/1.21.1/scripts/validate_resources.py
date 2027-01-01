@@ -3,7 +3,7 @@
 
 本脚本在 1.19.2 / 1.20.1 / 1.21.1 三棵移植树之间保持逐字节一致：
 单数/复数资源目录（loot_table vs loot_tables、recipe vs recipes、…）、
-Forge 与 NeoForge 的目录布局，均由下面的 data_dir() 自动探测，不要分叉成三个版本。
+Forge 与 NeoForge 的目录布局，均由下面的 data_dir()/loot_dirs() 自动探测，不要分叉成三个版本。
 
 Categories (printed in report):
   A lang          B blocks/items assets   C entities/loot
@@ -58,6 +58,15 @@ def resource_roots() -> list[Path]:
     return roots
 
 
+def lang_file(name: str) -> Path | None:
+    """定位语言文件：datagen 生成物(GEN)优先，静态资源(MAIN)回退。"""
+    for root in (GEN, MAIN):
+        path = root / "assets" / MODID / "lang" / name
+        if path.is_file():
+            return path
+    return None
+
+
 def stems(*rel_dirs: str) -> set[str]:
     out: set[str] = set()
     for rel in rel_dirs:
@@ -84,6 +93,67 @@ def data_dir_in(root: Path, *names: str) -> Path:
 
 def data_dir(*names: str) -> Path:
     return data_dir_in(MAIN, *names)
+
+
+def loot_dirs(*sub: str) -> list[Path]:
+    """返回 GEN+MAIN 合并后的 loot 子目录（GEN 优先），仅纳入实际存在的目录。
+
+    自动探测 loot_table / loot_tables（1.21+ 单数、1.19/1.20 复数）；
+    迁移后 MAIN 无 loot 目录时安全返回空列表。
+    """
+    out: list[Path] = []
+    for root in (GEN, MAIN):
+        base = None
+        for name in ("loot_table", "loot_tables"):
+            candidate = root / "data" / MODID / name
+            if candidate.is_dir():
+                base = candidate
+                break
+        if base is None:
+            continue
+        target = base.joinpath(*sub)
+        if target.is_dir():
+            out.append(target)
+    return out
+
+
+def loot_files(*sub: str) -> list[tuple[Path, Path]]:
+    """返回 GEN+MAIN 合并后的 loot json 文件 [(所在 loot 子目录, 文件)]，GEN 优先去重。
+
+    以子目录内相对路径去重：同一逻辑文件 GEN 存在时忽略 MAIN 版本。
+    """
+    out: list[tuple[Path, Path]] = []
+    seen: set[Path] = set()
+    for d in loot_dirs(*sub):
+        for path in sorted(d.rglob("*.json")):
+            rel = path.relative_to(d)
+            if rel in seen:
+                continue
+            seen.add(rel)
+            out.append((d, path))
+    return out
+
+
+def worldgen_dirs(sub: str) -> list[Path]:
+    """返回 GEN+MAIN 合并后的 worldgen 子目录（GEN 优先），仅纳入实际存在的目录。
+
+    迁移后 MAIN 无 worldgen 目录时安全返回空列表。
+    """
+    out: list[Path] = []
+    for root in (GEN, MAIN):
+        d = root / "data" / MODID / "worldgen" / sub
+        if d.is_dir():
+            out.append(d)
+    return out
+
+
+def data_resource(rel: str) -> Path | None:
+    """定位 data/<MODID>/<rel>：datagen 生成物(GEN)优先，静态资源(MAIN)回退。"""
+    for root in (GEN, MAIN):
+        path = root / "data" / MODID / rel
+        if path.exists():
+            return path
+    return None
 
 
 def read_text(path: Path) -> str:
@@ -240,13 +310,12 @@ REQUIRED_BLOCK_IDS = {
 # ---------------------------------------------------------------------------
 def cat_lang() -> dict[str, dict]:
     cat = "A-lang"
-    lang_dir = MAIN / "assets" / MODID / "lang"
     required = ("en_us.json", "zh_cn.json", "es_es.json")
     langs: dict[str, dict] = {}
     for name in required:
-        path = lang_dir / name
-        if not path.exists():
-            err(cat, f"missing {path.relative_to(ROOT)}")
+        path = lang_file(name)
+        if path is None:
+            err(cat, f"missing {name} (tried GEN/MAIN assets/{MODID}/lang/{name})")
             continue
         data = load_json(path)
         if not isinstance(data, dict):
@@ -258,6 +327,8 @@ def cat_lang() -> dict[str, dict]:
         stats["lang_en_keys"] = str(len(en))
         if len(en) < 350:
             err(cat, f"en_us has only {len(en)} keys (expected >= 350)")
+        if len(en) != 419:
+            err(cat, f"en_us has {len(en)} keys (expected exactly 419)")
         for name, data in langs.items():
             if name == "en_us.json":
                 continue
@@ -267,6 +338,8 @@ def cat_lang() -> dict[str, dict]:
                 err(cat, f"{name} missing {len(missing)} keys vs en_us e.g. {missing[:5]}")
             if extra:
                 warn(cat, f"{name} has {len(extra)} extra keys vs en_us")
+            if set(data) != set(en):
+                err(cat, f"{name} key set != en_us key set ({len(missing)} missing, {len(extra)} extra)")
     return langs
 
 
@@ -350,14 +423,15 @@ def cat_entities(langs: dict[str, dict], items: set[str]) -> list[str]:
             err(cat, f"missing entity lang: entity.{MODID}.{e}")
 
     living = [e for e in entities if e not in PROJECTILE_ENTITIES]
-    loot_dir = data_dir("loot_table", "loot_tables") / "entities"
-    loot = {p.stem for p in loot_dir.glob("*.json")} if loot_dir.exists() else set()
-    stats["entity_loot"] = str(len(loot))
+    # entity loot 从 GEN+MAIN 合并读取（GEN 优先）；迁移后 MAIN 无 loot 目录也安全。
+    entity_loot = {path.relative_to(d): path for d, path in loot_files("entities")}
+    stats["entity_loot"] = str(len(entity_loot))
     for e in living:
-        if e not in loot:
+        key = Path(f"{e}.json")
+        if key not in entity_loot:
             err(cat, f"living entity missing loot table: {e}")
         else:
-            data = load_json(loot_dir / f"{e}.json")
+            data = load_json(entity_loot[key])
             if isinstance(data, dict) and not data.get("pools"):
                 err(cat, f"entity loot empty pools: {e}")
 
@@ -421,10 +495,11 @@ def cat_structures() -> None:
         if got < minimum:
             err(cat, f"structure/{folder}: expected >= {minimum}, found {got}")
 
-    wg_struct = MAIN / "data" / MODID / "worldgen" / "structure"
-    wg_set = MAIN / "data" / MODID / "worldgen" / "structure_set"
-    struct_defs = {p.stem for p in wg_struct.glob("*.json")} if wg_struct.exists() else set()
-    set_defs = {p.stem for p in wg_set.glob("*.json")} if wg_set.exists() else set()
+    # 结构定义与结构集可能位于 datagen 生成物(GEN)或静态资源(MAIN)：合并读取，GEN 优先。
+    wg_struct_dirs = worldgen_dirs("structure")
+    wg_set_dirs = worldgen_dirs("structure_set")
+    struct_defs = {p.stem for d in wg_struct_dirs for p in d.glob("*.json")}
+    set_defs = {p.stem for d in wg_set_dirs for p in d.glob("*.json")}
     stats["structure_defs"] = str(len(struct_defs))
     stats["structure_sets"] = str(len(set_defs))
 
@@ -435,8 +510,8 @@ def cat_structures() -> None:
     if missing_sets:
         err(cat, f"missing structure_set definitions: {missing_sets}")
 
-    major_set = wg_set / "major_dungeons.json"
-    if major_set.exists():
+    major_set = data_resource("worldgen/structure_set/major_dungeons.json")
+    if major_set is not None:
         data = load_json(major_set)
         if isinstance(data, dict):
             placement = data.get("placement") or {}
@@ -458,7 +533,7 @@ def cat_structures() -> None:
         err(cat, "major_dungeons structure_set file is missing")
 
     # structure_set -> structure link
-    if wg_set.exists():
+    for wg_set in wg_set_dirs:
         for path in wg_set.glob("*.json"):
             data = load_json(path)
             if not isinstance(data, dict):
@@ -472,7 +547,7 @@ def cat_structures() -> None:
                     err(cat, f"structure_set {path.stem} references missing structure {sid}")
 
     # single_template NBT path exists
-    if wg_struct.exists():
+    for wg_struct in wg_struct_dirs:
         for path in wg_struct.glob("*.json"):
             data = load_json(path)
             if not isinstance(data, dict):
@@ -660,8 +735,13 @@ def _validate_surface_rule(cat: str, noise: Path) -> None:
 
 def cat_worldgen() -> None:
     cat = "E-worldgen"
-    biome_dir = MAIN / "data" / MODID / "worldgen" / "biome"
-    biomes = {p.stem for p in biome_dir.glob("*.json")} if biome_dir.exists() else set()
+    # biome 可能位于 datagen 生成物(GEN)或静态资源(MAIN)：合并读取，GEN 优先并去重。
+    biome_dirs = worldgen_dirs("biome")
+    biome_files: dict[str, Path] = {}
+    for biome_dir in biome_dirs:
+        for path in sorted(biome_dir.glob("*.json")):
+            biome_files.setdefault(path.stem, path)
+    biomes = set(biome_files)
     stats["biomes"] = str(len(biomes))
     missing = sorted(REQUIRED_BIOMES - biomes)
     if missing:
@@ -710,9 +790,9 @@ def cat_worldgen() -> None:
     # Trees require the vegetal decoration generation step, after terrain and heightmap placement.
     # 只有位置化的 features 列表（>= 10 步）才能断言 step 9；部分移植树把空步骤压缩掉
     # （例如 1.20.1 的 3 步形式），此时不做该断言，只记录步数供人工核对。
-    if biome_dir.exists():
-        willow_biome = biome_dir / "weeping_willow_forest.json"
-        if willow_biome.exists():
+    if biome_files:
+        willow_biome = biome_files.get("weeping_willow_forest")
+        if willow_biome is not None:
             data = load_json(willow_biome)
             features = data.get("features") if isinstance(data, dict) else None
             if isinstance(features, list):
@@ -731,8 +811,8 @@ def cat_worldgen() -> None:
                         )
 
     # biome music + feature refs + spawners lightly
-    if biome_dir.exists():
-        for path in biome_dir.glob("*.json"):
+    if biome_files:
+        for path in biome_files.values():
             data = load_json(path)
             if not isinstance(data, dict):
                 continue
@@ -749,8 +829,8 @@ def cat_worldgen() -> None:
                             err(cat, f"biome {path.stem} references missing placed feature {f}")
 
     # dimension multi_noise
-    dim = MAIN / "data" / MODID / "dimension" / "the_aurorian.json"
-    if not dim.exists():
+    dim = data_resource("dimension/the_aurorian.json")
+    if dim is None:
         err(cat, "missing dimension/the_aurorian.json")
     else:
         data = load_json(dim)
@@ -767,14 +847,14 @@ def cat_worldgen() -> None:
                 if miss:
                     err(cat, f"dimension multi_noise missing: {miss}")
 
-    noise = MAIN / "data" / MODID / "worldgen" / "noise_settings" / "the_aurorian.json"
-    if not noise.exists():
+    noise = data_resource("worldgen/noise_settings/the_aurorian.json")
+    if noise is None:
         err(cat, "missing noise_settings/the_aurorian.json")
     else:
         _validate_surface_rule(cat, noise)
 
-    dim_type = MAIN / "data" / MODID / "dimension_type"
-    if not dim_type.exists() or not list(dim_type.glob("*.json")):
+    dim_type = data_resource("dimension_type")
+    if dim_type is None or not dim_type.is_dir() or not list(dim_type.glob("*.json")):
         err(cat, "missing dimension_type")
 
 
@@ -783,18 +863,30 @@ def cat_worldgen() -> None:
 # ---------------------------------------------------------------------------
 def cat_recipes(blocks: set[str], items: set[str]) -> None:
     cat = "F-recipes"
-    recipes_dir = data_dir("recipe", "recipes")
-    if not recipes_dir.exists():
+    # 配方可能位于 datagen 生成物(GEN)或静态资源(MAIN)：逐个根目录探测并合并，GEN 优先。
+    recipe_dirs = [
+        d for root in (GEN, MAIN)
+        if (d := data_dir_in(root, "recipe", "recipes")).exists()
+    ]
+    if not recipe_dirs:
         err(cat, "missing recipe directory")
         return
-    files = list(recipes_dir.rglob("*.json"))
-    stats["recipes"] = str(len(files))
-    if len(files) < 180:
-        err(cat, f"expected >= 180 recipes, found {len(files)}")
+    # (根目录, 文件) 列表；相对路径重复时保留 GEN 的文件。
+    recipe_files: list[tuple[Path, Path]] = []
+    seen: set[Path] = set()
+    for recipes_dir in recipe_dirs:
+        for path in sorted(recipes_dir.rglob("*.json")):
+            rel = path.relative_to(recipes_dir)
+            if rel in seen:
+                continue
+            seen.add(rel)
+            recipe_files.append((recipes_dir, path))
+    stats["recipes"] = str(len(recipe_files))
+    if len(recipe_files) < 180:
+        err(cat, f"expected >= 180 recipes, found {len(recipe_files)}")
 
     types = Counter()
-    known = blocks | items | {"minecraft"}  # rough
-    for path in files:
+    for recipes_dir, path in recipe_files:
         data = load_json(path)
         if not isinstance(data, dict):
             continue
@@ -818,9 +910,8 @@ def cat_recipes(blocks: set[str], items: set[str]) -> None:
     if types.get("theaurorian:scrapper", 0) < 40:
         err(cat, f"expected >= 40 scrapper recipes, found {types.get('theaurorian:scrapper', 0)}")
 
-    mf = recipes_dir / "moonlight_forge"
     for name in REQUIRED_MF_RECIPES:
-        if not (mf / name).exists():
+        if Path("moonlight_forge") / name not in seen:
             err(cat, f"missing moonlight_forge recipe: {name}")
 
     required_furnace_recipes = {
@@ -834,29 +925,26 @@ def cat_recipes(blocks: set[str], items: set[str]) -> None:
     }
     missing_furnace = sorted(
         name for name in required_furnace_recipes
-        if not (recipes_dir / name).is_file()
+        if Path(name) not in seen
     )
     if missing_furnace:
         err(cat, f"missing furnace-family recipes: {missing_furnace}")
 
-    # chest loot
-    chests = data_dir("loot_table", "loot_tables") / "chests"
+    # chest loot：GEN+MAIN 合并（GEN 优先）；迁移后 MAIN 无 loot 目录也安全。
     required_dirs = {"runestone": 3, "darkstone": 3, "moontemple": 3, "ruins": 1}
     for name, minimum in required_dirs.items():
-        d = chests / name
-        if not d.exists():
+        if not loot_dirs("chests", name):
             err(cat, f"missing chest loot dir chests/{name}")
             continue
-        n = len(list(d.glob("*.json")))
+        n = len(loot_files("chests", name))
         if n < minimum:
             err(cat, f"chests/{name}: expected >= {minimum}, found {n}")
-    # validate chest loot item refs lightly
-    if chests.exists():
-        for path in chests.rglob("*.json"):
-            data = load_json(path)
-            if not isinstance(data, dict):
-                continue
-            _check_loot_item_refs(cat, path, data, blocks, items)
+    # validate chest loot item refs lightly（覆盖合并后的全部 chest json）
+    for _, path in loot_files("chests"):
+        data = load_json(path)
+        if not isinstance(data, dict):
+            continue
+        _check_loot_item_refs(cat, path, data, blocks, items)
 
 
 def _check_loot_item_refs(cat: str, path: Path, data: dict, blocks: set[str], items: set[str]) -> None:
@@ -867,7 +955,7 @@ def _check_loot_item_refs(cat: str, path: Path, data: dict, blocks: set[str], it
                 if isinstance(name, str) and name.startswith(f"{MODID}:"):
                     iid = name.split(":", 1)[1]
                     if iid not in items and iid not in blocks:
-                        err(cat, f"{path.relative_to(MAIN)} unknown item {name}")
+                        err(cat, f"{path.relative_to(ROOT)} unknown item {name}")
             for v in node.values():
                 walk(v)
         elif isinstance(node, list):
@@ -882,17 +970,27 @@ def _check_loot_item_refs(cat: str, path: Path, data: dict, blocks: set[str], it
 # ---------------------------------------------------------------------------
 def cat_advancements(langs: dict[str, dict], items: set[str], blocks: set[str]) -> None:
     cat = "G-advancements"
-    adv_dir = data_dir("advancement", "advancements")
-    if not adv_dir.exists():
+    # advancements 可能位于 datagen 生成物(GEN)或静态资源(MAIN)：合并读取，GEN 优先。
+    adv_dirs: list[Path] = []
+    for root in (GEN, MAIN):
+        d = data_dir_in(root, "advancement", "advancements")
+        if d.is_dir():
+            adv_dirs.append(d)
+    if not adv_dirs:
         err(cat, "missing advancement directory")
         return
-    files = list(adv_dir.glob("*.json"))
+    # 按文件名 stem 去重：同一逻辑文件 GEN 存在时忽略 MAIN 版本。
+    files_by_stem: dict[str, Path] = {}
+    for adv_dir in adv_dirs:
+        for path in sorted(adv_dir.glob("*.json")):
+            files_by_stem.setdefault(path.stem, path)
+    files = list(files_by_stem.values())
     stats["advancements"] = str(len(files))
     if len(files) < 15:
         err(cat, f"expected >= 15 advancements, found {len(files)}")
 
     en = langs.get("en_us.json", {})
-    stems_set = {p.stem for p in files}
+    stems_set = set(files_by_stem)
     if "root" not in stems_set:
         err(cat, "missing root advancement")
 
@@ -1068,10 +1166,9 @@ def cat_registry_tags(blocks: set[str], items: set[str]) -> None:
     else:
         warn(cat, "generated shears tag missing (run runData?)")
 
-    # block loot tables for a sample of blocks
-    block_loot_dir = data_dir_in(GEN, "loot_table", "loot_tables") / "blocks"
-    if block_loot_dir.exists():
-        bloot = {p.stem for p in block_loot_dir.glob("*.json")}
+    # block loot tables：GEN+MAIN 合并（GEN 优先）；迁移后 GEN blocks 会含 urn。
+    if loot_dirs("blocks"):
+        bloot = {path.relative_to(d).as_posix() for d, path in loot_files("blocks")}
         stats["block_loot"] = str(len(bloot))
         # crops may be special; require majority
         if len(bloot) < 80:

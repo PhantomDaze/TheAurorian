@@ -232,7 +232,9 @@ class ClientDataWiringTest {
 
     @Test
     void advancementItemEntityAndIconReferencesResolve() throws Exception {
-        JsonObject en = readObject(MAIN.resolve("assets/" + MODID + "/lang/en_us.json"));
+        Path enPath = findResource("assets/" + MODID + "/lang/en_us.json");
+        assertNotNull(enPath, "缺少 en_us 语言文件");
+        JsonObject en = readObject(enPath);
         Set<String> knownItems = parseKnownIds(en, "item." + MODID + ".", "block." + MODID + ".");
         Set<String> knownEntities = parseKnownIds(en, "entity." + MODID + ".");
         assertTrue(knownItems.size() >= 200, "en_us 提取的物品/方块 ID 过少: " + knownItems.size());
@@ -474,14 +476,15 @@ class ClientDataWiringTest {
         return ids;
     }
 
+    /** 资源路径：datagen 生成物(GEN)优先，不存在时回退静态资源(MAIN)。 */
     private static Path findResource(String relative) {
-        Path inMain = MAIN.resolve(relative);
-        if (Files.isRegularFile(inMain)) {
-            return inMain;
-        }
         Path inGenerated = GEN.resolve(relative);
         if (Files.isRegularFile(inGenerated)) {
             return inGenerated;
+        }
+        Path inMain = MAIN.resolve(relative);
+        if (Files.isRegularFile(inMain)) {
+            return inMain;
         }
         return null;
     }

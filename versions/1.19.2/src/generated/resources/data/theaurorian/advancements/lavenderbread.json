@@ -1,0 +1,28 @@
+{
+  "parent": "theaurorian:sickle",
+  "criteria": {
+    "inv": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "theaurorian:lavender_bread"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.theaurorian.lavenderbread.description"
+    },
+    "icon": {
+      "item": "theaurorian:lavender_bread"
+    },
+    "title": {
+      "translate": "advancement.theaurorian.lavenderbread.title"
+    }
+  }
+}

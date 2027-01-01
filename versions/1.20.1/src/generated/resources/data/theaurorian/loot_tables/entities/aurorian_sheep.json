@@ -1,0 +1,522 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "count": {
+                "max": 2,
+                "min": 1
+              },
+              "function": "minecraft:set_count"
+            },
+            {
+              "conditions": [
+                {
+                  "condition": "entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "flags": {
+                      "is_on_fire": true
+                    }
+                  }
+                }
+              ],
+              "function": "minecraft:furnace_smelt"
+            },
+            {
+              "count": {
+                "max": 1,
+                "min": 0
+              },
+              "function": "minecraft:looting_enchant"
+            }
+          ],
+          "name": "minecraft:mutton",
+          "weight": 1
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:0b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:white_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:1b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:orange_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:2b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:magenta_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:3b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:light_blue_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:4b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:yellow_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:5b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:lime_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:6b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:pink_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:7b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:gray_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:8b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:light_gray_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:9b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:cyan_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:10b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:purple_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:11b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:blue_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:12b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:brown_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:13b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:green_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:14b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:red_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{Color:15b}"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 1
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "count": {
+                    "max": 1,
+                    "min": 0
+                  },
+                  "function": "minecraft:looting_enchant"
+                }
+              ],
+              "name": "minecraft:black_wool"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:white_wool"
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

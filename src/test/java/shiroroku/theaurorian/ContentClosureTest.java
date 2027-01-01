@@ -39,7 +39,7 @@ class ContentClosureTest {
     private static final Path ITEM_REGISTRY = JAVA.resolve("Registry/ItemRegistry.java");
     private static final Path FLUID_REGISTRY = JAVA.resolve("Registry/FluidRegistry.java");
     private static final Path ENTITY_REGISTRY = JAVA.resolve("Registry/EntityRegistry.java");
-    private static final Path EN_US = MAIN.resolve("assets/theaurorian/lang/en_us.json");
+    private static final Path EN_US = langPath("en_us");
 
 //? if >=1.21 {
     private static final String RECIPE_DIR = "data/theaurorian/recipe";
@@ -160,9 +160,10 @@ class ContentClosureTest {
         Set<String> knownBlocks = langBlockIds(en);
         List<String> unknownRefs = new ArrayList<>();
         for (String id : lootIds) {
-            Path mainFile = MAIN.resolve(LOOT_BLOCK_DIR).resolve(id + ".json");
+            // 与阶段 2 一致：GEN 生成物优先，不存在时回退 MAIN 静态资源
             Path genFile = GEN.resolve(LOOT_BLOCK_DIR).resolve(id + ".json");
-            Path file = Files.isRegularFile(mainFile) ? mainFile : (Files.isRegularFile(genFile) ? genFile : null);
+            Path mainFile = MAIN.resolve(LOOT_BLOCK_DIR).resolve(id + ".json");
+            Path file = Files.isRegularFile(genFile) ? genFile : (Files.isRegularFile(mainFile) ? mainFile : null);
             if (file == null) {
                 continue;
             }
@@ -638,6 +639,13 @@ class ContentClosureTest {
             }
             return element.getAsJsonObject();
         }
+    }
+
+    /** 语言文件路径：datagen 生成物(GEN)优先，不存在时回退静态资源(MAIN)。 */
+    private static Path langPath(String locale) {
+        String rel = "assets/theaurorian/lang/" + locale + ".json";
+        Path gen = GEN.resolve(rel);
+        return Files.isRegularFile(gen) ? gen : MAIN.resolve(rel);
     }
 
     private static Path findRoot() {

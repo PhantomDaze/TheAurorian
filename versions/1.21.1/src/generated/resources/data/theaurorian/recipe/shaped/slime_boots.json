@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": {
+      "item": "theaurorian:aurorian_slime_ball"
+    },
+    "O": {
+      "item": "theaurorian:moon_gem"
+    }
+  },
+  "pattern": [
+    "I I",
+    "O O"
+  ],
+  "result": {
+    "id": "theaurorian:slime_boots"
+  }
+}

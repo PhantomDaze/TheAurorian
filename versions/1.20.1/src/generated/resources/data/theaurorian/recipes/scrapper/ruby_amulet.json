@@ -1,0 +1,10 @@
+{
+  "type": "theaurorian:scrapper",
+  "input": {
+    "item": "theaurorian:ruby_amulet"
+  },
+  "output": {
+    "count": 1,
+    "item": "minecraft:redstone"
+  }
+}

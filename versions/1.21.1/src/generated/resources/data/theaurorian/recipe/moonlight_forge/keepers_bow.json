@@ -1,0 +1,12 @@
+{
+  "type": "theaurorian:moonlight_forge",
+  "catalyst": {
+    "item": "theaurorian:trophy_keeper"
+  },
+  "input": {
+    "item": "theaurorian:silentwood_bow"
+  },
+  "output": {
+    "id": "theaurorian:keepers_bow"
+  }
+}

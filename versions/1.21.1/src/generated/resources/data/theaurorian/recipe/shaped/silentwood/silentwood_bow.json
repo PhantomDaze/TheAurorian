@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": {
+      "tag": "c:rods/wooden"
+    },
+    "S": {
+      "item": "theaurorian:plant_fiber"
+    }
+  },
+  "pattern": [
+    " IS",
+    "I S",
+    " IS"
+  ],
+  "result": {
+    "id": "theaurorian:silentwood_bow"
+  }
+}

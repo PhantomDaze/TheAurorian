@@ -1,0 +1,10 @@
+{
+  "type": "theaurorian:scrapper",
+  "input": {
+    "item": "minecraft:diamond_horse_armor"
+  },
+  "output": {
+    "count": 5,
+    "item": "minecraft:diamond"
+  }
+}

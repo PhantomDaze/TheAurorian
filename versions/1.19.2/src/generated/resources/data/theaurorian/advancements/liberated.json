@@ -1,0 +1,43 @@
+{
+  "parent": "theaurorian:lockpicks",
+  "criteria": {
+    "inv": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "theaurorian:keepers_amulet"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "kill": {
+      "conditions": {
+        "entity": {
+          "type": "theaurorian:dungeon_keeper"
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.theaurorian.liberated.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "item": "theaurorian:keepers_amulet"
+    },
+    "title": {
+      "translate": "advancement.theaurorian.liberated.title"
+    }
+  },
+  "requirements": [
+    [
+      "kill",
+      "inv"
+    ]
+  ]
+}

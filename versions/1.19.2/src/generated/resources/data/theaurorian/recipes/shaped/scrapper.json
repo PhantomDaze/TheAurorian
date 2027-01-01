@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": {
+      "tag": "theaurorian:aurorian_stones"
+    },
+    "I": {
+      "item": "theaurorian:cerulean_ingot"
+    },
+    "S": {
+      "item": "theaurorian:aurorian_furnace"
+    }
+  },
+  "pattern": [
+    "III",
+    "ISI",
+    "CCC"
+  ],
+  "result": {
+    "item": "theaurorian:scrapper"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "theaurorian:scrapper",
+  "input": {
+    "item": "theaurorian:aurorian_stone_shovel"
+  },
+  "output": {
+    "count": 1,
+    "item": "theaurorian:aurorian_cobblestone"
+  }
+}

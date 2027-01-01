@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "theaurorian:dark_amulet"
+    },
+    {
+      "item": "theaurorian:crystal"
+    },
+    {
+      "item": "theaurorian:moon_gem"
+    }
+  ],
+  "result": {
+    "id": "theaurorian:moon_temple_key"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "theaurorian:moonlight_forge",
+  "catalyst": {
+    "item": "theaurorian:trophy_moon_queen"
+  },
+  "input": {
+    "item": "theaurorian:aurorian_steel_pickaxe"
+  },
+  "output": {
+    "id": "theaurorian:queens_chipper"
+  }
+}

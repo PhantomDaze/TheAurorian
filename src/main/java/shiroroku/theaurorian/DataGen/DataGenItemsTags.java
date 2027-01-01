@@ -70,22 +70,28 @@ public class DataGenItemsTags extends ItemTagsProvider {
     public static final TagKey<Item> SPECTRAL_ARMOR = ItemTags.create(ResourceUtil.id(TheAurorian.MODID, "spectral_armor"));
     public static final TagKey<Item> TEA = ItemTags.create(ResourceUtil.id(TheAurorian.MODID, "tea"));
 
-//? if <1.21 {
-    // Forge 命名空间下 mod 自定义材料的 ingots/nuggets/storage_blocks 子 tag（统一由 DataGen 生成）
-    public static final TagKey<Item> INGOTS_AURORIAN_STEEL = ItemTags.create(ResourceUtil.id("forge", "ingots/aurorian_steel"));
-    public static final TagKey<Item> INGOTS_CERULEAN = ItemTags.create(ResourceUtil.id("forge", "ingots/cerulean"));
-    public static final TagKey<Item> INGOTS_MOONSTONE = ItemTags.create(ResourceUtil.id("forge", "ingots/moonstone"));
-    public static final TagKey<Item> NUGGETS_AURORIAN_STEEL = ItemTags.create(ResourceUtil.id("forge", "nuggets/aurorian_steel"));
-    public static final TagKey<Item> NUGGETS_CERULEAN = ItemTags.create(ResourceUtil.id("forge", "nuggets/cerulean"));
-    public static final TagKey<Item> NUGGETS_MOONSTONE = ItemTags.create(ResourceUtil.id("forge", "nuggets/moonstone"));
-    public static final TagKey<Item> STORAGE_BLOCKS_AURORIAN_STEEL = ItemTags.create(ResourceUtil.id("forge", "storage_blocks/aurorian_steel"));
-    public static final TagKey<Item> STORAGE_BLOCKS_CERULEAN = ItemTags.create(ResourceUtil.id("forge", "storage_blocks/cerulean"));
-    public static final TagKey<Item> STORAGE_BLOCKS_MOONSTONE = ItemTags.create(ResourceUtil.id("forge", "storage_blocks/moonstone"));
+    // 材料子 tag 命名空间：1.21+ 使用 NeoForge 的 c，旧版使用 Forge 的 forge
+//? if >=1.21 {
+    public static final String MATERIAL_TAG_NAMESPACE = "c";
+//?} else {
+    public static final String MATERIAL_TAG_NAMESPACE = "forge";
 //?}
+    // mod 自定义材料的锭/粒/储存块子 tag（三版本统一由 DataGen 生成，父标签通过子标签引用聚合）
+    public static final TagKey<Item> INGOTS_AURORIAN_STEEL = ItemTags.create(ResourceUtil.id(MATERIAL_TAG_NAMESPACE, "ingots/aurorian_steel"));
+    public static final TagKey<Item> INGOTS_AURORIANITE = ItemTags.create(ResourceUtil.id(MATERIAL_TAG_NAMESPACE, "ingots/aurorianite"));
+    public static final TagKey<Item> INGOTS_CERULEAN = ItemTags.create(ResourceUtil.id(MATERIAL_TAG_NAMESPACE, "ingots/cerulean"));
+    public static final TagKey<Item> INGOTS_CRYSTALLINE = ItemTags.create(ResourceUtil.id(MATERIAL_TAG_NAMESPACE, "ingots/crystalline"));
+    public static final TagKey<Item> INGOTS_MOONSTONE = ItemTags.create(ResourceUtil.id(MATERIAL_TAG_NAMESPACE, "ingots/moonstone"));
+    public static final TagKey<Item> INGOTS_UMBRA = ItemTags.create(ResourceUtil.id(MATERIAL_TAG_NAMESPACE, "ingots/umbra"));
+    public static final TagKey<Item> NUGGETS_AURORIAN_STEEL = ItemTags.create(ResourceUtil.id(MATERIAL_TAG_NAMESPACE, "nuggets/aurorian_steel"));
+    public static final TagKey<Item> NUGGETS_CERULEAN = ItemTags.create(ResourceUtil.id(MATERIAL_TAG_NAMESPACE, "nuggets/cerulean"));
+    public static final TagKey<Item> NUGGETS_MOONSTONE = ItemTags.create(ResourceUtil.id(MATERIAL_TAG_NAMESPACE, "nuggets/moonstone"));
+    public static final TagKey<Item> STORAGE_BLOCKS_AURORIAN_STEEL = ItemTags.create(ResourceUtil.id(MATERIAL_TAG_NAMESPACE, "storage_blocks/aurorian_steel"));
+    public static final TagKey<Item> STORAGE_BLOCKS_CERULEAN = ItemTags.create(ResourceUtil.id(MATERIAL_TAG_NAMESPACE, "storage_blocks/cerulean"));
+    public static final TagKey<Item> STORAGE_BLOCKS_MOONSTONE = ItemTags.create(ResourceUtil.id(MATERIAL_TAG_NAMESPACE, "storage_blocks/moonstone"));
+    // Curios 项链槽位 tag（三版本命名空间/路径一致，替代手写 JSON）
+    public static final TagKey<Item> CURIOS_NECKLACE = ItemTags.create(ResourceUtil.id("curios", "necklace"));
 //? if 1.20.1 {
-    public static final TagKey<Item> INGOTS_AURORIANITE = ItemTags.create(ResourceUtil.id("forge", "ingots/aurorianite"));
-    public static final TagKey<Item> INGOTS_CRYSTALLINE = ItemTags.create(ResourceUtil.id("forge", "ingots/crystalline"));
-    public static final TagKey<Item> INGOTS_UMBRA = ItemTags.create(ResourceUtil.id("forge", "ingots/umbra"));
     public static final TagKey<Item> COAL = ItemTags.create(ResourceUtil.id("forge", "coal"));
     public static final TagKey<Item> SEEDS_LAVENDER = ItemTags.create(ResourceUtil.id("forge", "seeds/lavender"));
     public static final TagKey<Item> SEEDS_SILKBERRY = ItemTags.create(ResourceUtil.id("forge", "seeds/silkberry"));
@@ -184,6 +190,12 @@ public class DataGenItemsTags extends ItemTagsProvider {
         this.tag(SCRAP).add(ItemRegistry.umbra_scrap.get());
         this.tag(SPECTRAL_ARMOR).add(ItemRegistry.spectral_helmet.get(), ItemRegistry.spectral_chestplate.get(), ItemRegistry.spectral_leggings.get(), ItemRegistry.spectral_boots.get());
         this.tag(TEA).add(ItemRegistry.bright_bulb_tea.get(), ItemRegistry.lavender_tea.get(), ItemRegistry.petunia_tea.get(), ItemRegistry.silkberry_tea.get());
+        this.tag(CURIOS_NECKLACE).add(
+                ItemRegistry.keepers_amulet.get(),
+                ItemRegistry.sapphire_amulet.get(),
+                ItemRegistry.ruby_amulet.get(),
+                ItemRegistry.emerald_amulet.get(),
+                ItemRegistry.amulet_of_chroma.get());
 //? if <1.21 {
         this.tag(Tags.Items.ARMORS_BOOTS).add(ItemRegistry.cerulean_boots.get(), ItemRegistry.spectral_boots.get(), ItemRegistry.aurorian_steel_boots.get(), ItemRegistry.slime_boots.get());
         this.tag(Tags.Items.ARMORS_CHESTPLATES).add(ItemRegistry.cerulean_chestplate.get(), ItemRegistry.spectral_chestplate.get(), ItemRegistry.umbra_chestplate.get(), ItemRegistry.aurorian_steel_chestplate.get(), ItemRegistry.spiked_chestplate.get());
@@ -193,26 +205,10 @@ public class DataGenItemsTags extends ItemTagsProvider {
         this.tag(Tags.Items.CHESTS).add(BlockRegistry.silentwood_chest.get().asItem());
         this.tag(Tags.Items.CHESTS_WOODEN).add(BlockRegistry.silentwood_chest.get().asItem());
         this.tag(Tags.Items.GEMS).add(BlockRegistry.crystal.get().asItem());
-//? if 1.20.1 {
-        // 父标签通过子标签引用，符合 forge 约定
+        // 父标签统一通过材料子标签引用聚合（三版本结构一致）
         this.tag(Tags.Items.INGOTS).addTags(INGOTS_AURORIAN_STEEL, INGOTS_AURORIANITE, INGOTS_CERULEAN, INGOTS_CRYSTALLINE, INGOTS_MOONSTONE, INGOTS_UMBRA);
-//?} else {
-        this.tag(Tags.Items.INGOTS).add(ItemRegistry.aurorian_steel_ingot.get());
-        this.tag(Tags.Items.INGOTS).add(ItemRegistry.aurorianite_ingot.get());
-        this.tag(Tags.Items.INGOTS).add(ItemRegistry.cerulean_ingot.get());
-        this.tag(Tags.Items.INGOTS).add(ItemRegistry.crystalline_ingot.get());
-        this.tag(Tags.Items.INGOTS).add(ItemRegistry.moonstone_ingot.get());
-        this.tag(Tags.Items.INGOTS).add(ItemRegistry.umbra_ingot.get());
-//?}
-//? if 1.20.1 {
         this.tag(Tags.Items.NUGGETS).addTags(NUGGETS_AURORIAN_STEEL, NUGGETS_CERULEAN, NUGGETS_MOONSTONE);
         this.tag(Tags.Items.NUGGETS).add(ItemRegistry.aurorian_coal_nugget.get());
-//?} else {
-        this.tag(Tags.Items.NUGGETS).add(ItemRegistry.aurorian_coal_nugget.get());
-        this.tag(Tags.Items.NUGGETS).add(ItemRegistry.cerulean_nugget.get());
-        this.tag(Tags.Items.NUGGETS).add(ItemRegistry.moonstone_nugget.get());
-        this.tag(Tags.Items.NUGGETS).add(ItemRegistry.aurorian_steel_nugget.get());
-//?}
 //? if 1.20.1 {
         this.tag(Tags.Items.ORES).addTags(ORES_CERULEAN, ORES_MOONSTONE);
         this.tag(Tags.Items.ORES).add(BlockRegistry.geode.get().asItem(), BlockRegistry.aurorian_coal_ore.get().asItem());
@@ -236,28 +232,21 @@ public class DataGenItemsTags extends ItemTagsProvider {
         this.tag(Tags.Items.ORES_IN_GROUND_STONE).add(BlockRegistry.aurorian_coal_ore.get().asItem(), BlockRegistry.cerulean_ore.get().asItem(), BlockRegistry.geode.get().asItem(), BlockRegistry.moonstone_ore.get().asItem());
 //?}
         this.tag(Tags.Items.ORES_IN_GROUND_DEEPSLATE).add(BlockRegistry.deepslate_cerulean_ore.get().asItem(), BlockRegistry.deepslate_moonstone_ore.get().asItem());
-//? if <1.21 {
-        // Forge 自定义材料子 tag（替代手写 JSON）
+        // mod 自定义材料子 tag（替代手写 JSON，三版本共用）
         this.tag(INGOTS_AURORIAN_STEEL).add(ItemRegistry.aurorian_steel_ingot.get());
+        this.tag(INGOTS_AURORIANITE).add(ItemRegistry.aurorianite_ingot.get());
         this.tag(INGOTS_CERULEAN).add(ItemRegistry.cerulean_ingot.get());
+        this.tag(INGOTS_CRYSTALLINE).add(ItemRegistry.crystalline_ingot.get());
         this.tag(INGOTS_MOONSTONE).add(ItemRegistry.moonstone_ingot.get());
+        this.tag(INGOTS_UMBRA).add(ItemRegistry.umbra_ingot.get());
         this.tag(NUGGETS_AURORIAN_STEEL).add(ItemRegistry.aurorian_steel_nugget.get());
         this.tag(NUGGETS_CERULEAN).add(ItemRegistry.cerulean_nugget.get());
         this.tag(NUGGETS_MOONSTONE).add(ItemRegistry.moonstone_nugget.get());
         this.tag(STORAGE_BLOCKS_AURORIAN_STEEL).add(BlockRegistry.aurorian_steel_block.get().asItem());
         this.tag(STORAGE_BLOCKS_CERULEAN).add(BlockRegistry.cerulean_block.get().asItem());
         this.tag(STORAGE_BLOCKS_MOONSTONE).add(BlockRegistry.moonstone_block.get().asItem());
-//?}
-//? if 1.20.1 {
         this.tag(Tags.Items.STORAGE_BLOCKS).addTags(STORAGE_BLOCKS_AURORIAN_STEEL, STORAGE_BLOCKS_CERULEAN, STORAGE_BLOCKS_MOONSTONE);
         this.tag(Tags.Items.STORAGE_BLOCKS).addTag(Tags.Items.STORAGE_BLOCKS_COAL);
-//?} else {
-        this.tag(Tags.Items.STORAGE_BLOCKS).add(
-                BlockRegistry.aurorian_coal_block.get().asItem(),
-                BlockRegistry.aurorian_steel_block.get().asItem(),
-                BlockRegistry.cerulean_block.get().asItem(),
-                BlockRegistry.moonstone_block.get().asItem());
-//?}
         this.tag(Tags.Items.STORAGE_BLOCKS_COAL).add(BlockRegistry.aurorian_coal_block.get().asItem());
 //? if <1.21 {
         this.tag(Tags.Items.GLASS).add(BlockRegistry.aurorian_glass.get().asItem(), BlockRegistry.moon_glass.get().asItem());
@@ -323,6 +312,36 @@ public class DataGenItemsTags extends ItemTagsProvider {
                 BlockRegistry.weeping_willow_leaves.get().asItem());
         this.tag(Tags.Items.GLASS_PANES_COLORLESS).add(BlockRegistry.aurorian_glass_pane.get().asItem(), BlockRegistry.moon_glass_pane.get().asItem());
         this.tag(Tags.Items.SEEDS).add(ItemRegistry.lavender_seeds.get(), ItemRegistry.silkberry_seeds.get());
+        // 与 1.20.1 的 copyBlockTags 对齐（1.20.1 由方块 tag 复制，1.19.2/1.21.1 在此显式列出）
+        this.tag(ItemTags.WALLS).add(
+                BlockRegistry.aurorian_cobblestone_wall.get().asItem(),
+                BlockRegistry.aurorian_deepslate_wall.get().asItem());
+        this.tag(ItemTags.FLOWERS).add(
+                BlockRegistry.bright_bulb.get().asItem(),
+                BlockRegistry.petunia.get().asItem(),
+                BlockRegistry.lavender_block.get().asItem(),
+                BlockRegistry.silkberry_block.get().asItem());
+        this.tag(ItemTags.SMALL_FLOWERS).add(
+                BlockRegistry.bright_bulb.get().asItem(),
+                BlockRegistry.lavender_block.get().asItem(),
+                BlockRegistry.petunia.get().asItem(),
+                BlockRegistry.silkberry_block.get().asItem());
+        this.tag(ItemTags.SLABS).add(
+                BlockRegistry.aurorian_cobblestone_slab.get().asItem(),
+                BlockRegistry.aurorian_deepslate_slab.get().asItem(),
+                BlockRegistry.silentwood_slab.get().asItem());
+        this.tag(ItemTags.STAIRS).add(
+                BlockRegistry.aurorian_cobblestone_stairs.get().asItem(),
+                BlockRegistry.aurorian_deepslate_stairs.get().asItem(),
+                BlockRegistry.aurorian_stone_brick_stairs.get().asItem(),
+                BlockRegistry.aurorian_stone_stairs.get().asItem(),
+                BlockRegistry.peridotite_smooth_stairs.get().asItem(),
+                BlockRegistry.runestone_stairs.get().asItem(),
+                BlockRegistry.darkstone_stairs.get().asItem(),
+                BlockRegistry.moon_temple_stairs.get().asItem(),
+                BlockRegistry.umbra_stone_roof_stairs.get().asItem(),
+                BlockRegistry.silentwood_stairs.get().asItem(),
+                BlockRegistry.weeping_willow_stairs.get().asItem());
     }
 
 //? if 1.19.2 {
@@ -341,14 +360,10 @@ public class DataGenItemsTags extends ItemTagsProvider {
         this.tag(Tags.Items.COBBLESTONE_DEEPSLATE).add(BlockRegistry.aurorian_deepslate.get().asItem());
         this.tag(Tags.Items.SAND).add(BlockRegistry.moon_sand.get().asItem());
         this.tag(Tags.Items.GLASS_COLORLESS).add(BlockRegistry.aurorian_glass.get().asItem(), BlockRegistry.moon_glass.get().asItem());
-        // 原版 SAPLINGS/FLOWERS 物品端
+        // 原版 SAPLINGS 物品端（仅两种树苗，与三版本 block saplings 及 1.20.1/1.21.1 对齐）
         this.tag(ItemTags.SAPLINGS).add(
                 BlockRegistry.silentwood_sapling.get().asItem(),
-                BlockRegistry.weeping_willow_sapling.get().asItem(),
-                BlockRegistry.mushroom_small.get().asItem());
-        this.tag(ItemTags.FLOWERS).add(
-                BlockRegistry.bright_bulb.get().asItem(),
-                BlockRegistry.petunia.get().asItem());
+                BlockRegistry.weeping_willow_sapling.get().asItem());
         // 木制品物品 tag（与方块 tag 及 1.20.1/1.21.1 对齐）
         this.tag(ItemTags.PLANKS).add(BlockRegistry.silentwood_planks.get().asItem(), BlockRegistry.weeping_willow_planks.get().asItem());
         this.tag(ItemTags.LOGS_THAT_BURN).add(BlockRegistry.silentwood_log.get().asItem(), BlockRegistry.weeping_willow_log.get().asItem());
@@ -357,8 +372,6 @@ public class DataGenItemsTags extends ItemTagsProvider {
         this.tag(ItemTags.WOODEN_STAIRS).add(BlockRegistry.silentwood_stairs.get().asItem(), BlockRegistry.weeping_willow_stairs.get().asItem());
         this.tag(ItemTags.WOODEN_FENCES).add(BlockRegistry.silentwood_fence.get().asItem());
         this.tag(ItemTags.FENCES).add(BlockRegistry.silentwood_fence.get().asItem());
-        this.tag(ItemTags.STAIRS).add(BlockRegistry.silentwood_stairs.get().asItem(), BlockRegistry.weeping_willow_stairs.get().asItem());
-        this.tag(ItemTags.SLABS).add(BlockRegistry.silentwood_slab.get().asItem());
         // 木棍总称
         this.tag(Tags.Items.RODS).add(ItemRegistry.silentwood_stick.get());
         this.tag(Tags.Items.TOOLS_AXES).add(ItemRegistry.aurorian_steel_axe.get());
@@ -397,10 +410,6 @@ public class DataGenItemsTags extends ItemTagsProvider {
      * 仅 1.20.1 存在或成员不同的 tag。
      */
     private void addForge120OnlyItemTags() {
-        // 锭子标签（forge:ingots/<material>，与原版 forge 体系一致）
-        this.tag(INGOTS_AURORIANITE).add(ItemRegistry.aurorianite_ingot.get());
-        this.tag(INGOTS_CRYSTALLINE).add(ItemRegistry.crystalline_ingot.get());
-        this.tag(INGOTS_UMBRA).add(ItemRegistry.umbra_ingot.get());
         // 煤（forge:coal，便于合成袋/燃料配方识别）
         this.tag(COAL).add(ItemRegistry.aurorian_coal.get());
         // 种子（forge:seeds/<crop>，便于动物繁殖/合成识别）
@@ -434,8 +443,6 @@ public class DataGenItemsTags extends ItemTagsProvider {
         this.tag(ItemTags.WOODEN_STAIRS).add(BlockRegistry.silentwood_stairs.get().asItem(), BlockRegistry.weeping_willow_stairs.get().asItem());
         this.tag(ItemTags.WOODEN_FENCES).add(BlockRegistry.silentwood_fence.get().asItem());
         this.tag(ItemTags.FENCES).add(BlockRegistry.silentwood_fence.get().asItem());
-        this.tag(ItemTags.STAIRS).add(BlockRegistry.silentwood_stairs.get().asItem(), BlockRegistry.weeping_willow_stairs.get().asItem());
-        this.tag(ItemTags.SLABS).add(BlockRegistry.silentwood_slab.get().asItem());
         // --- Stone / sand / dirt block items ---
         this.tag(Tags.Items.STONES).add(BlockRegistry.aurorian_stone.get().asItem(), BlockRegistry.aurorian_deepslate.get().asItem(), BlockRegistry.aurorian_stone_brick.get().asItem(), BlockRegistry.peridotite.get().asItem(), BlockRegistry.peridotite_smooth.get().asItem(), BlockRegistry.umbra_stone.get().asItem(), BlockRegistry.umbra_stone_cracked.get().asItem());
         this.tag(Tags.Items.COBBLESTONES).add(BlockRegistry.aurorian_cobblestone.get().asItem());

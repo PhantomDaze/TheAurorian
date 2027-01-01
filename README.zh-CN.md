@@ -1,6 +1,6 @@
 # The Aurorian 中文移植版
 
-> **移植说明：** 本仓库是由 **PhantomDaze** 维护的社区移植版。我是本项目的移植者和维护者，不是《The Aurorian》的原作者。原始模组的代码、资源、美术设计及相关内容归 **Shiroroku（Elise）** 和原项目贡献者所有。请查看 [`upstream/`](upstream/) 和 [`upstream/LICENSE.txt`](upstream/LICENSE.txt) 了解上游源码及署名信息。
+> **移植说明：** 本仓库是由 **Coishi-C261** 维护的社区移植版。我是本项目的移植者和维护者，不是《The Aurorian》的原作者。原始模组的代码、资源、美术设计及相关内容归 **Shiroroku（Elise）** 和原项目贡献者所有。请查看 [上游仓库](https://github.com/shiroroku/TheAurorian) 和 [上游 `LICENSE.txt`](https://github.com/shiroroku/TheAurorian/blob/1.12.2/LICENSE.txt) 了解上游源码及署名信息。有关本移植版的反馈和问题报告，请使用[议题追踪器](https://github.com/PhantomDaze/TheAurorian/issues)；本移植版源码托管于 [PhantomDaze/TheAurorian](https://github.com/PhantomDaze/TheAurorian)。
 
 ## 项目简介
 
@@ -54,6 +54,6 @@ bash scripts/verify-all.sh --all       # Gradle 测试/validator + GameTest + ja
 
 ## 署名与许可
 
-本项目的移植工作由 **PhantomDaze** 完成和维护。
+本项目的移植工作由 **Coishi-C261** 完成和维护。
 
-《The Aurorian》的原始作品由 **Shiroroku（Elise）** 及原项目贡献者创作。原始项目的版权和许可信息请以 [`upstream/LICENSE.txt`](upstream/LICENSE.txt) 为准；本仓库的许可信息见 [`LICENSE`](LICENSE)。
+《The Aurorian》的原始作品由 **Shiroroku（Elise）** 及原项目贡献者创作。原始项目的版权和许可信息请以[上游 `LICENSE.txt`](https://github.com/shiroroku/TheAurorian/blob/1.12.2/LICENSE.txt) 为准；本仓库的许可信息见 [`LICENSE`](LICENSE)。

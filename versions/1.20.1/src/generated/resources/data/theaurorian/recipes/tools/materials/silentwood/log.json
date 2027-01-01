@@ -1,0 +1,12 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": {
+    "item": "theaurorian:silentwood_log"
+  },
+  "leftover": {
+    "item": "theaurorian:silentwood_planks"
+  },
+  "material": "theaurorian:silentwood",
+  "needed": 1,
+  "value": 4
+}

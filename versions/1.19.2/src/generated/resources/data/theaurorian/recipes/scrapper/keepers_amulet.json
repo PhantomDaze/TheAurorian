@@ -1,0 +1,10 @@
+{
+  "type": "theaurorian:scrapper",
+  "input": {
+    "item": "theaurorian:keepers_amulet"
+  },
+  "output": {
+    "count": 8,
+    "item": "theaurorian:aurorianite_scrap"
+  }
+}

@@ -1,0 +1,5 @@
+// 1.20.1	2027-01-01T13:11:31.885793744	Tags for minecraft:entity_type mod id theaurorian
+badaf433006f384f0e8425b2b6f20745901226bc data/minecraft/tags/entity_types/arthropod.json
+badaf433006f384f0e8425b2b6f20745901226bc data/minecraft/tags/entity_types/sensitive_to_bane_of_arthropods.json
+0332d1fde6ca1a031e133f683b982e5eea4f29f1 data/minecraft/tags/entity_types/sensitive_to_smite.json
+0332d1fde6ca1a031e133f683b982e5eea4f29f1 data/minecraft/tags/entity_types/undead.json

@@ -418,6 +418,7 @@ public class DataGenBlocksLoot extends LootTableProvider {
             gen.add(BlockRegistry.moon_wall_torch.get());
             gen.add(BlockRegistry.moonlight_forge.get());
             gen.add(BlockRegistry.moon_temple_bars.get());
+            gen.add(BlockRegistry.moon_temple_stairs.get());
             gen.add(BlockRegistry.peridotite.get());
             gen.add(BlockRegistry.peridotite_smooth.get());
             gen.add(BlockRegistry.peridotite_smooth_stairs.get());

@@ -1,0 +1,12 @@
+{
+  "type": "theaurorian:moonlight_forge",
+  "catalyst": {
+    "item": "theaurorian:umbra_ingot"
+  },
+  "input": {
+    "item": "theaurorian:cerulean_chestplate"
+  },
+  "output": {
+    "id": "theaurorian:umbra_chestplate"
+  }
+}

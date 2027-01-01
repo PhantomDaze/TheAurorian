@@ -1,0 +1,31 @@
+{
+  "parent": "theaurorian:sickle",
+  "criteria": {
+    "inv": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "theaurorian:silkberry_tea",
+              "theaurorian:lavender_tea",
+              "theaurorian:bright_bulb_tea",
+              "theaurorian:petunia_tea"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.theaurorian.tea.description"
+    },
+    "icon": {
+      "item": "theaurorian:lavender_tea"
+    },
+    "title": {
+      "translate": "advancement.theaurorian.tea.title"
+    }
+  }
+}

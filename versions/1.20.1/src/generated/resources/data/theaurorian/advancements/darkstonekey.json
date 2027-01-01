@@ -1,0 +1,29 @@
+{
+  "parent": "theaurorian:liberated",
+  "criteria": {
+    "inv": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "theaurorian:darkstone_key"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.theaurorian.darkstonekey.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "item": "theaurorian:darkstone_key"
+    },
+    "title": {
+      "translate": "advancement.theaurorian.darkstonekey.title"
+    }
+  }
+}

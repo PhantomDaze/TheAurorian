@@ -1,0 +1,10 @@
+{
+  "type": "theaurorian:scrapper",
+  "input": {
+    "item": "minecraft:saddle"
+  },
+  "output": {
+    "count": 9,
+    "id": "minecraft:iron_nugget"
+  }
+}

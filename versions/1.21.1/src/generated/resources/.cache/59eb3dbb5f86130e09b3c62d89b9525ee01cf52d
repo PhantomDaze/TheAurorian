@@ -1,4 +1,4 @@
-// 1.21.1	2026-11-15T02:58:12.470079198	Loot Tables
+// 1.21.1	2027-01-01T12:22:22.443449525	Loot Tables
 f029e634d792b30b1961ff91153da9935ca9fb02 data/theaurorian/loot_table/blocks/aurorian_coal_block.json
 d3d7d3081a9ba259639237800e4151e797d82768 data/theaurorian/loot_table/blocks/aurorian_coal_ore.json
 144997ce9f53642c1aabe99e5e85c0e7ba208a08 data/theaurorian/loot_table/blocks/aurorian_cobblestone.json
@@ -97,8 +97,8 @@ c0280b9c9e0c73dc299e6fa9b6f34f49f228199c data/theaurorian/loot_table/blocks/silk
 2062a0d9c6be71b281a761c45fec5fd26ad87e59 data/theaurorian/loot_table/blocks/umbra_stone_cracked.json
 f6d327c17719c1302884afd0dae259ec8c93156b data/theaurorian/loot_table/blocks/umbra_stone_roof_stairs.json
 68affed923a63b5d55a458dfcc8ed825819a76e9 data/theaurorian/loot_table/blocks/umbra_stone_roof_tiles.json
-e8de437f164f7b65dd17513771a1d352912d6a84 data/theaurorian/loot_table/blocks/weeping_willow_leaves.json
-8c615d4bceacdd63a7c58e77b78c34d8e02c3234 data/theaurorian/loot_table/blocks/weeping_willow_log.json
+0d3b0be9fc5acf08f60ccb1a00fa11a9833a1474 data/theaurorian/loot_table/blocks/weeping_willow_leaves.json
+64857af77ed03e50a1f92384b217bee0135beed8 data/theaurorian/loot_table/blocks/weeping_willow_log.json
 c7888f3cdadfb9157060b9a0d6c53b0f02eea391 data/theaurorian/loot_table/blocks/weeping_willow_planks.json
 bd67300ae1d41bbcaeca2ee64b3ae5649883a80f data/theaurorian/loot_table/blocks/weeping_willow_sapling.json
 4b99f8bb1383ed7c1f0b17cd11c20cf65e9d1f60 data/theaurorian/loot_table/blocks/weeping_willow_stairs.json

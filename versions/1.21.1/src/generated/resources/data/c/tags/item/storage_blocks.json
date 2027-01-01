@@ -1,8 +1,8 @@
 {
   "values": [
-    "theaurorian:aurorian_coal_block",
-    "theaurorian:aurorian_steel_block",
-    "theaurorian:cerulean_block",
-    "theaurorian:moonstone_block"
+    "#c:storage_blocks/aurorian_steel",
+    "#c:storage_blocks/cerulean",
+    "#c:storage_blocks/moonstone",
+    "#c:storage_blocks/coal"
   ]
 }

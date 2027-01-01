@@ -26,13 +26,25 @@ class DatapackSmokeTest {
 
     private static final Path ROOT = findRoot();
     private static final Path MAIN = ROOT.resolve("src/main/resources");
+    private static final Path GEN = ROOT.resolve("src/generated/resources");
+//? if >=1.21 {
+    private static final String RECIPE_DIR = "data/theaurorian/recipe";
+//?} else {
+    private static final String RECIPE_DIR = "data/theaurorian/recipes";
+//?}
+//? if >=1.21 {
+    private static final String ADVANCEMENT_DIR = "data/theaurorian/advancement";
+//?} else {
+    private static final String ADVANCEMENT_DIR = "data/theaurorian/advancements";
+//?}
 
     @Test
     void langFilesShareKeySet() throws Exception {
-        JsonObject en = readObject(MAIN.resolve("assets/theaurorian/lang/en_us.json"));
-        JsonObject zh = readObject(MAIN.resolve("assets/theaurorian/lang/zh_cn.json"));
-        JsonObject es = readObject(MAIN.resolve("assets/theaurorian/lang/es_es.json"));
+        JsonObject en = readObject(langPath("en_us"));
+        JsonObject zh = readObject(langPath("zh_cn"));
+        JsonObject es = readObject(langPath("es_es"));
         assertTrue(en.size() >= 300, "en_us keys");
+        assertEquals(419, en.size(), "en_us should contain exactly 419 keys");
         assertEquals(en.keySet(), zh.keySet(), "zh_cn key set mismatch");
         assertEquals(en.keySet(), es.keySet(), "es_es key set mismatch");
     }
@@ -40,11 +52,7 @@ class DatapackSmokeTest {
     @Test
     void bossAdvancementsUseOrRequirements() throws Exception {
         for (String id : new String[]{"liberated", "exterminated", "dethroned"}) {
-//? if <1.21 {
-            JsonObject adv = readObject(MAIN.resolve("data/theaurorian/advancements/" + id + ".json"));
-//?} else {
-            JsonObject adv = readObject(MAIN.resolve("data/theaurorian/advancement/" + id + ".json"));
-//?}
+            JsonObject adv = readObject(advancementPath(id));
             assertTrue(adv.has("requirements"), id + " missing requirements");
             assertEquals(1, adv.getAsJsonArray("requirements").size(), id + " requirements outer size");
             assertTrue(adv.getAsJsonArray("requirements").get(0).getAsJsonArray().size() >= 2,
@@ -62,8 +70,8 @@ class DatapackSmokeTest {
      */
     @Test
     void advancementConditionsMatchDescriptions() throws Exception {
-        JsonObject en = readObject(MAIN.resolve("assets/theaurorian/lang/en_us.json"));
-        Path dir = MAIN.resolve("data/theaurorian/advancement");
+        JsonObject en = readObject(langPath("en_us"));
+        Path dir = advancementDir();
 
         // root: visit dimension
         JsonObject root = readObject(dir.resolve("root.json"));
@@ -178,11 +186,7 @@ class DatapackSmokeTest {
      */
     @Test
     void inventoryChangedAdvancementsUseItemsArrayNotSingularItem() throws Exception {
-//? if >=1.21 {
-        Path dir = MAIN.resolve("data/theaurorian/advancement");
-//?} else {
-        Path dir = MAIN.resolve("data/theaurorian/advancements");
-//?}
+        Path dir = advancementDir();
         try (Stream<Path> stream = Files.list(dir)) {
             stream.filter(p -> p.toString().endsWith(".json")).forEach(path -> {
                 try {
@@ -269,7 +273,7 @@ class DatapackSmokeTest {
      */
     @Test
     void rootUsesValidAurorianVisitCriteria() throws Exception {
-        JsonObject root = readObject(MAIN.resolve("data/theaurorian/advancements/root.json"));
+        JsonObject root = readObject(advancementPath("root"));
         JsonObject criteria = root.getAsJsonObject("criteria");
         boolean ok = false;
         for (String key : criteria.keySet()) {
@@ -299,13 +303,13 @@ class DatapackSmokeTest {
     }
 
     private static JsonArray invItems(String id) throws IOException {
-        JsonObject adv = readObject(MAIN.resolve("data/theaurorian/advancements/" + id + ".json"));
+        JsonObject adv = readObject(advancementPath(id));
         return adv.getAsJsonObject("criteria").getAsJsonObject("inv")
                 .getAsJsonObject("conditions").getAsJsonArray("items");
     }
 
     private static String killType(String id) throws IOException {
-        JsonObject adv = readObject(MAIN.resolve("data/theaurorian/advancements/" + id + ".json"));
+        JsonObject adv = readObject(advancementPath(id));
         return adv.getAsJsonObject("criteria").getAsJsonObject("kill")
                 .getAsJsonObject("conditions").getAsJsonObject("entity").get("type").getAsString();
     }
@@ -351,7 +355,7 @@ class DatapackSmokeTest {
 
     @Test
     void biomesDeclareMusic() throws Exception {
-        Path biomeDir = MAIN.resolve("data/theaurorian/worldgen/biome");
+        Path biomeDir = worldgenPath("biome");
         try (Stream<Path> stream = Files.list(biomeDir)) {
             long count = stream.filter(p -> p.toString().endsWith(".json")).peek(path -> {
                 try {
@@ -369,16 +373,15 @@ class DatapackSmokeTest {
 //? if <1.21 {
     @Test
     void criticalMoonlightForgeRecipesExist() {
-        Path mf = MAIN.resolve("data/theaurorian/recipes/moonlight_forge");
-        assertTrue(Files.isRegularFile(mf.resolve("keepers_bow.json")));
-        assertTrue(Files.isRegularFile(mf.resolve("queens_chipper.json")));
-        assertTrue(Files.isRegularFile(mf.resolve("moon_shield.json")));
+        assertTrue(Files.isRegularFile(recipePath("moonlight_forge/keepers_bow.json")));
+        assertTrue(Files.isRegularFile(recipePath("moonlight_forge/queens_chipper.json")));
+        assertTrue(Files.isRegularFile(recipePath("moonlight_forge/moon_shield.json")));
     }
 
     @Test
     void moonSandRecipesProduceMoonGlass() throws Exception {
         for (String kind : new String[]{"smelting", "blasting"}) {
-            JsonObject recipe = readObject(MAIN.resolve("data/theaurorian/recipes/" + kind + "/moon_sand.json"));
+            JsonObject recipe = readObject(recipePath(kind + "/moon_sand.json"));
             assertEquals("minecraft:" + kind, recipe.get("type").getAsString());
             assertEquals("theaurorian:moon_sand",
                     recipe.getAsJsonObject("ingredient").get("item").getAsString());
@@ -391,7 +394,7 @@ class DatapackSmokeTest {
     @Test
     void moonSandRecipesProduceMoonGlass() throws Exception {
         for (String kind : new String[]{"smelting", "blasting"}) {
-            JsonObject recipe = readObject(MAIN.resolve("data/theaurorian/recipe/" + kind + "/moon_sand.json"));
+            JsonObject recipe = readObject(recipePath(kind + "/moon_sand.json"));
             assertEquals("minecraft:" + kind, recipe.get("type").getAsString());
             assertEquals("theaurorian:moon_sand",
                     recipe.getAsJsonObject("ingredient").get("item").getAsString());
@@ -401,18 +404,16 @@ class DatapackSmokeTest {
     }
     @Test
     void criticalMoonlightForgeRecipesExist() {
-        Path mf = MAIN.resolve("data/theaurorian/recipe/moonlight_forge");
-        assertTrue(Files.isRegularFile(mf.resolve("keepers_bow.json")));
-        assertTrue(Files.isRegularFile(mf.resolve("queens_chipper.json")));
-        assertTrue(Files.isRegularFile(mf.resolve("moon_shield.json")));
+        assertTrue(Files.isRegularFile(recipePath("moonlight_forge/keepers_bow.json")));
+        assertTrue(Files.isRegularFile(recipePath("moonlight_forge/queens_chipper.json")));
+        assertTrue(Files.isRegularFile(recipePath("moonlight_forge/moon_shield.json")));
     }
 
 //?}
 //? if 1.19.2 {
     @Test
     void dungeonKeyRecipesMatchUpstream() throws Exception {
-        Path shapeless = MAIN.resolve("data/theaurorian/recipes/shapeless");
-        JsonObject dark = readObject(shapeless.resolve("darkstone_key.json"));
+        JsonObject dark = readObject(recipePath("shapeless/darkstone_key.json"));
         assertEquals("minecraft:crafting_shapeless", dark.get("type").getAsString());
         assertEquals("theaurorian:darkstone_key", dark.getAsJsonObject("result").get("item").getAsString());
         String darkIng = dark.getAsJsonArray("ingredients").toString();
@@ -420,14 +421,14 @@ class DatapackSmokeTest {
         assertTrue(darkIng.contains("theaurorian:crystal"), darkIng);
         assertTrue(darkIng.contains("theaurorian:cerulean_nugget"), darkIng);
 
-        JsonObject moon = readObject(shapeless.resolve("moon_temple_key.json"));
+        JsonObject moon = readObject(recipePath("shapeless/moon_temple_key.json"));
         assertEquals("theaurorian:moon_temple_key", moon.getAsJsonObject("result").get("item").getAsString());
         String moonIng = moon.getAsJsonArray("ingredients").toString();
         assertTrue(moonIng.contains("theaurorian:dark_amulet"), moonIng);
         assertTrue(moonIng.contains("theaurorian:crystal"), moonIng);
         assertTrue(moonIng.contains("theaurorian:moon_gem"), moonIng);
 
-        JsonObject interior = readObject(shapeless.resolve("moon_temple_interior_key.json"));
+        JsonObject interior = readObject(recipePath("shapeless/moon_temple_interior_key.json"));
         String intIng = interior.getAsJsonArray("ingredients").toString();
         assertTrue(intIng.contains("theaurorian:moon_temple_key_fragment"), intIng);
         assertTrue(intIng.contains("theaurorian:moon_gem"), intIng);
@@ -435,7 +436,7 @@ class DatapackSmokeTest {
 
     @Test
     void rootUsesChangedDimensionToAurorian() throws Exception {
-        JsonObject root = readObject(MAIN.resolve("data/theaurorian/advancements/root.json"));
+        JsonObject root = readObject(advancementPath("root"));
         JsonObject arrived = root.getAsJsonObject("criteria").getAsJsonObject("arrived");
         assertEquals("minecraft:changed_dimension", arrived.get("trigger").getAsString());
         assertEquals("theaurorian:the_aurorian", arrived.getAsJsonObject("conditions").get("to").getAsString());
@@ -444,7 +445,7 @@ class DatapackSmokeTest {
     @Test
     void multiOptionInventoryAdvancementsUseSinglePredicateOr() throws Exception {
         for (String id : new String[]{"sickle", "tea", "scrapper"}) {
-            JsonObject adv = readObject(MAIN.resolve("data/theaurorian/advancements/" + id + ".json"));
+            JsonObject adv = readObject(advancementPath(id));
             var items = adv.getAsJsonObject("criteria").getAsJsonObject("inv")
                     .getAsJsonObject("conditions").getAsJsonArray("items");
             assertEquals(1, items.size(), id + " should OR items in one predicate, not AND many");
@@ -468,6 +469,40 @@ class DatapackSmokeTest {
             assertTrue(el.isJsonObject(), path + " not object");
             return el.getAsJsonObject();
         }
+    }
+
+    /** 语言文件路径：datagen 生成物(GEN)优先，不存在时回退静态资源(MAIN)。 */
+    private static Path langPath(String locale) {
+        String rel = "assets/theaurorian/lang/" + locale + ".json";
+        Path gen = GEN.resolve(rel);
+        return Files.isRegularFile(gen) ? gen : MAIN.resolve(rel);
+    }
+
+    /** 配方文件路径：datagen 生成物(GEN)优先，不存在时回退静态资源(MAIN)。 */
+    private static Path recipePath(String relative) {
+        String rel = RECIPE_DIR + "/" + relative;
+        Path gen = GEN.resolve(rel);
+        return Files.isRegularFile(gen) ? gen : MAIN.resolve(rel);
+    }
+
+    /** 进度文件路径：datagen 生成物(GEN)优先，不存在时回退静态资源(MAIN)。 */
+    private static Path advancementPath(String id) {
+        String rel = ADVANCEMENT_DIR + "/" + id + ".json";
+        Path gen = GEN.resolve(rel);
+        return Files.isRegularFile(gen) ? gen : MAIN.resolve(rel);
+    }
+
+    /** 进度目录：datagen 生成物(GEN)优先，不存在时回退静态资源(MAIN)。 */
+    private static Path advancementDir() {
+        Path gen = GEN.resolve(ADVANCEMENT_DIR);
+        return Files.isDirectory(gen) ? gen : MAIN.resolve(ADVANCEMENT_DIR);
+    }
+
+    /** 世界生成路径（文件或目录）：datagen 生成物(GEN)优先，不存在时回退静态资源(MAIN)。 */
+    private static Path worldgenPath(String relative) {
+        String rel = "data/theaurorian/worldgen/" + relative;
+        Path gen = GEN.resolve(rel);
+        return Files.exists(gen) ? gen : MAIN.resolve(rel);
     }
 
     private static Path findRoot() {

@@ -1,0 +1,23 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "count": {
+                "max": 1,
+                "min": 1
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "theaurorian:trophy_moon_queen",
+          "weight": 100
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

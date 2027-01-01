@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": {
+      "item": "theaurorian:crystal"
+    },
+    "L": {
+      "item": "theaurorian:silentwood_leaves"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    }
+  },
+  "pattern": [
+    "I",
+    "S",
+    "L"
+  ],
+  "result": {
+    "count": 6,
+    "id": "theaurorian:crystal_arrow"
+  }
+}
