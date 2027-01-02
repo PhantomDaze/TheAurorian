@@ -10,7 +10,7 @@
 settings.gradle.kts                 Stonecutter 节点注册（1.19.2 / 1.20.1 / 1.21.1）
 stonecutter.gradle.kts              控制器（默认 active 节点 1.21.1，注册 chiseledBuild）
 build.gradle                        中央 Groovy 构建脚本（按 mod_loader 应用 FG6 或 MDG）
-gradle.properties                   共享 Gradle/模组属性（mod_version=1.0.8 等）
+gradle.properties                   共享 Gradle/模组属性（mod_version=1.0.8-fix1 等）
 gradle/wrapper/                     Gradle 8.14.3 wrapper（仓库根 gradlew）
 versions/<node>/gradle.properties   节点属性（loader、MC/loader 版本、Java、mapping、mod_version）
 versions/<node>/src/main/java/      节点本地 Java 源码（单版本独有/无共享价值的类；不写 //? 条件）
@@ -53,11 +53,11 @@ scripts/cross_version_allowlist.json 跨版本静态资源差异白名单（仅�
 
 | 节点 | loader | MC / loader 版本 | Java | 版本号 `full_version` | 构建插件 / mapping | jar 产物 |
 | --- | --- | --- | ---: | --- | --- | --- |
-| 1.19.2 | Forge | 1.19.2 / Forge 43.4.6 | 17 | `1.19.2-2.7.8` | FG 6.0.54 + Librarian Parchment 1.2.0 + MixinGradle 0.7.38；Parchment `1.19.2-2022.11.27-1.19.2` | `versions/1.19.2/build/libs/theaurorian-1.19.2-2.7.8.jar` |
-| 1.20.1 | Forge | 1.20.1 / Forge 47.4.10 | 17 | `1.20.1-1.0.8` | 同上；Parchment `2023.09.03-1.20.1` | `versions/1.20.1/build/libs/theaurorian-1.20.1-1.0.8.jar` |
-| 1.21.1 | NeoForge | 1.21.1 / NeoForge 21.1.248 | 21 | `1.21.1-1.0.8` | ModDevGradle 2.0.143 + Parchment `2024.11.17` | `versions/1.21.1/build/libs/theaurorian-1.21.1-1.0.8.jar` |
+| 1.19.2 | Forge | 1.19.2 / Forge 43.4.6 | 17 | `1.19.2-2.7.8-fix1` | FG 6.0.54 + Librarian Parchment 1.2.0 + MixinGradle 0.7.38；Parchment `1.19.2-2022.11.27-1.19.2` | `versions/1.19.2/build/libs/theaurorian-1.19.2-2.7.8-fix1.jar` |
+| 1.20.1 | Forge | 1.20.1 / Forge 47.4.10 | 17 | `1.20.1-1.0.8-fix1` | 同上；Parchment `2023.09.03-1.20.1` | `versions/1.20.1/build/libs/theaurorian-1.20.1-1.0.8-fix1.jar` |
+| 1.21.1 | NeoForge | 1.21.1 / NeoForge 21.1.248 | 21 | `1.21.1-1.0.8-fix1` | ModDevGradle 2.0.143 + Parchment `2024.11.17` | `versions/1.21.1/build/libs/theaurorian-1.21.1-1.0.8-fix1.jar` |
 
-- `full_version = <minecraft_version>-<mod_version>`。`mod_version` 优先读取 `versions/<node>/gradle.properties`（1.19.2 为 `2.7.8`），节点未定义时回退根 `gradle.properties`（`1.0.8`）。
+- `full_version = <minecraft_version>-<mod_version>`。`mod_version` 优先读取 `versions/<node>/gradle.properties`（1.19.2 为 `2.7.8-fix1`），节点未定义时回退根 `gradle.properties`（`1.0.8-fix1`）。
 - 1.19.2/1.20.1 的 `mapping_version` 沿用旧 Parchment 字符串（1.19.2 为 `1.19.2-2022.11.27-1.19.2`），阶段 1 已验证可解析。
 
 ## 直接调用 Gradle（节点任务）
